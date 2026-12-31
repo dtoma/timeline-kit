@@ -68,7 +68,7 @@ async function main() {
   if (args.writeCname && timeline.config.siteUrl) {
     try {
       const host = new URL(timeline.config.siteUrl).hostname;
-      if (host && !host.endsWith('.example.fr') && !host.endsWith('.example.com')) {
+      if (host && !host.endsWith('.github.io') && !host.endsWith('.example.fr') && !host.endsWith('.example.com')) {
         await fs.writeFile(path.join(args.out, 'CNAME'), `${host}\n`, 'utf8');
         console.log(`Wrote ${path.join(args.out, 'CNAME')} (${host})`);
       }
