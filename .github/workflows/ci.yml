@@ -1,0 +1,78 @@
+name: CI (Unit, Schema, Integrity & Browser E2E)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'src/**'
+      - 'schema/**'
+      - 'templates/**'
+      - 'apps-script/**'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-schema-build:
+    name: Unit Tests, Schema & Build Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run unit & Apps Script sandbox tests
+        run: npm test
+
+      - name: Build & verify sample timeline (french-public-breaches)
+        run: |
+          npm run build:sample
+          npm run verify:sample
+
+      - name: Build & verify validation timeline (securite-sociale)
+        run: |
+          npm run build:secu
+          npm run verify:secu
+
+      - name: Verify Python XLSX template generator
+        run: |
+          python3 -m pip install --quiet openpyxl
+          python3 scripts/generate-xlsx-template.py \
+            --csv-dir templates/french-public-breaches/sheets \
+            --out /tmp/breaches-check.xlsx
+          python3 scripts/generate-xlsx-template.py \
+            --csv-dir templates/securite-sociale/sheets \
+            --out /tmp/secu-check.xlsx
+
+  browser-e2e:
+    name: Headless Browser E2E (Desktop + Mobile + Ghost Embed)
+    needs: unit-schema-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build both timelines for browser testing
+        run: |
+          npm run build:sample
+          npm run build:secu
+
+      - name: Install playwright-core (uses preinstalled system Chrome)
+        run: npm install --no-save playwright-core
+
+      - name: Run headless browser E2E suite
+        run: node tests/e2e.mjs --breaches public --secu public-secu

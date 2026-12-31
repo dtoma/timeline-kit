@@ -1,0 +1,8 @@
+kind,key,label,unit,format,aggregation,multi,allowed_values,disclaimer,show_in_scoreboard,show_in_card
+metric,milestones,Jalons documentés,,count,count,false,,"Nombre d'étapes historiques publiées correspondant aux filtres actifs.",true,false
+metric,cotisations_pct,Part des cotisations,,percent,latest,false,,"Dernière part connue des cotisations sociales dans les recettes de la Sécurité sociale (hors État employeur) parmi les jalons filtrés (~90 % fin des années 1980 -> 53 % en 2025).",true,true
+metric,governance_turns,Tournants de gouvernance,,number,sum,false,,"Réformes majeures ayant redéfini qui gère la Sécurité sociale (salariés, paritarisme, État).",true,false
+metric,fiscal_shifts,Bascules financement / budget,,number,sum,false,,"Réformes ayant fiscalisé les recettes (CSG, TVA) ou durci la contrainte budgétaire (ONDAM, déremboursements).",true,false
+facet,axis,Axe historique,,,,false,"Fondation & Démocratie sociale, Gouvernance & Étatisation, Fiscalisation & TVA, Budget & Austérité",,false,true
+facet,mechanism,Mécanisme,,,,true,"Gestion ouvrière, Paritarisme, Tutelle étatique, CSG / Impôt affecté, TVA sociale / affectée, Exonérations, Plafonds & Déremboursements",,false,true
+facet,branch,Périmètre,,,,true,"Régime général, Maladie, Vieillesse, Famille, Recouvrement & Dette",,false,true

@@ -1,0 +1,25 @@
+{
+  "name": "timeline-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable investigative timeline engine powered by Google Sheets (or Markdown) and deployed as a fast static site + embeddable widget.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/e2e.mjs --breaches public --secu public-secu",
+    "build": "npm run build:data && npm run build:site",
+    "build:sample": "npm run build:data:sample && npm run build:site",
+    "build:secu": "node scripts/sheets-adapter.mjs --local-dir templates/securite-sociale/sheets --out dist/secu-timeline.json --widget-out dist/secu-widget.json && node scripts/build-site.mjs --data dist/secu-timeline.json --widget dist/secu-widget.json --out public-secu",
+    "build:site": "node scripts/build-site.mjs --data dist/timeline.json --widget dist/widget.json --out public",
+    "build:data": "node scripts/sheets-adapter.mjs --local-dir data --out dist/timeline.json --widget-out dist/widget.json",
+    "build:data:sample": "node scripts/sheets-adapter.mjs --local-dir templates/french-public-breaches/sheets --out dist/timeline.json --widget-out dist/widget.json",
+    "build:data:sheet": "node scripts/sheets-adapter.mjs --out dist/timeline.json --widget-out dist/widget.json",
+    "verify": "node scripts/verify-site.mjs --dir public",
+    "verify:sample": "node scripts/verify-site.mjs --dir public",
+    "verify:secu": "node scripts/verify-site.mjs --dir public-secu",
+    "check:links": "node scripts/check-links.mjs --report dist/link-report.md --wayback"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

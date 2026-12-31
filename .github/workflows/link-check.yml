@@ -1,0 +1,66 @@
+name: Weekly Citation Link-Health Check
+
+on:
+  schedule:
+    # Mondays at 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check external source URLs & query Wayback Machine
+        run: node scripts/check-links.mjs --report dist/link-report.md --wayback
+
+      - name: Upload link-health report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: link-health-report
+          path: dist/link-report.md
+
+      - name: Open or update tracking issue if broken citations exist
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const report = fs.readFileSync('dist/link-report.md', 'utf8');
+            if (!report.includes('## Broken Links')) {
+              core.info('No broken citations detected.');
+              return;
+            }
+            const title = 'Citation Link-Health Report';
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50,
+            });
+            const existing = issues.find((i) => i.title === title);
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: report,
+              });
+              core.info(`Updated existing issue #${existing.number}`);
+            } else {
+              const created = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body: report,
+              });
+              core.info(`Created issue #${created.data.number}`);
+            }

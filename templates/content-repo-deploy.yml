@@ -1,0 +1,25 @@
+# Drop this file into .github/workflows/deploy.yml of any lightweight timeline content repository
+# (containing only data/{config,fields,entries,sources,glossary}.csv pushed from Google Sheets).
+name: Publish Timeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    uses: dtoma/timeline-kit/.github/workflows/reusable-deploy.yml@main
+    with:
+      engine_repo: 'dtoma/timeline-kit'
+      engine_ref: 'main'
+      data_dir: 'data'
+      write_cname: true

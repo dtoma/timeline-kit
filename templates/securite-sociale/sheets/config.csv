@@ -1,0 +1,14 @@
+key,value,notes
+title,Histoire de la Sécurité sociale (1944–2026),Titre principal affiché dans l'en-tête et le flux RSS
+subtitle,"De la gestion ouvrière issue du Conseil national de la Résistance à l'étatisation budgétaire, la fiscalisation (CSG, TVA affectée) et les offensives sur le déficit.",Sous-titre éditorial affiché sous le titre
+locale,fr-FR,Locale BCP-47 utilisée pour le formatage des dates et nombres
+theme,investigative-newspaper,Thème visuel
+accent_color,#1E3A5F,Couleur d'accent institutionnelle (bleu ardoise)
+default_sort,asc,Ordre chronologique par défaut (1944 -> 2026) pour suivre l'évolution historique
+site_url,https://secu.example.fr,URL publique du sous-domaine dédié à cette chronologie
+author_name,Votre Nom,Nom ou rédaction
+author_url,https://example.fr,Lien vers votre blog Ghost principal
+about_md,"Cette chronologie retrace plus de 80 ans de transformations de la Sécurité sociale française : sa gouvernance (de l'élection des représentants salariés à la tutelle de l'État) et son financement (de la cotisation sociale quasi exclusive à la montée de la CSG, de la TVA affectée et des plans d'économies).",Présentation éditoriale
+methodology_md,"Chaque jalon s'appuie sur des textes juridiques (ordonnances, lois, révisions constitutionnelles) et des rapports institutionnels (Assemblée nationale, Sénat, Cour des comptes, FIPECO, IRDES). Les compteurs recensent les jalons clés par grand axe de transformation.",Note méthodologique
+widget_default_limit,5,Nombre de jalons affichés par défaut dans le widget Ghost
+embed_allowed_origins,*,Origines autorisées pour l'intégration iframe
