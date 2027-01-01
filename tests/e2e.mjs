@@ -277,15 +277,33 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'macro mobile');
 
+    // 5. /atom/ timeline (Nuclear Power in France 1945-2027)
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${baseUrl}/atom/`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('.thesis-box').count(), 1);
+    assert.equal(await page.locator('.timeline-row').count(), 26);
+    assert.equal(await page.locator('.entry-card[data-entry-kind="outlook"]').count(), 5);
+    assert.equal(await page.locator('.timeline-row[data-entry-kind="outlook"]').count(), 5);
+    assert.equal(await page.locator('footer').count(), 0);
+    assert.equal(await page.locator('dialog').count(), 0);
+    assert.equal(await page.locator('.timeline-row time').first().getAttribute('datetime'), '1945-10-18');
+    await assertAccessible(page, 'atom');
+    await page.locator('.thesis-drawer summary').click();
+    assert.equal(await page.locator('.thesis-drawer[open]').count(), 1);
+    await assertAccessible(page, 'atom (drawer open)');
+    await page.setViewportSize({ width: 375, height: 812 });
+    await assertNoHorizontalOverflow(page, 'atom mobile');
+
     assert.deepEqual(errors, [], `Hub E2E errors: ${errors.join('; ')}`);
     await page.close();
 
-    // 5. Ghost embed.js integration across all subfolders
+    // 6. Ghost embed.js integration across all subfolders
+    await testGhostEmbed(context, baseUrl, 'atom', 3);
     await testGhostEmbed(context, baseUrl, 'fuites', 3);
     await testGhostEmbed(context, baseUrl, 'macro', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
 
-    console.log('E2E PASS: hub + /fuites/ (19) + /macro/ (41) + /secu/ (19) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
+    console.log('E2E PASS: hub + /atom/ (26) + /fuites/ (19) + /macro/ (41) + /secu/ (19) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
   } finally {
     await context.close();
     server.close();

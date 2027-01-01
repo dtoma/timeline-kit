@@ -205,6 +205,35 @@ test('timelines/macro validates 41 chronological entries, Consensus/Divergence/O
   assert.equal((rssXml.match(/<item>/g) || []).length, 41);
 });
 
+test('timelines/atom validates 26 chronological entries, Outlook cards, thesis drawer, and RSS', async () => {
+  const raw = await readTabs('timelines/atom');
+  const { timeline, widget, errors, warnings } = compileTimeline(raw, { localDir: 'timelines/atom' });
+
+  assert.deepEqual(errors, []);
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(validateTimeline(timeline), []);
+  assert.equal(timeline.entries.length, 26);
+  assert.equal(timeline.entries[0].date, '1945-10-18');
+  assert.equal(timeline.entries.at(-1).date, '2027-04-11');
+  assert.ok(timeline.entries.some((e) => e.id === '1974-03-06-messmer-plan'));
+  assert.ok(timeline.entries.some((e) => e.id === '1997-06-19-superphenix-shutdown'));
+  assert.ok(timeline.entries.some((e) => e.id === '2015-04-07-flamanville-vessel-and-weld-crisis'));
+  assert.ok(timeline.entries.some((e) => e.id === '2021-10-25-rte-energy-futures-2050'));
+  assert.ok(timeline.entries.some((e) => e.id === '2026-12-10-edf-epr2-fid-72-8b'));
+  assert.ok(timeline.entries.some((e) => e.id === '2027-04-11-energy-lfi-melenchon-100-renewables'));
+
+  const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
+  assert.ok(indexHtml.includes('data-entry-kind="outlook"'));
+  assert.ok(indexHtml.includes('<span class="entity-pill" data-kind="outlook">Outlook</span>'));
+  assert.ok(indexHtml.includes('<details class="thesis-drawer">'));
+  assert.equal(indexHtml.includes('class="scoreboard"'), false);
+  assert.equal(indexHtml.includes('<footer'), false);
+  assert.equal(widget.scoreboard.length, 0);
+
+  const rssXml = buildRssXml(timeline);
+  assert.equal((rssXml.match(/<item>/g) || []).length, 26);
+});
+
 test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and commits metrics.csv atomically', async () => {
   const src = await fs.readFile('apps-script/publish.gs', 'utf8');
   assert.ok(src.trimStart().startsWith('/**\n * @OnlyCurrentDoc'));

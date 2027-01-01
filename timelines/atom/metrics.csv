@@ -1,0 +1,2 @@
+key,label,unit,format,aggregation,disclaimer,show_in_scoreboard,show_in_card
+milestones,Documented milestones,,count,count,"Total nuclear milestones, technical audits, and 2027 energy outlooks documented in this timeline.",false,false
