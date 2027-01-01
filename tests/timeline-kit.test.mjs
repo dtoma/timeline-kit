@@ -76,7 +76,7 @@ test('timelines/fuites compiles cleanly in schema 2.0 and renders minimal timeli
   assert.equal(timeline.entries.length, 6);
   assert.equal(timeline.stats.metrics.records_exposed, 54400000);
   assert.equal(timeline.stats.metrics.cnil_fine_eur, 5000000);
-  assert.ok(Array.isArray(timeline.entries[0].tags) && timeline.entries[0].tags.length > 0);
+  assert.equal('tags' in timeline.entries[0], false);
   assert.equal(timeline.entries.every((e) => e.cardKind === 'event' && e.ledger === null), true);
 
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
@@ -85,6 +85,7 @@ test('timelines/fuites compiles cleanly in schema 2.0 and renders minimal timeli
   assert.equal(indexHtml.includes('timeline-app.js'), false);
   assert.equal(indexHtml.includes('search-input'), false);
   assert.equal(indexHtml.includes('data-facet-select'), false);
+  assert.equal(indexHtml.includes('entry-tags'), false);
 
   const widgetHtml = buildWidgetHtml(widget, timeline);
   assert.ok(widgetHtml.includes('assets/widget.css'));

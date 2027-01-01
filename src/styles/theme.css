@@ -818,26 +818,6 @@ button {
   color: var(--ink-muted);
 }
 
-/* Quiet static editorial tags */
-.entry-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
-}
-
-.entry-tag {
-  padding: 2px 8px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-muted);
-}
-
 /* Citations / Sources */
 .entry-sources {
   margin-top: 14px;

@@ -70,7 +70,6 @@ export interface TimelineEntry {
   summaryMd: string;
   highlight: boolean;
   cardKind?: CardKind;
-  tags: string[];
   image: EntryImage | null;
   ledger?: EntryLedger | null;
   metrics: Record<string, number | null>;

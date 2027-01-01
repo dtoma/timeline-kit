@@ -197,6 +197,7 @@ async function runHubSuite(browser, hubDir) {
     assert.ok((await page.locator('#entry-2026-10-27-80-year-tally-53-pct-contributions .ledger-verdict').textContent()).includes('−€21.6B'));
     assert.equal(await page.locator('#search-input').count(), 0);
     assert.equal(await page.locator('[data-facet-select]').count(), 0);
+    assert.equal(await page.locator('.entry-tag').count(), 0);
     assert.equal(await page.locator('.timeline-row time').first().getAttribute('datetime'), '1944-03-15');
     assert.equal((await page.locator('[data-scoreboard-metric="cotisations_pct"]').textContent()).trim(), '53%');
 

@@ -40,7 +40,6 @@ COLUMN_WIDTHS = {
         "summary_md": 62,
         "highlight": 11,
         "card_kind": 12,
-        "tags": 32,
         "image_url": 26,
         "image_alt": 22,
         "image_credit": 22,
@@ -86,7 +85,7 @@ COLUMN_WIDTHS = {
     },
 }
 
-WRAP_COLUMNS = {"summary_md", "title", "tags", "definition_md", "disclaimer", "notes", "value", "ledger_note"}
+WRAP_COLUMNS = {"summary_md", "title", "definition_md", "disclaimer", "notes", "value", "ledger_note"}
 LEDGER_NUMERIC_COLS = {"ledger_in", "ledger_out", "ledger_balance"}
 
 

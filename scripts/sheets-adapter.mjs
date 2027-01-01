@@ -217,7 +217,6 @@ export function compileTimeline(rawTabs, opts = {}) {
       summaryMd: r.summary_md,
       highlight: parseBool(r.highlight, false),
       cardKind,
-      tags: splitList(r.tags),
       image: r.image_url ? { url: r.image_url, alt: r.image_alt || undefined, credit: r.image_credit || undefined } : null,
       ledger,
       metrics: entryMetrics,

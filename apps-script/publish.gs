@@ -564,15 +564,15 @@ function getStarterTemplateData_() {
       ],
     },
     entries: {
-      widths: [230, 100, 105, 115, 320, 210, 440, 90, 240, 180, 160, 160, 130, 120],
+      widths: [230, 100, 105, 115, 320, 210, 440, 90, 180, 160, 160, 130, 120],
       textCols: [3, 4],
-      wrapCols: [5, 7, 9],
-      numberCols: [13, 14],
+      wrapCols: [5, 7],
+      numberCols: [12, 13],
       rows: [
-        ['id', 'status', 'date', 'disclosed_date', 'title', 'entity', 'summary_md', 'highlight', 'tags', 'image_url', 'image_alt', 'image_credit', 'records_exposed', 'cnil_fine_eur'],
-        ['2026-01-france-travail-cnil-fine', 'published', '2026-01-22', '2026-01-29', 'CNIL fines France Travail €5 million over 2024 data breach', 'France Travail', 'Following the massive March 2024 breach, France\'s data protection authority (**CNIL**) issued a **€5 million fine** against France Travail (deliberation `SAN-2026-003`) for serious security failures under the GDPR.', 'true', 'Social Services, Regulatory Action', '', '', '', '', 5000000],
-        ['2024-03-france-travail', 'published', '2024-03-08', '2024-03-13', 'France Travail intrusion exposes personal data of up to 43 million people', 'France Travail', 'France Travail (formerly Pôle emploi) and Cap emploi disclosed a cyberattack exposing personal records spanning 20 years of registered jobseekers—potentially **43 million people**, including names, NIR numbers, and contact details.', 'true', 'Social Services, Compromised Access, Data Exfiltration', '', '', '', 43000000, ''],
-        ['2026-12-draft-example', 'draft', '2026-12-20', '', '[DRAFT] Unverified local incident note', 'Municipality', 'Private note captured on mobile: stays exclusively in Google Sheets until status is set to published.', 'false', 'Local Government, Ransomware', '', '', '', '', ''],
+        ['id', 'status', 'date', 'disclosed_date', 'title', 'entity', 'summary_md', 'highlight', 'image_url', 'image_alt', 'image_credit', 'records_exposed', 'cnil_fine_eur'],
+        ['2026-01-france-travail-cnil-fine', 'published', '2026-01-22', '2026-01-29', 'CNIL fines France Travail €5 million over 2024 data breach', 'France Travail', 'Following the massive March 2024 breach, France\'s data protection authority (**CNIL**) issued a **€5 million fine** against France Travail (deliberation `SAN-2026-003`) for serious security failures under the GDPR.', 'true', '', '', '', '', 5000000],
+        ['2024-03-france-travail', 'published', '2024-03-08', '2024-03-13', 'France Travail intrusion exposes personal data of up to 43 million people', 'France Travail', 'France Travail (formerly Pôle emploi) and Cap emploi disclosed a cyberattack exposing personal records spanning 20 years of registered jobseekers—potentially **43 million people**, including names, NIR numbers, and contact details.', 'true', '', '', '', 43000000, ''],
+        ['2026-12-draft-example', 'draft', '2026-12-20', '', '[DRAFT] Unverified local incident note', 'Municipality', 'Private note captured on mobile: stays exclusively in Google Sheets until status is set to published.', 'false', '', '', '', '', ''],
       ],
     },
     sources: {

@@ -99,10 +99,6 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
 
   const ledgerHtml = renderLedgerHtml(entry.ledger, locale);
 
-  const cardTags = (entry.tags || [])
-    .map((tag) => `<span class="entry-tag">${escHtml(tag)}</span>`)
-    .join('');
-
   const imageHtml = entry.image
     ? `<figure class="entry-image"><img src="${escHtml(entry.image.url)}" alt="${escHtml(entry.image.alt || entry.title)}" loading="lazy" />${entry.image.credit ? `<figcaption>${escHtml(entry.image.credit)}</figcaption>` : ''}</figure>`
     : '';
@@ -155,7 +151,6 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
       ${renderMarkdown(entry.summaryMd, glossary)}
     </div>
     ${!isLedgerCard ? ledgerHtml : ''}
-    ${cardTags ? `<div class="entry-tags">${cardTags}</div>` : ''}
     ${sourcesHtml}
   </article>`;
 }

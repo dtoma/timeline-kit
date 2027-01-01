@@ -12,7 +12,7 @@ Publish **all your timelines from a single GitHub repository** (one subfolder pe
 - **Fast, focused broadsheet reading experience:**
   - Responsive alternating timeline spine on desktop → single left spine on mobile, with light/dark reading mode
   - Static **scoreboard counters** (`count`, `sum`, `max`, and evolving `latest` + `percent` indicators) with methodology tooltips
-  - Dual dates (event date + disclosure date), quiet editorial tags, citations with `[archive]`/`[wayback]` links, and auto-linked **glossary popovers**
+  - Dual dates (event date + disclosure date), optional **Money In / Money Out fiscal ledgers**, citations with `[archive]`/`[wayback]` links, and auto-linked **glossary popovers**
   - Per-entry **Open Graph permalink pages** (`/e/<id>/`), **RSS 2.0** (`rss.xml`), and **JSON open-data exports**
   - Auto-resizing **Ghost embeddable widget** (`widget.html` + `embed.js`)
 

@@ -55,7 +55,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "status", "date", "datePrecision", "title", "summaryMd", "tags", "metrics", "sources"],
+        "required": ["id", "status", "date", "datePrecision", "title", "summaryMd", "metrics", "sources"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
           "status": { "type": "string", "enum": ["published", "draft", "archived"] },
@@ -67,7 +67,6 @@
           "summaryMd": { "type": "string", "minLength": 1 },
           "highlight": { "type": "boolean" },
           "cardKind": { "type": "string", "enum": ["event", "ledger"], "default": "event" },
-          "tags": { "type": "array", "items": { "type": "string" } },
           "image": {
             "type": ["object", "null"],
             "required": ["url"],
