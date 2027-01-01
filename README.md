@@ -1,40 +1,51 @@
 # TimelineKit
 
-A lean, reusable investigative timeline publishing engine—inspired by *Web3 is Going Just Great* and styled like an investigative broadsheet newspaper.
+A minimalist, source-backed investigative timeline engine—inspired by *Web3 is Going Just Great* and styled like an archival broadsheet newspaper.
 
-Publish **all your timelines from a single GitHub repository** (one subfolder per timeline under `timelines/<slug>/`), deployed to **GitHub Pages** for **\$0/month** on a single subdomain alongside your Ghost blog (`https://timelines.dpmt.blog/`).
+Publish **all your timelines from one GitHub repository** (one folder per timeline under `timelines/<slug>/`), deployed to **GitHub Pages** for **\$0/month** on a single subdomain alongside Ghost (`https://timelines.dpmt.blog/`).
 
 - **One repo, many timelines:**
-  - `/` — Auto-generated hub directory listing every timeline
-  - `/fuites/` — *French Public-Sector Data Breaches & Cyberattacks*
-  - `/secu/` — *History of the French Social Security System (1944–2026)*
-- **100% private authoring:** Edit each timeline in CSV/Git or in its own **private Google Sheet** (Restricted access) using [`apps-script/publish.gs`](apps-script/publish.gs) (`@OnlyCurrentDoc`). Unpublished `draft` rows, draft citations, and your `inbox` tab never leave Google Sheets.
-- **Fast, focused broadsheet reading experience (zero browser frameworks):**
-  - Responsive alternating timeline spine on desktop → single left spine on mobile, native `<dialog>` modals, and light/dark reading mode
-  - Optional **Editorial thesis** callout, **scoreboard counters** (`count`, `sum`, `max`, `latest` + `percent`), and **Money In / Money Out fiscal ledgers** (both embedded and standalone snapshot cards)
-  - Dual dates (event date + disclosure date), citations with `[archive]`/`[wayback]` links, and auto-linked **glossary popovers**
-  - Per-entry **Open Graph permalink pages** (`/e/<id>/`), **RSS 2.0** (`rss.xml`), and **JSON open-data exports**
-  - Auto-resizing **Ghost embeddable widget** (`widget.html` + `embed.js`)
-- **Minimal build-time toolchain:** 3 zero-transitive-dependency dev packages (`csv-parse`, `marked`, `zod`) validate and compile everything to static HTML/CSS/JS.
+  - `/` — Minimalist hub directory listing every timeline
+  - `/fuites/` — *French Public-Sector Data Breaches & Cyberattacks* (13 entries, 2021–2026)
+  - `/secu/` — *History of the French Social Security System* (16 entries, 12 fiscal ledgers, 1944–2026)
+- **Private authoring:** Edit CSVs directly in Git or maintain a **private Google Sheet** (Restricted access) with [`apps-script/publish.gs`](apps-script/publish.gs) (`@OnlyCurrentDoc`). Draft rows, draft citations, and your `inbox` tab stay private in Google Sheets.
+- **Minimalist & accessible broadsheet UI (zero browser frameworks):**
+  - Clean reading chrome (no search bars, tags, modals, or footers), light/dark toggle, and 0 `axe-core` WCAG 2.1 AA violations
+  - Alternating desktop spine → single left spine on mobile (`375px`), Editorial Thesis card with a zero-JS `<details>` studies & methodology drawer
+  - Inline metric callouts, optional **Money In / Money Out fiscal ledgers**, dual dates (event + disclosure), primary citations, and click-to-read **glossary popovers**
+  - Auto-generated Open Graph permalinks (`/e/<id>/`), RSS 2.0 (`rss.xml`), JSON exports, and Ghost embeddable widget (`embed.js`)
+- **Lean build toolchain:** 3 zero-transitive-dependency dev packages (`csv-parse`, `marked`, `zod`).
 
 ## Local Commands
 
 ```bash
-npm ci              # Install build-time packages (csv-parse, marked, zod)
-npm test            # Unit, Zod schema, glossary/XSS & publish.gs sandbox tests
-npm run build       # Build public/index.html (hub) + public/<slug>/ for every timeline
-npm run verify      # Validate Zod schema, zero draft leaks, internal links, OG tags & RSS
-npm run test:e2e    # Headless Chrome Playwright E2E (hub + desktop + mobile + Ghost embeds)
+npm ci                                            # Install build dependencies
+npm run new-timeline -- my-slug --title "Title"   # Scaffold timelines/my-slug/ (add --ledgers for fiscal bars)
+npm test                                          # Unit, Zod schema, scaffold & publish.gs tests
+npm run build                                     # Build public/index.html + public/<slug>/
+npm run verify                                    # Validate schema, zero draft leaks, links, OG & RSS
+npm run test:e2e                                  # Playwright E2E + axe-core WCAG 2.1 AA (light & dark)
 ```
 
 ## Adding a New Timeline
-1. Create a folder `timelines/<slug>/` with 5 CSV tabs (`config.csv`, `metrics.csv`, `entries.csv`, `sources.csv`, `glossary.csv`), **or** create a blank private Google Sheet, paste [`apps-script/publish.gs`](apps-script/publish.gs), run **Timeline → Initialize starter template**, and configure target folder `timelines/<slug>` in **Timeline → Configure GitHub…**.
-2. Push (or click **Timeline → Publish timeline** in Google Sheets): GitHub Actions validates, builds, and deploys `https://timelines.dpmt.blog/<slug>/` in ~20 seconds.
 
-## Using One Custom Subdomain Alongside Ghost
-1. At your DNS provider, add **one** `CNAME` record: `timelines` → `dtoma.github.io`.
-2. Set `"siteUrl"` in [`timelines/site.json`](timelines/site.json) to `"https://timelines.dpmt.blog"` and push. `deploy.yml` writes `public/CNAME` automatically, and every timeline (`/<slug>/`) inherits the custom domain.
-3. Embed any timeline in a Ghost **HTML Card**:
+### Option A — Local CLI scaffold
+```bash
+npm run new-timeline -- energy --title "French Energy Policy" --sort asc --accent "#1E3A5F"
+# Edit timelines/energy/*.csv, then:
+npm test && npm run build && npm run verify
+git add timelines/energy && git commit -m "Add energy timeline" && git push
+```
+
+### Option B — Private Google Sheet (1-click publish)
+1. Create a blank private Google Sheet (**Restricted**).
+2. Open **Extensions → Apps Script**, paste [`apps-script/publish.gs`](apps-script/publish.gs), save, and reload the Sheet.
+3. Click **Timeline → Initialize starter template (blank sheet)**.
+4. Click **Timeline → Configure GitHub…** and set repo `dtoma/timeline-kit`, branch `main`, target folder `timelines/<slug>`, and a Fine-Grained PAT scoped to this repo (`Contents: Read and write`).
+5. Click **Timeline → Publish timeline** to commit all 5 CSVs atomically and deploy to `https://timelines.dpmt.blog/<slug>/` in ~20 seconds.
+
+## Embedding in Ghost
+Add an **HTML Card** in Ghost:
 ```html
 <div data-timeline-widget data-limit="5"></div>
 <script async src="https://timelines.dpmt.blog/fuites/embed.js"></script>
@@ -45,6 +56,6 @@ Optional attributes: `data-limit="3"`, `data-theme="dark"`, `data-compact="1"`.
 
 | Workflow | Trigger | Purpose |
 | :--- | :--- | :--- |
-| **[`ci.yml`](.github/workflows/ci.yml)** | Pull Requests & pushes | Unit tests, Zod schema & hub link integrity, and headless Chrome Playwright E2E across hub, desktop, mobile (`375px`), and Ghost `embed.js` iframes. |
-| **[`deploy.yml`](.github/workflows/deploy.yml)** | Push to `timelines/**`, `src/**`, `scripts/**`, `schema/**` | Fast publish (~20s): `npm ci` → `npm test` → `build-all.mjs --write-cname` → `verify-site.mjs --hub public` → GitHub Pages. |
-| **[`link-check.yml`](.github/workflows/link-check.yml)** | Weekly (`cron`) & manual | Audits external citations across `timelines/*/sources.csv` and `config.csv` using `lycheeverse/lychee-action` (ignoring bot-protected `403`/`429`) and opens/updates a GitHub Issue only when broken links exist. |
+| **[`ci.yml`](.github/workflows/ci.yml)** | Pull Requests & pushes | Unit tests, Zod schema & hub integrity, and Playwright E2E + `axe-core` WCAG 2.1 AA across desktop, mobile (`375px`), light/dark modes, and Ghost embeds. |
+| **[`deploy.yml`](.github/workflows/deploy.yml)** | Push to `timelines/**`, `src/**`, `scripts/**`, `schema/**` | Builds & verifies hub + all subfolders (`--write-cname`) and deploys to GitHub Pages. |
+| **[`link-check.yml`](.github/workflows/link-check.yml)** | Weekly (`cron`) & manual | Audits external citations with `lycheeverse/lychee-action` and opens/updates an issue if broken links appear. |

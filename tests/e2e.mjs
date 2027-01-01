@@ -170,10 +170,14 @@ async function runHubSuite(browser, hubDir) {
     const page = await context.newPage();
     const errors = attachErrorCollectors(page);
 
-    // 1. Root hub page
+    // 1. Root hub page (count matches timelines.json dynamically so adding new timelines passes CI)
+    const dirIndex = JSON.parse(await fsp.readFile(path.join(hubDir, 'timelines.json'), 'utf8'));
+    const expectedHubCount = (dirIndex.timelines || []).length;
+    assert.ok(expectedHubCount >= 2, `Expected at least 2 timelines in timelines.json, got ${expectedHubCount}`);
+
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
-    assert.equal(await page.locator('.hub-card').count(), 2);
+    assert.equal(await page.locator('.hub-card').count(), expectedHubCount);
     assert.equal(await page.locator('footer').count(), 0);
     assert.equal(await page.locator('dialog').count(), 0);
     await assertAccessible(page, 'hub');

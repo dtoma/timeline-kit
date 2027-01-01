@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -9,6 +10,7 @@ import { parseCsv, parseDate, parseNumber } from '../scripts/lib/csv.mjs';
 import { aggregateMetric, formatLedgerAmount, formatMetric, renderMarkdown } from '../scripts/lib/format.mjs';
 import { buildEntryPermalinkHtml, buildIndexHtml, buildRssXml } from '../scripts/lib/render-pages.mjs';
 import { buildWidgetHtml } from '../scripts/lib/render-widget.mjs';
+import { createTimelineScaffold } from '../scripts/new-timeline.mjs';
 import { compileTimeline } from '../scripts/sheets-adapter.mjs';
 
 async function readTabs(dir) {
@@ -209,6 +211,7 @@ test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and 
   assert.equal('fields.csv' in exported.files, false);
   assert.equal('inbox.csv' in exported.files, false);
   assert.equal(exported.files['entries.csv'].includes('2026-12-draft-example'), false);
+  assert.equal(exported.files['config.csv'].includes('thesis_md'), true);
 
   const pushRes = sandbox.commitFilesAtomically_('dtoma/timeline-kit', 'main', 'timelines/fuites', exported.files, 'tok', 'msg');
   assert.deepEqual({ ...pushRes }, { changed: true, sha: 'c2' });
@@ -219,4 +222,37 @@ test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and 
   const noopRes = sandbox.commitFilesAtomically_('dtoma/timeline-kit', 'main', 'timelines/fuites', exported.files, 'tok', 'noop');
   assert.deepEqual({ ...noopRes }, { changed: false, sha: 'c1' });
   assert.equal(calls.some((c) => c.method === 'PATCH'), false);
+});
+
+test('new-timeline scaffold generates valid minimalist CSVs (with and without ledgers) and guards against overwrites', async () => {
+  const tmpBase = await fs.mkdtemp(path.join(os.tmpdir(), 'timeline-kit-scaffold-'));
+  try {
+    await fs.writeFile(
+      path.join(tmpBase, 'site.json'),
+      JSON.stringify({ siteUrl: 'https://timelines.dpmt.blog', locale: 'en-US', authorName: 'dtoma', authorUrl: 'https://dpmt.blog' }),
+      'utf8'
+    );
+
+    const basic = await createTimelineScaffold({ slug: 'energy-grid', title: 'French Energy Grid', sort: 'asc', accent: '#1E3A5F', baseDir: tmpBase });
+    assert.equal(basic.siteUrl, 'https://timelines.dpmt.blog/energy-grid');
+    const basicCompiled = compileTimeline(await readTabs(basic.targetDir), { localDir: basic.targetDir });
+    assert.deepEqual(basicCompiled.errors, []);
+    assert.deepEqual(basicCompiled.warnings, []);
+    assert.deepEqual(validateTimeline(basicCompiled.timeline), []);
+    assert.equal(basicCompiled.timeline.entries.length, 1);
+    assert.equal(basicCompiled.timeline.config.defaultSort, 'asc');
+    assert.ok(buildIndexHtml(basicCompiled.timeline, { hubUrl: '../' }).includes('<details class="thesis-drawer">'));
+
+    const withLedgers = await createTimelineScaffold({ slug: 'budget-watch', ledgers: true, baseDir: tmpBase });
+    const ledgerCompiled = compileTimeline(await readTabs(withLedgers.targetDir), { localDir: withLedgers.targetDir });
+    assert.deepEqual(ledgerCompiled.errors, []);
+    assert.deepEqual(ledgerCompiled.warnings, []);
+    assert.equal(ledgerCompiled.timeline.entries[0].ledger.status, 'surplus');
+    assert.equal(ledgerCompiled.timeline.entries[0].ledger.balance, 2);
+
+    await assert.rejects(() => createTimelineScaffold({ slug: 'energy-grid', baseDir: tmpBase }), /already exists/i);
+    await assert.rejects(() => createTimelineScaffold({ slug: 'Bad Slug!', baseDir: tmpBase }), /Invalid slug/i);
+  } finally {
+    await fs.rm(tmpBase, { recursive: true, force: true });
+  }
 });

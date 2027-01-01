@@ -8,7 +8,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/e2e.mjs --hub public",
     "build": "node scripts/build-all.mjs --timelines-dir timelines --out public",
-    "verify": "node scripts/verify-site.mjs --hub public"
+    "verify": "node scripts/verify-site.mjs --hub public",
+    "new-timeline": "node scripts/new-timeline.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

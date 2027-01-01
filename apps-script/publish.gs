@@ -514,7 +514,7 @@ function bootstrapTemplate() {
     .setAllowInvalid(true)
     .build();
   sourcesWs.getRange('A2:A1000').setDataValidation(entryIdRule);
-  sourcesWs.getRange('G2:G1000').setDataValidation(listRule(['official', 'press', 'technical', 'legal']));
+  sourcesWs.getRange('G2:G1000').setDataValidation(listRule(['official', 'legal', 'academic', 'press', 'technical']));
 
   metricsWs.getRange('D2:D100').setDataValidation(listRule(['count', 'number', 'compact', 'currency_eur', 'currency_usd', 'percent']));
   metricsWs.getRange('E2:E100').setDataValidation(listRule(['count', 'sum', 'max', 'latest']));
@@ -540,16 +540,17 @@ function getStarterTemplateData_() {
       wrapCols: [2, 3],
       rows: [
         ['key', 'value', 'notes'],
-        ['title', 'French Public-Sector Data Breaches & Cyberattacks', 'Main broadsheet title & RSS title'],
-        ['subtitle', 'A documented, source-backed chronology of major data breaches and cyberattacks targeting French ministries, hospitals, welfare agencies, and municipalities.', 'Editorial deck shown beneath the masthead'],
+        ['title', 'My Investigative Timeline', 'Main broadsheet title & RSS title'],
+        ['subtitle', 'A source-backed chronology tracking key events and official findings.', 'Short deck shown beneath the masthead'],
         ['locale', 'en-US', 'BCP-47 locale for date & number formatting'],
         ['accent_color', '#8B1E1E', 'Single editorial accent color (#RRGGBB)'],
         ['default_sort', 'desc', 'Default order: desc (newest first) or asc (chronological)'],
-        ['site_url', 'https://timelines.dpmt.blog/fuites', 'Public URL of this timeline subfolder'],
+        ['site_url', '', 'Leave blank to auto-derive https://timelines.dpmt.blog/<slug>'],
         ['author_name', 'dtoma', 'Author or publication name'],
         ['author_url', 'https://dpmt.blog', 'Link to your main Ghost blog or profile'],
-        ['about_md', 'This chronology documents verified data breaches and cyberattacks affecting French public-sector institutions, referencing official filings (CNIL, CNAF, Légifrance) and press reporting.', 'Short Markdown shown in the About modal'],
-        ['methodology_md', 'Scoreboard totals sum published estimates from affected agencies and CNIL disclosures. Because the same citizen may appear in multiple breaches, exposed-record totals reflect cumulative exposures rather than unique individuals.', 'Methodology note for scoreboard counters'],
+        ['thesis_md', '**Core takeaway in one plain sentence.** Explain the recurring pattern shown by the timeline below.\n\n## What this timeline tracks\n\n- **Included:** Verified public events and primary official records.\n- **Not included:** Unverified rumors or unrelated incidents.', 'Optional editorial thesis above the spine (use ## for subheadings)'],
+        ['about_md', 'Background context for this timeline.\n\n### Key reports & studies\n\n- **Source Org**, [*Report Title*](https://example.org/) (2026) — short summary.', 'Optional Markdown shown inside the collapsed drawer (use ### for subheadings)'],
+        ['methodology_md', 'Every entry cites primary official filings or established reporting.', 'Methodology note shown inside the collapsed drawer'],
         ['widget_default_limit', '5', 'Default number of entries shown in the Ghost embed widget'],
       ],
     },
@@ -558,9 +559,9 @@ function getStarterTemplateData_() {
       wrapCols: [6],
       rows: [
         ['key', 'label', 'unit', 'format', 'aggregation', 'disclaimer', 'show_in_scoreboard', 'show_in_card'],
-        ['incidents', 'Documented incidents', '', 'count', 'count', 'Total published incidents documented in this timeline.', 'true', 'false'],
-        ['records_exposed', 'Records exposed', 'people', 'compact', 'sum', 'Sum of published estimates; individuals may be affected by multiple separate breaches.', 'true', 'true'],
-        ['cnil_fine_eur', 'CNIL fines', '€', 'currency_eur', 'sum', 'Cumulative GDPR fines issued by the CNIL across documented incidents.', 'true', 'true'],
+        ['incidents', 'Documented incidents', '', 'count', 'count', 'Total published incidents documented in this timeline.', 'false', 'false'],
+        ['records_exposed', 'Records exposed', 'people', 'compact', 'sum', 'Sum of published estimates across documented incidents.', 'false', 'true'],
+        ['cnil_fine_eur', 'CNIL fine', '€', 'currency_eur', 'sum', 'GDPR fines issued across documented incidents.', 'false', 'true'],
       ],
     },
     entries: {
@@ -570,8 +571,8 @@ function getStarterTemplateData_() {
       numberCols: [12, 13],
       rows: [
         ['id', 'status', 'date', 'disclosed_date', 'title', 'entity', 'summary_md', 'highlight', 'image_url', 'image_alt', 'image_credit', 'records_exposed', 'cnil_fine_eur'],
-        ['2026-01-france-travail-cnil-fine', 'published', '2026-01-22', '2026-01-29', 'CNIL fines France Travail €5 million over 2024 data breach', 'France Travail', 'Following the massive March 2024 breach, France\'s data protection authority (**CNIL**) issued a **€5 million fine** against France Travail (deliberation `SAN-2026-003`) for serious security failures under the GDPR.', 'true', '', '', '', '', 5000000],
-        ['2024-03-france-travail', 'published', '2024-03-08', '2024-03-13', 'France Travail intrusion exposes personal data of up to 43 million people', 'France Travail', 'France Travail (formerly Pôle emploi) and Cap emploi disclosed a cyberattack exposing personal records spanning 20 years of registered jobseekers—potentially **43 million people**, including names, NIR numbers, and contact details.', 'true', '', '', '', 43000000, ''],
+        ['2026-01-france-travail-cnil-fine', 'published', '2026-01-22', '2026-01-29', 'CNIL fines France Travail €5 million over 2024 breach', 'France Travail', 'Following the March 2024 mass breach, the **CNIL** fined **France Travail €5 million** (deliberation `SAN-2026-003`) for serious security failures under the GDPR.', 'true', '', '', '', '', 5000000],
+        ['2024-03-france-travail', 'published', '2024-03-08', '2024-03-13', 'France Travail intrusion exposes records of up to 43 million people', 'France Travail', '**France Travail** and **Cap emploi** disclosed a cyberattack exposing 20 years of jobseeker records—up to **43 million people**, including names, NIR numbers, and contact details.', 'true', '', '', '', 43000000, ''],
         ['2026-12-draft-example', 'draft', '2026-12-20', '', '[DRAFT] Unverified local incident note', 'Municipality', 'Private note captured on mobile: stays exclusively in Google Sheets until status is set to published.', 'false', '', '', '', '', ''],
       ],
     },
