@@ -22,13 +22,13 @@ export function buildHubHtml(siteConfig, builtTimelines) {
 
   const cardsHtml = builtTimelines
     .map(({ slug, timeline }) => {
-      const { config, fields, stats } = timeline;
+      const { config, metrics, stats } = timeline;
       const loc = config.locale || locale;
       const span =
         stats.dateRange.earliest && stats.dateRange.latest
           ? `${stats.dateRange.earliest.slice(0, 4)}–${stats.dateRange.latest.slice(0, 4)}`
           : '';
-      const metricsHtml = fields.metrics
+      const metricsHtml = (metrics || [])
         .filter((m) => m.showInScoreboard)
         .map(
           (m) => `<div class="hub-stat">

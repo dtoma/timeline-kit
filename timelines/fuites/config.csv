@@ -2,7 +2,6 @@ key,value,notes
 title,French Public-Sector Data Breaches & Cyberattacks,Main title displayed in the masthead and RSS feed
 subtitle,"A documented, source-backed chronology of major data breaches and cyberattacks targeting French ministries, hospitals, welfare agencies, and municipalities.",Editorial deck displayed beneath the masthead
 locale,en-US,BCP-47 locale used for dates and numbers
-theme,investigative-newspaper,Visual preset: investigative-newspaper | editorial-zine | minimal
 accent_color,#8B1E1E,Editorial crimson accent (#RRGGBB)
 default_sort,desc,Default sort order: desc (newest first) or asc (chronological)
 site_url,https://timelines.dpmt.blog/fuites,Public URL of this timeline (auto-derived from timelines/site.json if blank)
@@ -11,4 +10,3 @@ author_url,https://dpmt.blog,Link to main Ghost blog or profile
 about_md,"This timeline documents verified data breaches and cyberattacks targeting French public-sector institutions (ministries, public hospitals, social agencies, and local governments). Every entry cites official disclosures (CNIL, CNAF, Légifrance) or established press reporting.",Short Markdown shown in About modal
 methodology_md,"Scoreboard counters sum published estimates from affected agencies and CNIL disclosures. Because the same individual may appear in multiple separate breaches, the exposed-records counter reflects cumulative exposures rather than unique citizens.",Methodology note displayed in scoreboard tooltips and About modal
 widget_default_limit,5,Default number of entries shown in the Ghost embeddable widget
-embed_allowed_origins,*,Allowed origins for iframe embedding

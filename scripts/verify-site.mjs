@@ -30,13 +30,10 @@ function validateTimelineSchema(tl, schema) {
   for (const k of Object.keys(tl)) {
     if (!allowedTop.has(k)) errors.push(`schema: unexpected top-level property "${k}"`);
   }
-  if (tl.schemaVersion !== '1.0') errors.push(`schema: invalid schemaVersion "${tl.schemaVersion}"`);
+  if (tl.schemaVersion !== '2.0') errors.push(`schema: invalid schemaVersion "${tl.schemaVersion}"`);
 
   const cfg = tl.config || {};
   if (!cfg.title) errors.push('schema: config.title is required');
-  if (!['investigative-newspaper', 'editorial-zine', 'minimal'].includes(cfg.theme)) {
-    errors.push(`schema: invalid config.theme "${cfg.theme}"`);
-  }
   if (!['asc', 'desc'].includes(cfg.defaultSort)) {
     errors.push(`schema: invalid config.defaultSort "${cfg.defaultSort}"`);
   }
@@ -44,9 +41,9 @@ function validateTimelineSchema(tl, schema) {
     errors.push(`schema: invalid config.accentColor "${cfg.accentColor}"`);
   }
 
-  const validFormats = schema.properties.fields.properties.metrics.items.properties.format.enum;
-  const validAggs = schema.properties.fields.properties.metrics.items.properties.aggregation.enum;
-  for (const m of tl.fields?.metrics || []) {
+  const validFormats = schema.properties.metrics.items.properties.format.enum;
+  const validAggs = schema.properties.metrics.items.properties.aggregation.enum;
+  for (const m of tl.metrics || []) {
     if (!validFormats.includes(m.format)) errors.push(`schema: metric "${m.key}" invalid format "${m.format}"`);
     if (!validAggs.includes(m.aggregation)) errors.push(`schema: metric "${m.key}" invalid aggregation "${m.aggregation}"`);
   }
@@ -176,7 +173,6 @@ export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.j
     'assets/theme.css',
     'assets/widget.css',
     'assets/shared-ui.js',
-    'assets/timeline-app.js',
     'assets/widget-app.js',
   ];
 

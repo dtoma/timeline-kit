@@ -4,8 +4,8 @@ Generate a formatted, Google-Sheets-ready .xlsx workbook from a folder of CSV ta
 
 Usage:
   python3 scripts/generate-xlsx-template.py \
-    --csv-dir templates/french-public-breaches/sheets \
-    --out templates/french-public-breaches/french-public-breaches-template.xlsx
+    --csv-dir timelines/fuites \
+    --out /tmp/fuites.xlsx
 """
 
 import argparse
@@ -22,13 +22,12 @@ BODY_FONT = Font(name="Inter", size=10, color="1C1917")
 MUTED_FONT = Font(name="Inter", size=10, italic=True, color="57534E")
 ZEBRA_FILL = PatternFill("solid", fgColor="F5F4F0")
 DRAFT_FILL = PatternFill("solid", fgColor="FEF3C7")
-ACCENT_FILL = PatternFill("solid", fgColor="FDE8E8")
 THIN_BORDER = Border(
     bottom=Side(style="thin", color="E7E5E4"),
     right=Side(style="thin", color="E7E5E4"),
 )
 
-TAB_ORDER = ["entries", "sources", "fields", "glossary", "config"]
+TAB_ORDER = ["entries", "sources", "metrics", "glossary", "config"]
 
 COLUMN_WIDTHS = {
     "entries": {
@@ -39,15 +38,11 @@ COLUMN_WIDTHS = {
         "title": 44,
         "entity": 28,
         "summary_md": 62,
-        "thread_id": 24,
-        "thread_label": 30,
         "highlight": 11,
+        "tags": 32,
         "image_url": 26,
         "image_alt": 22,
         "image_credit": 22,
-        "sector": 24,
-        "attack_type": 30,
-        "data_exposed": 30,
         "records_exposed": 16,
         "cnil_fine_eur": 15,
     },
@@ -60,16 +55,13 @@ COLUMN_WIDTHS = {
         "archive_url": 36,
         "kind": 13,
     },
-    "fields": {
-        "kind": 11,
-        "key": 18,
-        "label": 24,
+    "metrics": {
+        "key": 20,
+        "label": 26,
         "unit": 14,
         "format": 15,
-        "aggregation": 13,
-        "multi": 10,
-        "allowed_values": 52,
-        "disclaimer": 46,
+        "aggregation": 14,
+        "disclaimer": 48,
         "show_in_scoreboard": 18,
         "show_in_card": 14,
     },
@@ -86,7 +78,7 @@ COLUMN_WIDTHS = {
     },
 }
 
-WRAP_COLUMNS = {"summary_md", "title", "definition_md", "allowed_values", "disclaimer", "notes", "value"}
+WRAP_COLUMNS = {"summary_md", "title", "tags", "definition_md", "disclaimer", "notes", "value"}
 
 
 def read_csv_rows(path: Path) -> list[list[str]]:
@@ -113,7 +105,7 @@ def style_sheet(ws, tab_name: str, headers: list[str], data_rows: list[list[str]
         is_draft = status_idx >= 0 and len(row) > status_idx and row[status_idx].strip().lower() == "draft"
         for col_idx, val in enumerate(row, start=1):
             col_name = headers[col_idx - 1]
-            # Preserve numeric values for metric columns defined in fields.csv
+            # Preserve numeric values for metric columns defined in metrics.csv
             parsed_val = val
             if col_name in metric_cols and val.strip().isdigit():
                 parsed_val = int(val.strip())
@@ -157,17 +149,16 @@ def build_workbook(csv_dir: Path, out_path: Path):
     wb = Workbook()
     wb.remove(wb.active)
 
-    # Read fields first so we can wire single-select facet dropdowns and numeric metric formatting dynamically
-    fields_rows = read_csv_rows(csv_dir / "fields.csv")
-    fields_headers = fields_rows[0]
-    single_facets: dict[str, list[str]] = {}
+    # Read metrics first so we can format numeric metric columns dynamically
     metric_cols: set[str] = set()
-    for row in fields_rows[1:]:
-        rec = dict(zip(fields_headers, row))
-        if rec.get("kind") == "facet" and rec.get("multi", "").lower() != "true" and rec.get("allowed_values"):
-            single_facets[rec["key"]] = [v.strip() for v in rec["allowed_values"].split(",") if v.strip()]
-        elif rec.get("kind") == "metric" and rec.get("key"):
-            metric_cols.add(rec["key"])
+    metrics_path = csv_dir / "metrics.csv"
+    if metrics_path.exists():
+        metrics_rows = read_csv_rows(metrics_path)
+        metrics_headers = metrics_rows[0]
+        for row in metrics_rows[1:]:
+            rec = dict(zip(metrics_headers, row))
+            if rec.get("key"):
+                metric_cols.add(rec["key"])
 
     sheets_meta: dict[str, list[str]] = {}
     for tab in TAB_ORDER:
@@ -204,11 +195,6 @@ def build_workbook(csv_dir: Path, out_path: Path):
             add_dropdown(ws, get_column_letter(h.index("status") + 1), '"published,draft,archived"', allow_blank=False)
         if "highlight" in h:
             add_dropdown(ws, get_column_letter(h.index("highlight") + 1), '"true,false"')
-        for facet_key, vals in single_facets.items():
-            if facet_key in h:
-                joined = ",".join(vals)
-                if len(joined) < 240:
-                    add_dropdown(ws, get_column_letter(h.index(facet_key) + 1), f'"{joined}"')
 
     # Data validations on sources (including live lookup to entries!A2:A500)
     if "sources" in sheets_meta:
@@ -219,17 +205,15 @@ def build_workbook(csv_dir: Path, out_path: Path):
         if "kind" in h:
             add_dropdown(ws, get_column_letter(h.index("kind") + 1), '"official,press,technical,legal"')
 
-    # Data validations on fields
-    if "fields" in sheets_meta:
-        ws = wb["fields"]
-        h = sheets_meta["fields"]
-        if "kind" in h:
-            add_dropdown(ws, get_column_letter(h.index("kind") + 1), '"metric,facet"', allow_blank=False)
+    # Data validations on metrics
+    if "metrics" in sheets_meta:
+        ws = wb["metrics"]
+        h = sheets_meta["metrics"]
         if "format" in h:
             add_dropdown(ws, get_column_letter(h.index("format") + 1), '"count,number,compact,currency_eur,currency_usd,percent"')
         if "aggregation" in h:
             add_dropdown(ws, get_column_letter(h.index("aggregation") + 1), '"count,sum,max,latest"')
-        for bool_col in ("multi", "show_in_scoreboard", "show_in_card"):
+        for bool_col in ("show_in_scoreboard", "show_in_card"):
             if bool_col in h:
                 add_dropdown(ws, get_column_letter(h.index(bool_col) + 1), '"true,false"')
 

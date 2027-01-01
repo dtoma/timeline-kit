@@ -4,8 +4,9 @@
  *
  * Verifies:
  *   - Root hub directory page (public/index.html) lists both timelines with zero errors & mobile OK
- *   - /fuites/: live sector filtering (54.4M -> 1.4M), URL sync, glossary popover, story thread, dark mode, mobile & Ghost embed
- *   - /secu/: chronological default sort (1944 first), live evolving metric (53% -> 90% on 1990 filter), 2 story threads, mobile & Ghost embed
+ *   - /fuites/: clean editorial rendering (no search/filter clutter), scoreboard (54.4M), glossary popover,
+ *     About & Embed modals, dark mode toggle, mobile (375px) zero overflow, permalink page & Ghost embed
+ *   - /secu/: chronological default order (1944 first), evolving 53% metric, mobile (375px) zero overflow & Ghost embed
  *
  * Usage:
  *   node tests/e2e.mjs --hub public
@@ -149,33 +150,36 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/fuites/`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('.timeline-row').count(), 6);
+    assert.equal(await page.locator('#search-input').count(), 0);
+    assert.equal(await page.locator('[data-facet-select]').count(), 0);
     assert.ok((await page.locator('[data-scoreboard-metric="records_exposed"]').textContent()).includes('54.4M'));
 
-    await page.selectOption('[data-facet-select="sector"]', 'Healthcare & Hospitals');
-    assert.equal(await page.locator('.timeline-row').count(), 2);
-    assert.ok((await page.locator('[data-scoreboard-metric="records_exposed"]').textContent()).includes('1.4M'));
-    assert.ok((await page.locator('[data-scoreboard-metric="cnil_fine_eur"]').textContent()).includes('0'));
-    assert.ok(page.url().includes('sector='));
-
-    await page.locator('.filter-chip').first().click();
-    assert.equal(await page.locator('.timeline-row').count(), 6);
-
+    // Glossary popover + Escape close
     await page.locator('.glossary-term').first().click();
     assert.equal(await page.locator('#info-popover').isVisible(), true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#info-popover').isVisible(), false);
 
-    await page.locator('[data-thread-pill="france-travail-2024"]').click();
-    assert.equal(await page.locator('#thread-banner').isVisible(), true);
-    assert.equal(await page.locator('.timeline-row').count(), 2);
-    assert.equal(await page.locator('.timeline-row time').first().getAttribute('datetime'), '2024-03-08');
+    // About & Embed modals
+    await page.locator('[data-open-modal="about-modal"]').click();
+    assert.equal(await page.locator('#about-modal').isVisible(), true);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#about-modal').isVisible(), false);
 
+    await page.locator('[data-open-modal="embed-modal"]').click();
+    assert.equal(await page.locator('#embed-modal').isVisible(), true);
+    await page.locator('#embed-modal [data-close-modal]').click();
+    assert.equal(await page.locator('#embed-modal').isVisible(), false);
+
+    // Dark mode toggle
     await page.locator('#theme-toggle').click();
     assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'dark');
 
+    // Mobile responsive check (375px)
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'fuites mobile');
 
+    // Permalink page + mobile check + glossary popover
     await page.goto(`${baseUrl}/fuites/e/2026-01-france-travail-cnil-fine/`, { waitUntil: 'domcontentloaded' });
     await assertNoHorizontalOverflow(page, 'fuites permalink mobile');
     await page.locator('.glossary-term').first().click();
@@ -185,19 +189,10 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/secu/`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('.timeline-row').count(), 10);
-    assert.ok((await page.locator('#sort-toggle').textContent()).includes('Chronological'));
+    assert.equal(await page.locator('#search-input').count(), 0);
+    assert.equal(await page.locator('[data-facet-select]').count(), 0);
     assert.equal(await page.locator('.timeline-row time').first().getAttribute('datetime'), '1944-03-15');
-
-    // Evolving percent/latest indicator: 53% unfiltered -> 90% when filtered to 1990
     assert.equal((await page.locator('[data-scoreboard-metric="cotisations_pct"]').textContent()).trim(), '53%');
-    await page.selectOption('#filter-year', '1990');
-    assert.equal(await page.locator('.timeline-row').count(), 1);
-    assert.equal((await page.locator('[data-scoreboard-metric="cotisations_pct"]').textContent()).trim(), '90%');
-
-    await page.locator('.filter-chip').first().click();
-    assert.equal(await page.locator('[data-thread-pill]').count(), 2);
-    await page.locator('[data-thread-pill="governance-shift"]').click();
-    assert.equal(await page.locator('.timeline-row').count(), 5);
 
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'secu mobile');
@@ -209,7 +204,7 @@ async function runHubSuite(browser, hubDir) {
     await testGhostEmbed(context, baseUrl, 'fuites', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
 
-    console.log('E2E PASS: hub + /fuites/ + /secu/ (desktop, mobile, live 53%->90%, threads, glossary, dark mode, Ghost embeds)');
+    console.log('E2E PASS: hub + /fuites/ + /secu/ (desktop, mobile 375px, 54.4M & 53%, glossary, modals, dark mode, Ghost embeds)');
   } finally {
     await context.close();
     server.close();

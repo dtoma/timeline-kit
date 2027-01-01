@@ -12,7 +12,7 @@ import { compileTimeline } from '../scripts/sheets-adapter.mjs';
 
 async function readTabs(dir) {
   const tabs = {};
-  for (const name of ['config', 'fields', 'entries', 'sources', 'glossary']) {
+  for (const name of ['config', 'metrics', 'entries', 'sources', 'glossary']) {
     tabs[name] = await fs.readFile(path.join(dir, `${name}.csv`), 'utf8');
   }
   return tabs;
@@ -58,44 +58,47 @@ test('renderMarkdown escapes HTML and applyGlossary links only first occurrence 
   assert.equal((html.match(/class="glossary-term"/g) || []).length, 1);
 });
 
-test('timelines/fuites compiles cleanly in English and renders site + widget', async () => {
+test('timelines/fuites compiles cleanly in schema 2.0 and renders minimal timeline + widget', async () => {
   const raw = await readTabs('timelines/fuites');
   const { timeline, widget, errors, warnings } = compileTimeline(raw, { localDir: 'timelines/fuites' });
 
   assert.deepEqual(errors, []);
   assert.deepEqual(warnings, []);
+  assert.equal(timeline.schemaVersion, '2.0');
   assert.equal(timeline.config.locale, 'en-US');
   assert.equal(timeline.entries.length, 6);
   assert.equal(timeline.stats.metrics.records_exposed, 54400000);
   assert.equal(timeline.stats.metrics.cnil_fine_eur, 5000000);
+  assert.ok(Array.isArray(timeline.entries[0].tags) && timeline.entries[0].tags.length > 0);
 
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('← All timelines'));
-  assert.ok(indexHtml.includes('Story threads:'));
   assert.ok(indexHtml.includes('assets/shared-ui.js'));
+  assert.equal(indexHtml.includes('timeline-app.js'), false);
+  assert.equal(indexHtml.includes('search-input'), false);
+  assert.equal(indexHtml.includes('data-facet-select'), false);
 
   const widgetHtml = buildWidgetHtml(widget, timeline);
   assert.ok(widgetHtml.includes('assets/widget.css'));
   assert.ok(widgetHtml.includes('assets/widget-app.js'));
 });
 
-test('timelines/secu validates chronological asc sort, evolving 53% latest metric, and 2 threads', async () => {
+test('timelines/secu validates chronological asc sort, evolving 53% latest metric, permalinks, and RSS', async () => {
   const raw = await readTabs('timelines/secu');
   const { timeline, widget, errors, warnings } = compileTimeline(raw, { localDir: 'timelines/secu' });
 
   assert.deepEqual(errors, []);
   assert.deepEqual(warnings, []);
+  assert.equal(timeline.schemaVersion, '2.0');
   assert.equal(timeline.config.locale, 'en-US');
   assert.equal(timeline.entries.length, 10);
   assert.equal(timeline.entries[0].date, '1944-03-15');
   assert.equal(timeline.entries.at(-1).date, '2026-10-27');
   assert.equal(timeline.stats.metrics.cotisations_pct, 53);
-  assert.equal(timeline.threads.length, 2);
 
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
-  assert.ok(indexHtml.includes('↑ Chronological'));
   assert.ok(indexHtml.includes('53%'));
-  assert.equal((indexHtml.match(/data-thread-pill=/g) || []).length, 2);
+  assert.equal(indexHtml.includes('data-thread-pill'), false);
 
   const permHtml = buildEntryPermalinkHtml(timeline.entries[1], timeline);
   assert.ok(permHtml.includes('property="og:title"'));
@@ -106,7 +109,7 @@ test('timelines/secu validates chronological asc sort, evolving 53% latest metri
   assert.ok(widget.scoreboard.some((s) => s.key === 'cotisations_pct' && s.value === 53));
 });
 
-test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and commits atomically', async () => {
+test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and commits metrics.csv atomically', async () => {
   const src = await fs.readFile('apps-script/publish.gs', 'utf8');
   assert.ok(src.trimStart().startsWith('/**\n * @OnlyCurrentDoc'));
 
@@ -148,6 +151,8 @@ test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and 
   assert.equal(exported.ok, true);
   assert.equal(exported.stats.publishedEntries, 2);
   assert.equal(exported.stats.excludedDrafts, 1);
+  assert.equal('metrics.csv' in exported.files, true);
+  assert.equal('fields.csv' in exported.files, false);
   assert.equal('inbox.csv' in exported.files, false);
   assert.equal(exported.files['entries.csv'].includes('2026-12-draft-example'), false);
 

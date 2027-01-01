@@ -9,7 +9,7 @@ import { accentStyleTag, fontsHeadTags } from './render-card.mjs';
 
 export function buildWidgetHtml(widget, timeline) {
   const locale = widget.locale || 'en-US';
-  const cardMetrics = timeline.fields.metrics.filter((m) => m.showInCard);
+  const cardMetrics = (timeline.metrics || []).filter((m) => m.showInCard);
   const newestUpTo15 = timeline.entries
     .slice()
     .sort((a, b) => -(a.date.localeCompare(b.date) || a.id.localeCompare(b.id)))

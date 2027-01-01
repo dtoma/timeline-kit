@@ -1,4 +1,3 @@
-export type ThemePreset = 'investigative-newspaper' | 'editorial-zine' | 'minimal';
 export type SortOrder = 'desc' | 'asc';
 export type EntryStatus = 'published' | 'draft' | 'archived';
 export type DatePrecision = 'day' | 'month' | 'year';
@@ -10,7 +9,6 @@ export interface TimelineConfig {
   title: string;
   subtitle?: string;
   locale: string;
-  theme: ThemePreset;
   accentColor?: string;
   defaultSort: SortOrder;
   siteUrl?: string;
@@ -19,16 +17,6 @@ export interface TimelineConfig {
   aboutMd?: string;
   methodologyMd?: string;
   widgetDefaultLimit: number;
-  embedAllowedOrigins: string;
-}
-
-export interface FacetDefinition {
-  key: string;
-  label: string;
-  multi: boolean;
-  allowedValues: string[];
-  disclaimer?: string;
-  showInCard: boolean;
 }
 
 export interface MetricDefinition {
@@ -66,19 +54,11 @@ export interface TimelineEntry {
   title: string;
   entity: string | null;
   summaryMd: string;
-  threadId: string | null;
-  threadLabel: string | null;
   highlight: boolean;
+  tags: string[];
   image: EntryImage | null;
-  facets: Record<string, string[]>;
   metrics: Record<string, number | null>;
   sources: EntrySource[];
-}
-
-export interface StoryThread {
-  id: string;
-  label: string;
-  entryIds: string[];
 }
 
 export interface GlossaryItem {
@@ -94,45 +74,37 @@ export interface TimelineStats {
     earliest: string | null;
     latest: string | null;
   };
-  metrics: Record<string, number>;
-  facetCounts: Record<string, Record<string, number>>;
-  entityCounts: Record<string, number>;
+  metrics: Record<string, number | null>;
 }
 
 export interface CanonicalTimeline {
-  schemaVersion: '1.0';
+  schemaVersion: '2.0';
   generatedAt: string;
   source: {
-    adapter: 'google-sheets' | 'local-csv' | 'markdown';
+    adapter: 'google-sheets' | 'local-csv';
     ref?: string;
   };
   config: TimelineConfig;
-  fields: {
-    facets: FacetDefinition[];
-    metrics: MetricDefinition[];
-  };
+  metrics: MetricDefinition[];
   entries: TimelineEntry[];
-  threads: StoryThread[];
   glossary: GlossaryItem[];
   stats: TimelineStats;
 }
 
-/** Compact payload tailored for the embeddable Ghost widget (small & instant to load). */
 export interface TimelineWidgetPayload {
-  schemaVersion: '1.0';
+  schemaVersion: '2.0';
   generatedAt: string;
   title: string;
   subtitle?: string;
   siteUrl?: string;
   locale: string;
-  theme: ThemePreset;
   accentColor?: string;
   scoreboard: Array<{
     key: string;
     label: string;
     unit?: string;
     format: MetricFormat;
-    value: number;
+    value: number | null;
     disclaimer?: string;
   }>;
   latestEntries: Array<{

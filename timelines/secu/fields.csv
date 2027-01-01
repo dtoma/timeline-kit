@@ -1,8 +1,0 @@
-kind,key,label,unit,format,aggregation,multi,allowed_values,disclaimer,show_in_scoreboard,show_in_card
-metric,milestones,Milestones tracked,,count,count,false,,"Total published historical milestones matching the active filters.",true,false
-metric,cotisations_pct,Payroll contributions share,,percent,latest,false,,"Latest documented share of payroll contributions (cotisations sociales, excl. state-as-employer) in Sécurité sociale revenue within the active filters (~90% in the late 1980s -> 53% in 2025).",true,true
-metric,governance_turns,Governance shifts,,number,sum,false,,"Major reforms redefining who controls Sécurité sociale (elected workers, 50/50 parity, or the state).",true,false
-metric,fiscal_shifts,Financing & budget shifts,,number,sum,false,,"Reforms shifting funding toward general/consumption taxes (CSG, VAT) or tightening spending ceilings and co-pays.",true,false
-facet,axis,Historical axis,,,,false,"Founding & Social Democracy, Governance & State Control, Tax Shift & Social VAT, Deficit & Austerity",,false,true
-facet,mechanism,Mechanism,,,,true,"Worker Management, 50/50 Parity, State Oversight, CSG / Earmarked Tax, Social / Earmarked VAT, Contribution Waivers, Spending Caps & Co-pays",,false,true
-facet,branch,Scope,,,,true,"General Regime, Healthcare, Pensions, Family Benefits, Treasury & Debt",,false,true

@@ -12,7 +12,6 @@ export const STATIC_ASSETS = [
   ['src/styles/theme.css', 'assets/theme.css'],
   ['src/styles/widget.css', 'assets/widget.css'],
   ['src/scripts/shared-ui.js', 'assets/shared-ui.js'],
-  ['src/scripts/timeline-app.js', 'assets/timeline-app.js'],
   ['src/scripts/widget-app.js', 'assets/widget-app.js'],
   ['src/scripts/embed.js', 'embed.js'],
 ];

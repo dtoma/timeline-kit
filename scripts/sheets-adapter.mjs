@@ -16,7 +16,7 @@ import {
 
 export { parseCsv };
 
-const REQUIRED_TABS = ['config', 'fields', 'entries', 'sources', 'glossary'];
+const REQUIRED_TABS = ['config', 'metrics', 'entries', 'sources', 'glossary'];
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 async function loadTabCsv(tabName, opts) {
@@ -52,9 +52,6 @@ export function compileTimeline(rawTabs, opts = {}) {
     title: cfgMap.title || 'Untitled Timeline',
     subtitle: cfgMap.subtitle || undefined,
     locale: cfgMap.locale || 'en-US',
-    theme: ['investigative-newspaper', 'editorial-zine', 'minimal'].includes(cfgMap.theme)
-      ? cfgMap.theme
-      : 'investigative-newspaper',
     accentColor: HEX_COLOR_RE.test(rawAccent) ? rawAccent : '#8B1E1E',
     defaultSort: cfgMap.default_sort === 'asc' ? 'asc' : 'desc',
     siteUrl: cfgMap.site_url || undefined,
@@ -63,46 +60,31 @@ export function compileTimeline(rawTabs, opts = {}) {
     aboutMd: cfgMap.about_md || undefined,
     methodologyMd: cfgMap.methodology_md || undefined,
     widgetDefaultLimit: Math.max(1, Math.min(50, Number(cfgMap.widget_default_limit) || 5)),
-    embedAllowedOrigins: cfgMap.embed_allowed_origins || '*',
   };
 
-  // 2. Fields (facets & metrics)
-  const facets = [];
+  // 2. Metrics (optional scoreboard & card indicators)
   const metrics = [];
-  for (const r of rowsToObjects(parseCsv(rawTabs.fields))) {
-    if (!r.kind && !r.key) continue;
-    if (!/^[a-z][a-z0-9_]*$/.test(r.key || '')) {
-      errors.push(`fields row ${r.__row}: invalid key "${r.key}" (use snake_case)`);
+  for (const r of rowsToObjects(parseCsv(rawTabs.metrics || ''))) {
+    if (!r.key) continue;
+    if (!/^[a-z][a-z0-9_]*$/.test(r.key)) {
+      errors.push(`metrics row ${r.__row}: invalid key "${r.key}" (use snake_case)`);
       continue;
     }
-    if (r.kind === 'facet') {
-      facets.push({
-        key: r.key,
-        label: r.label || r.key,
-        multi: parseBool(r.multi, false),
-        allowedValues: splitList(r.allowed_values),
-        disclaimer: r.disclaimer || undefined,
-        showInCard: parseBool(r.show_in_card, true),
-      });
-    } else if (r.kind === 'metric') {
-      metrics.push({
-        key: r.key,
-        label: r.label || r.key,
-        unit: r.unit || undefined,
-        format: VALID_METRIC_FORMATS.includes(r.format) ? r.format : 'number',
-        aggregation: VALID_METRIC_AGGREGATIONS.includes(r.aggregation) ? r.aggregation : 'sum',
-        disclaimer: r.disclaimer || undefined,
-        showInScoreboard: parseBool(r.show_in_scoreboard, true),
-        showInCard: parseBool(r.show_in_card, true),
-      });
-    } else {
-      errors.push(`fields row ${r.__row}: unknown kind "${r.kind}" (expected "facet" or "metric")`);
-    }
+    metrics.push({
+      key: r.key,
+      label: r.label || r.key,
+      unit: r.unit || undefined,
+      format: VALID_METRIC_FORMATS.includes(r.format) ? r.format : 'number',
+      aggregation: VALID_METRIC_AGGREGATIONS.includes(r.aggregation) ? r.aggregation : 'sum',
+      disclaimer: r.disclaimer || undefined,
+      showInScoreboard: parseBool(r.show_in_scoreboard, true),
+      showInCard: parseBool(r.show_in_card, true),
+    });
   }
 
   // 3. Sources grouped by entry_id
   const sourcesByEntry = new Map();
-  for (const r of rowsToObjects(parseCsv(rawTabs.sources))) {
+  for (const r of rowsToObjects(parseCsv(rawTabs.sources || ''))) {
     if (!r.entry_id && !r.url) continue;
     if (!r.entry_id) {
       errors.push(`sources row ${r.__row}: missing entry_id`);
@@ -172,20 +154,6 @@ export function compileTimeline(rawTabs, opts = {}) {
       continue;
     }
 
-    const entryFacets = {};
-    for (const f of facets) {
-      const raw = r[f.key] ?? '';
-      const vals = f.multi ? splitList(raw) : raw ? [raw] : [];
-      if (f.allowedValues.length > 0) {
-        for (const v of vals) {
-          if (!f.allowedValues.includes(v)) {
-            warnings.push(`entries row ${r.__row} (${id}): facet "${f.key}" has unlisted value "${v}"`);
-          }
-        }
-      }
-      entryFacets[f.key] = vals;
-    }
-
     const entryMetrics = {};
     for (const m of metrics) {
       if (m.aggregation === 'count' && !(m.key in r)) continue;
@@ -211,11 +179,9 @@ export function compileTimeline(rawTabs, opts = {}) {
       title: r.title,
       entity: r.entity || null,
       summaryMd: r.summary_md,
-      threadId: r.thread_id || null,
-      threadLabel: r.thread_label || null,
       highlight: parseBool(r.highlight, false),
+      tags: splitList(r.tags),
       image: r.image_url ? { url: r.image_url, alt: r.image_alt || undefined, credit: r.image_credit || undefined } : null,
-      facets: entryFacets,
       metrics: entryMetrics,
       sources: entrySources,
     });
@@ -232,22 +198,8 @@ export function compileTimeline(rawTabs, opts = {}) {
     return config.defaultSort === 'desc' ? -cmp : cmp;
   });
 
-  // 5. Threads (chronological within each thread)
-  const threadMap = new Map();
-  for (const e of entries) {
-    if (!e.threadId) continue;
-    const t = threadMap.get(e.threadId) ?? { id: e.threadId, label: e.threadLabel || e.threadId, items: [] };
-    if (e.threadLabel && t.label === t.id) t.label = e.threadLabel;
-    t.items.push(e);
-    threadMap.set(e.threadId, t);
-  }
-  const threads = [...threadMap.values()].map((t) => {
-    t.items.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-    return { id: t.id, label: t.label, entryIds: t.items.map((x) => x.id) };
-  });
-
-  // 6. Glossary
-  const glossary = rowsToObjects(parseCsv(rawTabs.glossary))
+  // 5. Glossary
+  const glossary = rowsToObjects(parseCsv(rawTabs.glossary || ''))
     .filter((r) => r.term && r.definition_md)
     .map((r) => ({
       term: r.term,
@@ -256,39 +208,22 @@ export function compileTimeline(rawTabs, opts = {}) {
       url: r.url || null,
     }));
 
-  // 7. Stats & scoreboard totals
+  // 6. Stats & scoreboard totals
   const metricTotals = Object.fromEntries(metrics.map((m) => [m.key, aggregateMetric(entries, m)]));
-
-  const facetCounts = {};
-  for (const f of facets) {
-    const counts = {};
-    for (const e of entries) {
-      for (const v of e.facets[f.key] ?? []) counts[v] = (counts[v] ?? 0) + 1;
-    }
-    facetCounts[f.key] = counts;
-  }
-
-  const entityCounts = {};
-  for (const e of entries) {
-    if (e.entity) entityCounts[e.entity] = (entityCounts[e.entity] ?? 0) + 1;
-  }
-
   const sortedDates = entries.map((e) => e.date).sort();
+
   const timeline = {
-    schemaVersion: '1.0',
+    schemaVersion: '2.0',
     generatedAt: new Date().toISOString(),
     source: { adapter: opts.localDir ? 'local-csv' : 'google-sheets', ref: opts.localDir || opts.sheetId },
     config,
-    fields: { facets, metrics },
+    metrics,
     entries,
-    threads,
     glossary,
     stats: {
       totalEntries: entries.length,
       dateRange: { earliest: sortedDates[0] ?? null, latest: sortedDates[sortedDates.length - 1] ?? null },
       metrics: metricTotals,
-      facetCounts,
-      entityCounts,
     },
   };
 
@@ -307,13 +242,12 @@ export function compileTimeline(rawTabs, opts = {}) {
   const newestFirst = [...entries].sort((a, b) => -(a.date.localeCompare(b.date) || a.id.localeCompare(b.id)));
   const cardMetrics = metrics.filter((m) => m.showInCard);
   const widget = {
-    schemaVersion: '1.0',
+    schemaVersion: '2.0',
     generatedAt: timeline.generatedAt,
     title: config.title,
     subtitle: config.subtitle,
     siteUrl: config.siteUrl,
     locale: config.locale,
-    theme: config.theme,
     accentColor: config.accentColor,
     scoreboard,
     latestEntries: newestFirst.slice(0, config.widgetDefaultLimit).map((e) => {
@@ -372,9 +306,7 @@ async function main() {
 
   await fs.mkdir(path.dirname(opts.out), { recursive: true });
   await fs.writeFile(opts.out, JSON.stringify(timeline, null, 2) + '\n', 'utf8');
-  console.log(
-    `Wrote ${opts.out} (${timeline.entries.length} published entries, ${timeline.threads.length} thread(s), ${timeline.glossary.length} glossary terms)`
-  );
+  console.log(`Wrote ${opts.out} (${timeline.entries.length} published entries, ${timeline.glossary.length} glossary terms)`);
 
   if (opts.widgetOut) {
     await fs.mkdir(path.dirname(opts.widgetOut), { recursive: true });

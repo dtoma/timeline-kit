@@ -1,13 +1,13 @@
 /**
- * Page & feed renderers: index.html (with top Story threads bar & optional Hub back-link),
+ * Page & feed renderers: clean, pure-editorial index.html (no search/filter toolbar),
  * per-entry Open Graph permalink pages, and RSS 2.0 XML.
  */
 
-import { escHtml, escXml, formatDate, formatMetric, renderMarkdown, stripMarkdownPlain } from './format.mjs';
+import { escHtml, escXml, formatMetric, renderMarkdown, stripMarkdownPlain } from './format.mjs';
 import { accentStyleTag, fontsHeadTags, renderEntryCard, renderPopoverHtml } from './render-card.mjs';
 
 export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
-  const { config, fields, entries, threads, stats } = timeline;
+  const { config, metrics, entries, stats } = timeline;
   const locale = config.locale || 'en-US';
   const updatedStr = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
@@ -16,56 +16,31 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
     timeZone: 'UTC',
   }).format(new Date(timeline.generatedAt));
 
-  const siteBase = (config.siteUrl || 'https://timelines.example.com').replace(/\/+$/, '');
+  const siteBase = (config.siteUrl || 'https://timelines.dpmt.blog').replace(/\/+$/, '');
   const embedSnippet = `<div data-timeline-widget data-limit="${config.widgetDefaultLimit || 5}"></div>\n<script async src="${siteBase}/embed.js"></script>`;
 
-  const scoreboardHtml = fields.metrics
-    .filter((m) => m.showInScoreboard)
-    .map((m) => {
-      const val = stats.metrics[m.key];
-      const disclaimerBtn = m.disclaimer
-        ? `<button type="button" class="info-btn" aria-label="Methodology note: ${escHtml(m.label)}" data-disclaimer-title="${escHtml(m.label)}" data-disclaimer="${escHtml(m.disclaimer)}">i</button>`
-        : '';
-      return `<div class="scoreboard-item">
+  const scoreboardMetrics = (metrics || []).filter((m) => m.showInScoreboard);
+  const scoreboardHtml =
+    scoreboardMetrics.length > 0
+      ? `<section class="scoreboard" aria-label="Tracked indicators">
+    <div class="container scoreboard-grid">
+      ${scoreboardMetrics
+        .map((m) => {
+          const val = stats.metrics[m.key];
+          const disclaimerBtn = m.disclaimer
+            ? `<button type="button" class="info-btn" aria-label="Methodology note: ${escHtml(m.label)}" data-disclaimer-title="${escHtml(m.label)}" data-disclaimer="${escHtml(m.disclaimer)}">i</button>`
+            : '';
+          return `<div class="scoreboard-item">
         <div class="scoreboard-label-row">
           <span class="scoreboard-label">${escHtml(m.label)}</span>
           ${disclaimerBtn}
         </div>
         <div class="scoreboard-value" data-scoreboard-metric="${escHtml(m.key)}">${escHtml(formatMetric(val, m.format, m.unit, locale))}</div>
       </div>`;
-    })
-    .join('\n      ');
-
-  const facetSelectsHtml = fields.facets
-    .map((f) => {
-      const counts = stats.facetCounts[f.key] || {};
-      const ordered = f.allowedValues.length > 0 ? f.allowedValues.filter((v) => counts[v] > 0) : Object.keys(counts).sort();
-      const extra = Object.keys(counts).filter((v) => !ordered.includes(v));
-      const options = [...ordered, ...extra]
-        .map((v) => `<option value="${escHtml(v)}">${escHtml(v)} (${counts[v] || 0})</option>`)
-        .join('');
-      return `<select class="filter-select" aria-label="Filter by ${escHtml(f.label)}" data-facet-select="${escHtml(f.key)}">
-        <option value="">${escHtml(f.label)}: All</option>
-        ${options}
-      </select>`;
-    })
-    .join('\n        ');
-
-  const years = [...new Set(entries.map((e) => e.date.slice(0, 4)))].sort((a, b) => b.localeCompare(a));
-  const yearOptions = years.map((y) => `<option value="${y}">${y}</option>`).join('');
-
-  const multiEntryThreads = (threads || []).filter((t) => t.entryIds.length > 1);
-  const threadsBarHtml =
-    multiEntryThreads.length > 0
-      ? `<nav class="threads-strip" aria-label="Story threads">
-      <span class="threads-strip-label">Story threads:</span>
-      ${multiEntryThreads
-        .map(
-          (t) =>
-            `<button type="button" class="thread-quick-btn" data-filter-thread="${escHtml(t.id)}" data-thread-pill="${escHtml(t.id)}">${escHtml(t.label)} (${t.entryIds.length})</button>`
-        )
+        })
         .join('\n      ')}
-    </nav>`
+    </div>
+  </section>`
       : '';
 
   let currentYear = null;
@@ -79,10 +54,6 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
       </div>`;
     })
     .join('\n      ');
-
-  const embeddedJson = JSON.stringify(timeline).replace(/<\/script/gi, '<\\/script');
-  const sortLabel = config.defaultSort === 'asc' ? '↑ Chronological' : '↓ Newest first';
-  const sortPressed = config.defaultSort === 'asc' ? 'true' : 'false';
 
   return `<!DOCTYPE html>
 <html lang="${escHtml(locale.slice(0, 2))}">
@@ -105,14 +76,12 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
     <div class="container dateline-inner">
       <div class="dateline-meta">
         ${hubUrl ? `<a class="dateline-link" href="${escHtml(hubUrl)}">← All timelines</a><span aria-hidden="true">·</span>` : ''}
-        <span>Documented edition</span>
-        <span aria-hidden="true">·</span>
         <span>Updated ${escHtml(updatedStr)}</span>
         ${stats.dateRange.earliest ? `<span aria-hidden="true">·</span><span>${escHtml(stats.dateRange.earliest.slice(0, 4))}–${escHtml(stats.dateRange.latest.slice(0, 4))}</span>` : ''}
       </div>
       <div class="dateline-actions">
-        <button type="button" class="dateline-link" data-open-modal="about-modal">About &amp; methodology</button>
-        <button type="button" class="dateline-link" data-open-modal="embed-modal">Embed (Ghost)</button>
+        <button type="button" class="dateline-link" data-open-modal="about-modal">About</button>
+        <button type="button" class="dateline-link" data-open-modal="embed-modal">Embed</button>
         <a class="dateline-link" href="rss.xml">RSS</a>
         <a class="dateline-link" href="timeline.json">JSON</a>
         <button type="button" class="dateline-link" id="theme-toggle">☾ Dark mode</button>
@@ -122,60 +91,17 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
 
   <header class="masthead">
     <div class="container">
-      <p class="masthead-kicker">Source-backed investigative timeline</p>
       <h1>${escHtml(config.title)}</h1>
       ${config.subtitle ? `<p class="masthead-subtitle">${escHtml(config.subtitle)}</p>` : ''}
     </div>
   </header>
 
-  <section class="scoreboard" aria-label="Tracked indicators">
-    <div class="container scoreboard-grid">
-      ${scoreboardHtml}
-    </div>
-  </section>
-
-  <div class="toolbar-wrap">
-    <div class="container toolbar">
-      <div class="toolbar-row">
-        <div class="search-box">
-          <span class="search-icon" aria-hidden="true">⌕</span>
-          <label for="search-input" class="sr-only">Search timeline</label>
-          <input id="search-input" type="search" placeholder="Search events, actors, or sources…" autocomplete="off" />
-          <span class="search-kbd" aria-hidden="true">/</span>
-        </div>
-        ${facetSelectsHtml}
-        <select id="filter-year" class="filter-select" aria-label="Filter by year">
-          <option value="">Year: All</option>
-          ${yearOptions}
-        </select>
-        <button type="button" id="sort-toggle" class="btn" aria-pressed="${sortPressed}">${sortLabel}</button>
-        <button type="button" id="copy-filter-link" class="btn" title="Copy shareable link to this filtered view">Copy link</button>
-      </div>
-      <div class="toolbar-row">
-        <div id="active-filters" class="active-filters" hidden></div>
-        <span id="results-summary" class="results-summary">${entries.length} event${entries.length === 1 ? '' : 's'}</span>
-      </div>
-    </div>
-  </div>
+  ${scoreboardHtml}
 
   <main class="container">
-    ${threadsBarHtml}
-    <div id="thread-banner" class="thread-banner" hidden>
-      <div>
-        <div class="thread-banner-kicker">Chronological story thread</div>
-        <div id="thread-banner-title" class="thread-banner-title"></div>
-      </div>
-      <button type="button" id="thread-banner-close" class="btn btn-sm">← Back to full timeline</button>
-    </div>
-
     <section class="timeline-stage" aria-label="Timeline events">
       <div id="timeline-spine" class="timeline-spine">
         ${spineHtml}
-      </div>
-      <div id="empty-state" class="empty-state" hidden>
-        <h2>No events match these filters</h2>
-        <p>Try broadening your search or clearing one of the active filters.</p>
-        <button type="button" id="reset-empty-btn" class="btn btn-accent">Reset filters</button>
       </div>
     </section>
   </main>
@@ -189,8 +115,8 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
       <div class="footer-links">
         ${hubUrl ? `<a href="${escHtml(hubUrl)}">All timelines</a>` : ''}
         <a href="rss.xml">RSS feed</a>
-        <a href="timeline.json">Open data (JSON)</a>
-        <a href="widget.html">Widget preview</a>
+        <a href="timeline.json">JSON</a>
+        <a href="widget.html">Widget</a>
       </div>
     </div>
   </footer>
@@ -230,41 +156,23 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script id="timeline-data" type="application/json">${embeddedJson}</script>
   <script src="assets/shared-ui.js" defer></script>
-  <script src="assets/timeline-app.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.TimelineKitUI) window.TimelineKitUI.initPage();
+    });
+  </script>
 </body>
 </html>
 `;
 }
 
 export function buildEntryPermalinkHtml(entry, timeline) {
-  const { config, threads, entries } = timeline;
+  const { config } = timeline;
   const locale = config.locale || 'en-US';
   const siteBase = (config.siteUrl || '').replace(/\/+$/, '');
   const canonicalUrl = siteBase ? `${siteBase}/e/${encodeURIComponent(entry.id)}/` : '';
   const plainDesc = stripMarkdownPlain(entry.summaryMd, 200);
-
-  const threadObj = entry.threadId ? threads.find((t) => t.id === entry.threadId) : null;
-  const relatedHtml =
-    threadObj && threadObj.entryIds.length > 1
-      ? `<section class="related-thread-box">
-          <h3>Thread: ${escHtml(threadObj.label)}</h3>
-          <ul class="related-thread-list">
-            ${threadObj.entryIds
-              .map((eid) => {
-                const sibling = entries.find((x) => x.id === eid);
-                if (!sibling) return '';
-                const d = formatDate(sibling.date, sibling.datePrecision, locale);
-                if (sibling.id === entry.id) {
-                  return `<li><strong>${escHtml(d)} — ${escHtml(sibling.title)} (current)</strong></li>`;
-                }
-                return `<li><a href="../${encodeURIComponent(sibling.id)}/">${escHtml(d)} — ${escHtml(sibling.title)}</a></li>`;
-              })
-              .join('\n            ')}
-          </ul>
-        </section>`
-      : '';
 
   return `<!DOCTYPE html>
 <html lang="${escHtml(locale.slice(0, 2))}">
@@ -291,6 +199,7 @@ export function buildEntryPermalinkHtml(entry, timeline) {
       <a class="dateline-link" href="../../"><strong>${escHtml(config.title)}</strong></a>
       <div class="dateline-actions">
         <a class="dateline-link" href="../../rss.xml">RSS</a>
+        <button type="button" class="dateline-link" id="theme-toggle">☾ Dark mode</button>
       </div>
     </div>
   </div>
@@ -298,14 +207,13 @@ export function buildEntryPermalinkHtml(entry, timeline) {
   <main class="container single-wrap">
     <a class="back-link" href="../../#entry-${escHtml(entry.id)}">← Back to full timeline</a>
     ${renderEntryCard(entry, timeline, { basePath: '../../', isSingle: true })}
-    ${relatedHtml}
   </main>
 
   ${renderPopoverHtml()}
   <script src="../../assets/shared-ui.js" defer></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
-      if (window.TimelineKitUI) window.TimelineKitUI.bindPopovers();
+      if (window.TimelineKitUI) window.TimelineKitUI.initPage();
     });
   </script>
 </body>
@@ -315,7 +223,7 @@ export function buildEntryPermalinkHtml(entry, timeline) {
 
 export function buildRssXml(timeline) {
   const { config, entries } = timeline;
-  const siteBase = (config.siteUrl || 'https://timelines.example.com').replace(/\/+$/, '');
+  const siteBase = (config.siteUrl || 'https://timelines.dpmt.blog').replace(/\/+$/, '');
   const newestFirst = [...entries].sort((a, b) => -(a.date.localeCompare(b.date) || a.id.localeCompare(b.id)));
 
   const itemsXml = newestFirst

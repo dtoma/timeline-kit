@@ -36,7 +36,7 @@ export function renderPopoverHtml() {
 }
 
 export function renderEntryCard(entry, timeline, { basePath = '', isSingle = false } = {}) {
-  const { config, fields, threads, glossary } = timeline;
+  const { config, metrics, glossary } = timeline;
   const locale = config.locale || 'en-US';
   const primaryDate = formatDate(entry.date, entry.datePrecision, locale);
   const disclosedNote =
@@ -44,7 +44,7 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
       ? `<span class="entry-disclosed">Disclosed ${escHtml(formatDate(entry.disclosedDate, 'day', locale))}</span>`
       : '';
 
-  const cardMetrics = fields.metrics
+  const cardMetrics = (metrics || [])
     .filter((m) => m.showInCard && typeof entry.metrics[m.key] === 'number' && (entry.metrics[m.key] > 0 || m.format === 'percent'))
     .map(
       (m) =>
@@ -52,21 +52,9 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
     )
     .join('');
 
-  const cardFacets = fields.facets
-    .filter((f) => f.showInCard)
-    .flatMap((f) =>
-      (entry.facets[f.key] || []).map(
-        (val) =>
-          `<button type="button" class="facet-tag" data-filter-facet="${escHtml(f.key)}" data-filter-value="${escHtml(val)}">${escHtml(val)}</button>`
-      )
-    )
+  const cardTags = (entry.tags || [])
+    .map((tag) => `<span class="entry-tag">${escHtml(tag)}</span>`)
     .join('');
-
-  const threadObj = entry.threadId ? threads.find((t) => t.id === entry.threadId) : null;
-  const threadHtml =
-    threadObj && threadObj.entryIds.length > 1 && !isSingle
-      ? `<div class="entry-thread-row"><button type="button" class="thread-pill" data-filter-thread="${escHtml(threadObj.id)}">Thread: ${escHtml(threadObj.label)} (${threadObj.entryIds.length} events) →</button></div>`
-      : '';
 
   const imageHtml = entry.image
     ? `<figure class="entry-image"><img src="${escHtml(entry.image.url)}" alt="${escHtml(entry.image.alt || entry.title)}" loading="lazy" />${entry.image.credit ? `<figcaption>${escHtml(entry.image.credit)}</figcaption>` : ''}</figure>`
@@ -103,7 +91,7 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
       </div>
       ${entry.highlight ? '<span class="entry-highlight-tag">Key milestone</span>' : ''}
     </div>
-    ${entry.entity ? (isSingle ? `<div class="entry-entity-btn" style="cursor:default">${escHtml(entry.entity)}</div>` : `<button type="button" class="entry-entity-btn" data-filter-entity="${escHtml(entry.entity)}">${escHtml(entry.entity)}</button>`) : ''}
+    ${entry.entity ? `<div class="entry-entity">${escHtml(entry.entity)}</div>` : ''}
     <div class="entry-title-row">
       <${headingTag} class="entry-title">${isSingle ? escHtml(entry.title) : `<a href="${escHtml(permalink)}">${escHtml(entry.title)}</a>`}</${headingTag}>
       ${isSingle ? '' : `<a class="permalink-btn" href="${escHtml(permalink)}" title="Permalink to this event" aria-label="Permalink">#</a>`}
@@ -113,8 +101,7 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
     <div class="entry-body">
       ${renderMarkdown(entry.summaryMd, glossary)}
     </div>
-    ${threadHtml}
-    ${cardFacets && !isSingle ? `<div class="entry-facets">${cardFacets}</div>` : ''}
+    ${cardTags ? `<div class="entry-tags">${cardTags}</div>` : ''}
     ${sourcesHtml}
   </article>`;
 }

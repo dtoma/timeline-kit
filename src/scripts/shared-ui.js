@@ -1,6 +1,6 @@
 /**
  * Shared client utilities for index.html, permalink pages, and widget.html.
- * Exposes window.TimelineKitUI with formatting, aggregation, and popover helpers.
+ * Exposes window.TimelineKitUI with formatting, popover, modal, and theme helpers.
  */
 (function () {
   function escHtml(s) {
@@ -34,35 +34,12 @@
     return unit ? `${num} ${unit}` : num;
   }
 
-  function aggregateMetric(entries, metricDef) {
-    const key = metricDef.key;
-    const agg = metricDef.aggregation;
-    if (agg === 'count') return entries.length;
-    if (agg === 'sum') {
-      return entries.reduce((acc, e) => acc + (typeof e.metrics?.[key] === 'number' ? e.metrics[key] : 0), 0);
-    }
-    if (agg === 'max') {
-      return entries.reduce((acc, e) => Math.max(acc, typeof e.metrics?.[key] === 'number' ? e.metrics[key] : 0), 0);
-    }
-    if (agg === 'latest') {
-      let best = null;
-      for (const e of entries) {
-        if (typeof e.metrics?.[key] !== 'number') continue;
-        if (!best || e.date.localeCompare(best.date) > 0 || (e.date === best.date && e.id.localeCompare(best.id) > 0)) {
-          best = e;
-        }
-      }
-      return best ? best.metrics[key] : null;
-    }
-    return 0;
-  }
-
   function formatShortDate(iso, locale) {
     const p = String(iso || '').split('-').map(Number);
     if (!p[0]) return '';
     if (p.length === 1) return iso;
     const d = new Date(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1));
-    return new Intl.DateTimeFormat(locale || 'fr-FR', {
+    return new Intl.DateTimeFormat(locale || 'en-US', {
       day: p[2] ? '2-digit' : undefined,
       month: 'short',
       year: 'numeric',
@@ -125,13 +102,97 @@
     });
   }
 
+  let toastTimer = null;
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+    }, 2400);
+  }
+
+  function initThemeToggle() {
+    const btn = document.getElementById('theme-toggle');
+    function apply(mode) {
+      document.documentElement.setAttribute('data-theme', mode);
+      try {
+        localStorage.setItem('timelinekit-theme', mode);
+      } catch {}
+      if (btn) btn.textContent = mode === 'dark' ? '☀ Paper mode' : '☾ Dark mode';
+    }
+    try {
+      const saved = localStorage.getItem('timelinekit-theme');
+      if (saved === 'dark' || saved === 'light') apply(saved);
+    } catch {}
+    btn?.addEventListener('click', () => {
+      apply(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  function initModals() {
+    function closeAll() {
+      document.querySelectorAll('.modal-backdrop').forEach((m) => {
+        m.hidden = true;
+      });
+    }
+    document.addEventListener('click', (e) => {
+      const openBtn = e.target.closest('[data-open-modal]');
+      if (openBtn) {
+        const target = document.getElementById(openBtn.dataset.openModal);
+        if (target) target.hidden = false;
+        return;
+      }
+      if (e.target.closest('[data-close-modal]') || e.target.classList.contains('modal-backdrop')) {
+        closeAll();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAll();
+    });
+  }
+
+  function initCopyEmbed() {
+    const btn = document.getElementById('copy-embed-code');
+    const code = document.getElementById('embed-snippet-code');
+    if (!btn || !code) return;
+    btn.addEventListener('click', async () => {
+      const text = code.textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Ghost embed snippet copied');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Ghost embed snippet copied');
+        } catch {}
+        ta.remove();
+      }
+    });
+  }
+
+  function initPage() {
+    bindPopovers();
+    initThemeToggle();
+    initModals();
+    initCopyEmbed();
+  }
+
   window.TimelineKitUI = {
     escHtml,
     formatMetric,
-    aggregateMetric,
     formatShortDate,
     openPopover,
     closePopover,
     bindPopovers,
+    initPage,
   };
 })();

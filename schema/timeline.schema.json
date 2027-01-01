@@ -2,39 +2,28 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://timeline-kit.local/schema/timeline.schema.json",
   "title": "TimelineKit Canonical Timeline",
-  "description": "Canonical compiled JSON representation of an investigative timeline, consumed by the static site generator, RSS feed builder, and embeddable Ghost widget.",
+  "description": "Lean canonical JSON representation of a source-backed timeline.",
   "type": "object",
-  "required": ["schemaVersion", "generatedAt", "config", "fields", "entries", "threads", "glossary", "stats"],
+  "required": ["schemaVersion", "generatedAt", "config", "metrics", "entries", "glossary", "stats"],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": {
-      "type": "string",
-      "const": "1.0"
-    },
-    "generatedAt": {
-      "type": "string",
-      "format": "date-time"
-    },
+    "schemaVersion": { "type": "string", "const": "2.0" },
+    "generatedAt": { "type": "string", "format": "date-time" },
     "source": {
       "type": "object",
       "properties": {
-        "adapter": { "type": "string", "enum": ["google-sheets", "local-csv", "markdown"] },
+        "adapter": { "type": "string", "enum": ["google-sheets", "local-csv"] },
         "ref": { "type": "string" }
       },
       "required": ["adapter"]
     },
     "config": {
       "type": "object",
-      "required": ["title", "locale", "theme", "defaultSort"],
+      "required": ["title", "locale", "defaultSort"],
       "properties": {
         "title": { "type": "string", "minLength": 1 },
         "subtitle": { "type": "string" },
-        "locale": { "type": "string", "default": "fr-FR" },
-        "theme": {
-          "type": "string",
-          "enum": ["investigative-newspaper", "editorial-zine", "minimal"],
-          "default": "investigative-newspaper"
-        },
+        "locale": { "type": "string", "default": "en-US" },
         "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "defaultSort": { "type": "string", "enum": ["desc", "asc"], "default": "desc" },
         "siteUrl": { "type": "string" },
@@ -42,45 +31,23 @@
         "authorUrl": { "type": "string" },
         "aboutMd": { "type": "string" },
         "methodologyMd": { "type": "string" },
-        "widgetDefaultLimit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 5 },
-        "embedAllowedOrigins": { "type": "string", "default": "*" }
+        "widgetDefaultLimit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 5 }
       }
     },
-    "fields": {
-      "type": "object",
-      "required": ["facets", "metrics"],
-      "properties": {
-        "facets": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["key", "label", "multi", "showInCard"],
-            "properties": {
-              "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-              "label": { "type": "string" },
-              "multi": { "type": "boolean" },
-              "allowedValues": { "type": "array", "items": { "type": "string" } },
-              "disclaimer": { "type": "string" },
-              "showInCard": { "type": "boolean" }
-            }
-          }
-        },
-        "metrics": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["key", "label", "format", "aggregation", "showInScoreboard", "showInCard"],
-            "properties": {
-              "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-              "label": { "type": "string" },
-              "unit": { "type": "string" },
-              "format": { "type": "string", "enum": ["count", "number", "compact", "currency_eur", "currency_usd", "percent"] },
-              "aggregation": { "type": "string", "enum": ["count", "sum", "max", "latest"] },
-              "disclaimer": { "type": "string" },
-              "showInScoreboard": { "type": "boolean" },
-              "showInCard": { "type": "boolean" }
-            }
-          }
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "format", "aggregation", "showInScoreboard", "showInCard"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "label": { "type": "string" },
+          "unit": { "type": "string" },
+          "format": { "type": "string", "enum": ["count", "number", "compact", "currency_eur", "currency_usd", "percent"] },
+          "aggregation": { "type": "string", "enum": ["count", "sum", "max", "latest"] },
+          "disclaimer": { "type": "string" },
+          "showInScoreboard": { "type": "boolean" },
+          "showInCard": { "type": "boolean" }
         }
       }
     },
@@ -88,7 +55,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "status", "date", "datePrecision", "title", "summaryMd", "facets", "metrics", "sources"],
+        "required": ["id", "status", "date", "datePrecision", "title", "summaryMd", "tags", "metrics", "sources"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
           "status": { "type": "string", "enum": ["published", "draft", "archived"] },
@@ -98,9 +65,8 @@
           "title": { "type": "string", "minLength": 1 },
           "entity": { "type": ["string", "null"] },
           "summaryMd": { "type": "string", "minLength": 1 },
-          "threadId": { "type": ["string", "null"] },
-          "threadLabel": { "type": ["string", "null"] },
           "highlight": { "type": "boolean" },
+          "tags": { "type": "array", "items": { "type": "string" } },
           "image": {
             "type": ["object", "null"],
             "required": ["url"],
@@ -110,18 +76,9 @@
               "credit": { "type": "string" }
             }
           },
-          "facets": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": { "type": "string" }
-            }
-          },
           "metrics": {
             "type": "object",
-            "additionalProperties": {
-              "type": ["number", "null"]
-            }
+            "additionalProperties": { "type": ["number", "null"] }
           },
           "sources": {
             "type": "array",
@@ -141,18 +98,6 @@
         }
       }
     },
-    "threads": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["id", "label", "entryIds"],
-        "properties": {
-          "id": { "type": "string" },
-          "label": { "type": "string" },
-          "entryIds": { "type": "array", "items": { "type": "string" } }
-        }
-      }
-    },
     "glossary": {
       "type": "array",
       "items": {
@@ -168,7 +113,7 @@
     },
     "stats": {
       "type": "object",
-      "required": ["totalEntries", "dateRange", "metrics", "facetCounts", "entityCounts"],
+      "required": ["totalEntries", "dateRange", "metrics"],
       "properties": {
         "totalEntries": { "type": "integer" },
         "dateRange": {
@@ -180,18 +125,7 @@
         },
         "metrics": {
           "type": "object",
-          "additionalProperties": { "type": "number" }
-        },
-        "facetCounts": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "additionalProperties": { "type": "integer" }
-          }
-        },
-        "entityCounts": {
-          "type": "object",
-          "additionalProperties": { "type": "integer" }
+          "additionalProperties": { "type": ["number", "null"] }
         }
       }
     }

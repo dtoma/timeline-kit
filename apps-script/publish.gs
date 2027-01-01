@@ -24,7 +24,7 @@ const PROP_BRANCH = 'TIMELINE_GH_BRANCH';     // default: main
 const PROP_DATA_DIR = 'TIMELINE_GH_DATA_DIR'; // e.g. timelines/fuites
 const PROP_TOKEN = 'TIMELINE_GH_TOKEN';       // Fine-grained PAT (Contents: Read & write on 1 repo)
 
-const PUBLISHED_TABS = ['config', 'fields', 'entries', 'sources', 'glossary'];
+const PUBLISHED_TABS = ['config', 'metrics', 'entries', 'sources', 'glossary'];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
 
@@ -273,7 +273,7 @@ function buildPublishedExport_(ss) {
 
   const files = {
     'config.csv': matrixToCsv_([tabs.config.headers].concat(tabs.config.rows.map((r) => r.cells))),
-    'fields.csv': matrixToCsv_([tabs.fields.headers].concat(tabs.fields.rows.map((r) => r.cells))),
+    'metrics.csv': matrixToCsv_([tabs.metrics.headers].concat(tabs.metrics.rows.map((r) => r.cells))),
     'entries.csv': matrixToCsv_(publishedEntryRows),
     'sources.csv': matrixToCsv_(publishedSourceRows),
     'glossary.csv': matrixToCsv_([tabs.glossary.headers].concat(tabs.glossary.rows.map((r) => r.cells))),
@@ -456,14 +456,14 @@ function bootstrapTemplate() {
 
   const confirm = ui.alert(
     'Initialize starter template',
-    'Create all 6 tabs (entries, sources, fields, glossary, config, inbox) with dropdown validations and sample English data?',
+    'Create all 6 tabs (entries, sources, metrics, glossary, config, inbox) with dropdown validations and sample English data?',
     ui.ButtonSet.YES_NO
   );
   if (confirm !== ui.Button.YES) return;
 
   const initialSheets = ss.getSheets();
   const templates = getStarterTemplateData_();
-  const order = ['entries', 'sources', 'fields', 'glossary', 'config', 'inbox'];
+  const order = ['entries', 'sources', 'metrics', 'glossary', 'config', 'inbox'];
 
   order.forEach((tabName) => {
     const def = templates[tabName];
@@ -493,31 +493,19 @@ function bootstrapTemplate() {
 
   const entriesWs = ss.getSheetByName('entries');
   const sourcesWs = ss.getSheetByName('sources');
-  const fieldsWs = ss.getSheetByName('fields');
+  const metricsWs = ss.getSheetByName('metrics');
   const inboxWs = ss.getSheetByName('inbox');
 
   const listRule = (values) =>
     SpreadsheetApp.newDataValidation().requireValueInList(values, true).setAllowInvalid(false).build();
 
   entriesWs.getRange('B2:B500').setDataValidation(listRule(['published', 'draft', 'archived']));
-  entriesWs.getRange('J2:J500').setDataValidation(listRule(['true', 'false']));
-  entriesWs
-    .getRange('N2:N500')
-    .setDataValidation(
-      listRule([
-        'Central Government',
-        'Healthcare & Hospitals',
-        'Social Services & Employment',
-        'Local Government',
-        'Education & Research',
-        'Justice & Interior',
-      ])
-    );
+  entriesWs.getRange('H2:H500').setDataValidation(listRule(['true', 'false']));
 
   const draftRule = SpreadsheetApp.newConditionalFormatRule()
     .whenFormulaSatisfied('=$B2="draft"')
     .setBackground('#FEF3C7')
-    .setRanges([entriesWs.getRange('A2:R500')])
+    .setRanges([entriesWs.getRange('A2:N500')])
     .build();
   entriesWs.setConditionalFormatRules([draftRule]);
 
@@ -528,11 +516,9 @@ function bootstrapTemplate() {
   sourcesWs.getRange('A2:A1000').setDataValidation(entryIdRule);
   sourcesWs.getRange('G2:G1000').setDataValidation(listRule(['official', 'press', 'technical', 'legal']));
 
-  fieldsWs.getRange('A2:A100').setDataValidation(listRule(['metric', 'facet']));
-  fieldsWs.getRange('E2:E100').setDataValidation(listRule(['count', 'number', 'compact', 'currency_eur', 'currency_usd', 'percent']));
-  fieldsWs.getRange('F2:F100').setDataValidation(listRule(['count', 'sum', 'max', 'latest']));
-  fieldsWs.getRange('G2:G100').setDataValidation(listRule(['true', 'false']));
-  fieldsWs.getRange('J2:K100').setDataValidation(listRule(['true', 'false']));
+  metricsWs.getRange('D2:D100').setDataValidation(listRule(['count', 'number', 'compact', 'currency_eur', 'currency_usd', 'percent']));
+  metricsWs.getRange('E2:E100').setDataValidation(listRule(['count', 'sum', 'max', 'latest']));
+  metricsWs.getRange('G2:H100').setDataValidation(listRule(['true', 'false']));
   inboxWs.getRange('F2:F500').setDataValidation(listRule(['true', 'false']));
 
   if (initialSheets.length === 1 && initialSheets[0].getLastRow() === 0) {
@@ -557,7 +543,6 @@ function getStarterTemplateData_() {
         ['title', 'French Public-Sector Data Breaches & Cyberattacks', 'Main broadsheet title & RSS title'],
         ['subtitle', 'A documented, source-backed chronology of major data breaches and cyberattacks targeting French ministries, hospitals, welfare agencies, and municipalities.', 'Editorial deck shown beneath the masthead'],
         ['locale', 'en-US', 'BCP-47 locale for date & number formatting'],
-        ['theme', 'investigative-newspaper', 'Visual preset: investigative-newspaper | editorial-zine | minimal'],
         ['accent_color', '#8B1E1E', 'Single editorial accent color (#RRGGBB)'],
         ['default_sort', 'desc', 'Default order: desc (newest first) or asc (chronological)'],
         ['site_url', 'https://timelines.dpmt.blog/fuites', 'Public URL of this timeline subfolder'],
@@ -566,32 +551,28 @@ function getStarterTemplateData_() {
         ['about_md', 'This chronology documents verified data breaches and cyberattacks affecting French public-sector institutions, referencing official filings (CNIL, CNAF, Légifrance) and press reporting.', 'Short Markdown shown in the About modal'],
         ['methodology_md', 'Scoreboard totals sum published estimates from affected agencies and CNIL disclosures. Because the same citizen may appear in multiple breaches, exposed-record totals reflect cumulative exposures rather than unique individuals.', 'Methodology note for scoreboard counters'],
         ['widget_default_limit', '5', 'Default number of entries shown in the Ghost embed widget'],
-        ['embed_allowed_origins', '*', 'Allowed origins for iframe embedding'],
       ],
     },
-    fields: {
-      widths: [90, 145, 190, 100, 120, 110, 80, 360, 340, 140, 110],
-      wrapCols: [8, 9],
+    metrics: {
+      widths: [155, 200, 100, 130, 120, 380, 150, 120],
+      wrapCols: [6],
       rows: [
-        ['kind', 'key', 'label', 'unit', 'format', 'aggregation', 'multi', 'allowed_values', 'disclaimer', 'show_in_scoreboard', 'show_in_card'],
-        ['metric', 'incidents', 'Documented incidents', '', 'count', 'count', 'false', '', 'Total published events matching the active filters.', 'true', 'false'],
-        ['metric', 'records_exposed', 'Records exposed', 'people', 'compact', 'sum', 'false', '', 'Sum of published estimates; individuals may be affected by multiple separate breaches.', 'true', 'true'],
-        ['metric', 'cnil_fine_eur', 'CNIL fines', '€', 'currency_eur', 'sum', 'false', '', 'Cumulative GDPR fines issued by the CNIL for the filtered incidents.', 'true', 'true'],
-        ['facet', 'sector', 'Sector', '', '', '', 'false', 'Central Government, Healthcare & Hospitals, Social Services & Employment, Local Government, Education & Research, Justice & Interior', '', 'false', 'true'],
-        ['facet', 'attack_type', 'Incident type', '', '', '', 'true', 'Ransomware, Data Exfiltration, Third-Party Vendor, Compromised Access, Misconfiguration, Regulatory Action', '', 'false', 'true'],
-        ['facet', 'data_exposed', 'Exposed data', '', '', '', 'true', 'Identity, Social Security Number (NIR), Contact Details, Banking / IBAN, Medical Records, Credentials', '', 'false', 'true'],
+        ['key', 'label', 'unit', 'format', 'aggregation', 'disclaimer', 'show_in_scoreboard', 'show_in_card'],
+        ['incidents', 'Documented incidents', '', 'count', 'count', 'Total published incidents documented in this timeline.', 'true', 'false'],
+        ['records_exposed', 'Records exposed', 'people', 'compact', 'sum', 'Sum of published estimates; individuals may be affected by multiple separate breaches.', 'true', 'true'],
+        ['cnil_fine_eur', 'CNIL fines', '€', 'currency_eur', 'sum', 'Cumulative GDPR fines issued by the CNIL across documented incidents.', 'true', 'true'],
       ],
     },
     entries: {
-      widths: [230, 100, 105, 115, 320, 210, 440, 180, 220, 90, 180, 160, 160, 180, 220, 220, 130, 120],
+      widths: [230, 100, 105, 115, 320, 210, 440, 90, 240, 180, 160, 160, 130, 120],
       textCols: [3, 4],
-      wrapCols: [5, 7],
-      numberCols: [17, 18],
+      wrapCols: [5, 7, 9],
+      numberCols: [13, 14],
       rows: [
-        ['id', 'status', 'date', 'disclosed_date', 'title', 'entity', 'summary_md', 'thread_id', 'thread_label', 'highlight', 'image_url', 'image_alt', 'image_credit', 'sector', 'attack_type', 'data_exposed', 'records_exposed', 'cnil_fine_eur'],
-        ['2026-01-france-travail-cnil-fine', 'published', '2026-01-22', '2026-01-29', 'CNIL fines France Travail €5 million over 2024 data breach', 'France Travail', 'Following the massive March 2024 breach, France\'s data protection authority (**CNIL**) issued a **€5 million fine** against France Travail (deliberation `SAN-2026-003`) for serious security failures under the GDPR.', 'france-travail-2024', 'France Travail Breach & Enforcement (2024–2026)', 'true', '', '', '', 'Social Services & Employment', 'Regulatory Action', '', '', 5000000],
-        ['2024-03-france-travail', 'published', '2024-03-08', '2024-03-13', 'France Travail intrusion exposes personal data of up to 43 million people', 'France Travail', 'France Travail (formerly Pôle emploi) and Cap emploi disclosed a cyberattack exposing personal records spanning 20 years of registered jobseekers—potentially **43 million people**, including names, NIR numbers, and contact details.', 'france-travail-2024', 'France Travail Breach & Enforcement (2024–2026)', 'true', '', '', '', 'Social Services & Employment', 'Compromised Access, Data Exfiltration', 'Identity, Social Security Number (NIR), Contact Details', 43000000, ''],
-        ['2026-12-draft-example', 'draft', '2026-12-20', '', '[DRAFT] Unverified local incident note', 'Municipality', 'Private note captured on mobile: stays exclusively in Google Sheets until status is set to published.', '', '', 'false', '', '', '', 'Local Government', 'Ransomware', '', '', ''],
+        ['id', 'status', 'date', 'disclosed_date', 'title', 'entity', 'summary_md', 'highlight', 'tags', 'image_url', 'image_alt', 'image_credit', 'records_exposed', 'cnil_fine_eur'],
+        ['2026-01-france-travail-cnil-fine', 'published', '2026-01-22', '2026-01-29', 'CNIL fines France Travail €5 million over 2024 data breach', 'France Travail', 'Following the massive March 2024 breach, France\'s data protection authority (**CNIL**) issued a **€5 million fine** against France Travail (deliberation `SAN-2026-003`) for serious security failures under the GDPR.', 'true', 'Social Services, Regulatory Action', '', '', '', '', 5000000],
+        ['2024-03-france-travail', 'published', '2024-03-08', '2024-03-13', 'France Travail intrusion exposes personal data of up to 43 million people', 'France Travail', 'France Travail (formerly Pôle emploi) and Cap emploi disclosed a cyberattack exposing personal records spanning 20 years of registered jobseekers—potentially **43 million people**, including names, NIR numbers, and contact details.', 'true', 'Social Services, Compromised Access, Data Exfiltration', '', '', '', 43000000, ''],
+        ['2026-12-draft-example', 'draft', '2026-12-20', '', '[DRAFT] Unverified local incident note', 'Municipality', 'Private note captured on mobile: stays exclusively in Google Sheets until status is set to published.', 'false', 'Local Government, Ransomware', '', '', '', '', ''],
       ],
     },
     sources: {

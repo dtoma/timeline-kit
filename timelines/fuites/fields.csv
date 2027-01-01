@@ -1,7 +1,0 @@
-kind,key,label,unit,format,aggregation,multi,allowed_values,disclaimer,show_in_scoreboard,show_in_card
-metric,incidents,Documented incidents,,count,count,false,,"Total published events matching the active filters.",true,false
-metric,records_exposed,Records exposed,people,compact,sum,false,,"Sum of published estimates; the same individual may be affected by multiple separate breaches.",true,true
-metric,cnil_fine_eur,CNIL fines,€,currency_eur,sum,false,,"Cumulative GDPR fines issued by France's CNIL for the filtered events.",true,true
-facet,sector,Sector,,,,false,"Central Government, Healthcare & Hospitals, Social Services & Employment, Local Government, Education & Research, Justice & Interior",,false,true
-facet,attack_type,Incident type,,,,true,"Ransomware, Data Exfiltration, Third-Party Vendor, Compromised Access, Misconfiguration, Regulatory Action",,false,true
-facet,data_exposed,Exposed data,,,,true,"Identity, Social Security Number (NIR), Contact Details, Banking / IBAN, Medical Records, Credentials",,false,true

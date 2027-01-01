@@ -15,7 +15,7 @@ import { buildSingleTimelineSite, maybeWriteCname } from './build-site.mjs';
 import { buildHubHtml } from './lib/render-hub.mjs';
 import { compileTimeline } from './sheets-adapter.mjs';
 
-const REQUIRED_TABS = ['config', 'fields', 'entries', 'sources', 'glossary'];
+const REQUIRED_TABS = ['config', 'metrics', 'entries', 'sources', 'glossary'];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 async function readSiteConfig(timelinesDir) {
@@ -88,7 +88,6 @@ export async function buildAllTimelines({ timelinesDir = 'timelines', out = 'pub
       throw new Error(`Timeline "${slug}" failed compilation with ${errors.length} error(s).`);
     }
 
-    // Derive canonical subfolder URL from site.json when not explicitly overridden
     if (rootBaseUrl && (!timeline.config.siteUrl || timeline.config.siteUrl.includes('example.'))) {
       timeline.config.siteUrl = `${rootBaseUrl}/${slug}`;
       widget.siteUrl = `${rootBaseUrl}/${slug}`;
@@ -101,7 +100,7 @@ export async function buildAllTimelines({ timelinesDir = 'timelines', out = 'pub
     });
 
     built.push({ slug, timeline, widget });
-    console.log(`Built ${out}/${slug}/ (${timeline.entries.length} entries, ${timeline.threads.length} thread(s))`);
+    console.log(`Built ${out}/${slug}/ (${timeline.entries.length} entries)`);
   }
 
   // Write root hub directory page & JSON index
