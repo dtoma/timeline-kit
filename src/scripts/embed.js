@@ -29,7 +29,7 @@
 
     const iframe = document.createElement('iframe');
     iframe.src = `${baseUrl}widget.html?${params.toString()}`;
-    iframe.title = el.getAttribute('data-title') || 'Chronologie embarquée';
+    iframe.title = el.getAttribute('data-title') || 'Embedded timeline';
     iframe.loading = 'lazy';
     iframe.style.width = '100%';
     iframe.style.border = '0';

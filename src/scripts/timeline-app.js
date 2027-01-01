@@ -2,7 +2,7 @@
  * TimelineKit Interactive Client Controller (uses window.TimelineKitUI).
  * Hydrates pre-rendered static timeline HTML for instant search, filtering,
  * live scoreboard recalculation (including evolving latest/percent metrics),
- * URL query sync, narrative threads bar, modals, and theme toggle.
+ * URL query sync, story threads bar, modals, and theme toggle.
  */
 (function () {
   const dataEl = document.getElementById('timeline-data');
@@ -10,7 +10,7 @@
   if (!dataEl || !UI) return;
 
   const DATA = JSON.parse(dataEl.textContent);
-  const LOCALE = DATA.config.locale || 'fr-FR';
+  const LOCALE = DATA.config.locale || 'en-US';
 
   const state = {
     q: '',
@@ -95,7 +95,7 @@
       btn.setAttribute('aria-pressed', String(active));
     });
     if (sortToggle) {
-      sortToggle.textContent = state.sort === 'desc' ? '↓ Plus récents' : '↑ Chronologique';
+      sortToggle.textContent = state.sort === 'desc' ? '↓ Newest first' : '↑ Chronological';
       sortToggle.setAttribute('aria-pressed', String(state.sort === 'asc'));
     }
   }
@@ -150,16 +150,16 @@
     activeFiltersEl.innerHTML = '';
 
     const chips = [];
-    if (state.q) chips.push({ label: `Recherche : "${state.q}"`, clear: () => (state.q = '') });
-    if (state.entity) chips.push({ label: `Acteur : ${state.entity}`, clear: () => (state.entity = '') });
-    if (state.year) chips.push({ label: `Année : ${state.year}`, clear: () => (state.year = '') });
+    if (state.q) chips.push({ label: `Search: "${state.q}"`, clear: () => (state.q = '') });
+    if (state.entity) chips.push({ label: `Actor: ${state.entity}`, clear: () => (state.entity = '') });
+    if (state.year) chips.push({ label: `Year: ${state.year}`, clear: () => (state.year = '') });
     if (state.thread) {
       const t = DATA.threads.find((x) => x.id === state.thread);
-      chips.push({ label: `Dossier : ${t ? t.label : state.thread}`, clear: () => (state.thread = '') });
+      chips.push({ label: `Thread: ${t ? t.label : state.thread}`, clear: () => (state.thread = '') });
     }
     DATA.fields.facets.forEach((f) => {
       if (state.facets[f.key]) {
-        chips.push({ label: `${f.label} : ${state.facets[f.key]}`, clear: () => delete state.facets[f.key] });
+        chips.push({ label: `${f.label}: ${state.facets[f.key]}`, clear: () => delete state.facets[f.key] });
       }
     });
 
@@ -180,7 +180,7 @@
       const resetBtn = document.createElement('button');
       resetBtn.type = 'button';
       resetBtn.className = 'btn btn-sm';
-      resetBtn.textContent = 'Tout effacer';
+      resetBtn.textContent = 'Clear all';
       resetBtn.addEventListener('click', resetAllFilters);
       activeFiltersEl.appendChild(resetBtn);
     }
@@ -190,8 +190,8 @@
       const total = DATA.entries.length;
       resultsSummaryEl.textContent =
         visibleCount === total
-          ? `${total} événement${total > 1 ? 's' : ''}`
-          : `${visibleCount} sur ${total} événements`;
+          ? `${total} event${total === 1 ? '' : 's'}`
+          : `${visibleCount} of ${total} events`;
     }
   }
 
@@ -201,7 +201,7 @@
     if (threadBannerEl) {
       if (state.thread) {
         const t = DATA.threads.find((x) => x.id === state.thread);
-        threadBannerTitle.textContent = t ? `${t.label} (${visibleEntries.length} événements)` : state.thread;
+        threadBannerTitle.textContent = t ? `${t.label} (${visibleEntries.length} events)` : state.thread;
         threadBannerEl.hidden = false;
       } else {
         threadBannerEl.hidden = true;
@@ -282,9 +282,9 @@
   copyFilterBtn?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      showToast('Lien de cette vue copié dans le presse-papiers');
+      showToast('Shareable link copied to clipboard');
     } catch {
-      showToast('Copiez l’URL depuis la barre d’adresse');
+      showToast('Copy the URL from your address bar');
     }
   });
   threadBannerClose?.addEventListener('click', () => {
@@ -293,7 +293,6 @@
   });
   resetEmptyBtn?.addEventListener('click', resetAllFilters);
 
-  // Card & top Fils narratifs click delegation
   document.addEventListener('click', (e) => {
     const entityBtn = e.target.closest('[data-filter-entity]');
     if (entityBtn) {
@@ -330,7 +329,6 @@
     }
   });
 
-  // Modals
   document.querySelectorAll('[data-open-modal]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const modal = document.getElementById(btn.dataset.openModal);
@@ -352,20 +350,19 @@
     const code = document.getElementById('embed-snippet-code')?.textContent || '';
     try {
       await navigator.clipboard.writeText(code);
-      showToast('Code d’intégration Ghost copié');
+      showToast('Ghost embed snippet copied');
     } catch {
-      showToast('Sélectionnez et copiez le code manuellement');
+      showToast('Select and copy the snippet manually');
     }
   });
 
-  // Theme toggle
   const themeBtn = document.getElementById('theme-toggle');
   function applyTheme(mode) {
     document.documentElement.setAttribute('data-theme', mode);
     try {
       localStorage.setItem('timelinekit-theme', mode);
     } catch {}
-    if (themeBtn) themeBtn.textContent = mode === 'dark' ? '☀ Mode papier' : '☾ Mode nuit';
+    if (themeBtn) themeBtn.textContent = mode === 'dark' ? '☀ Paper mode' : '☾ Dark mode';
   }
   try {
     const saved = localStorage.getItem('timelinekit-theme');

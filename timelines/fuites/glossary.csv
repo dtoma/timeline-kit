@@ -1,0 +1,7 @@
+term,aliases,definition_md,url
+CNIL,"Commission nationale de l'informatique et des libertés","France's independent data protection authority responsible for enforcing the GDPR and investigating personal data breaches.",https://www.cnil.fr/en/home
+NIR,"Social Security Number, NIR numbers","France's 15-digit national identification number (Numéro d'inscription au répertoire) used across social security and healthcare—highly sensitive for identity theft.",https://www.cnil.fr/fr/definition/nir
+ANSSI,"National Cybersecurity Agency of France","France's national authority for information systems security and cyberdefense of public administrations and critical operators.",https://cyber.gouv.fr/en
+CERT-FR,"French Computer Emergency Response Team","Incident-response team within ANSSI that publishes vulnerability alerts and threat advisories.",https://www.cert.ssi.gouv.fr/
+Ransomware,"ransomware","Malicious software that encrypts an organization's IT systems—frequently paired with data exfiltration—to extort ransom payments.",https://www.cybermalveillance.gouv.fr/
+GDPR,"General Data Protection Regulation, RGPD","European Union legal framework governing personal data protection, requiring breach notifications to regulators within 72 hours.",https://www.cnil.fr/en/home

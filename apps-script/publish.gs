@@ -1,98 +1,91 @@
 /**
  * @OnlyCurrentDoc
  *
- * Google Apps Script — Publication privée en 1 clic vers GitHub (sans partage public de la feuille).
+ * Google Apps Script — 1-click private publish to GitHub (no public sheet sharing needed).
  *
- * Sécurité & vie privée :
- *   • @OnlyCurrentDoc restreint les permissions Google Apps Script à CETTE SEULE feuille.
- *   • Votre Google Sheet reste 100 % privée (« Accès limité »).
- *   • Les lignes « draft » / « archived », leurs sources et l'onglet « inbox » ne quittent JAMAIS la feuille.
- *   • Un seul commit GitHub atomique (API Git Data) est créé via un Fine-Grained PAT limité à UN seul dépôt
- *     (permission « Contents: Read and write » uniquement).
+ * Privacy & least-privilege design:
+ *   - @OnlyCurrentDoc restricts Google Apps Script authorization strictly to THIS spreadsheet.
+ *   - Keep your Google Sheet "Restricted" (private).
+ *   - Draft/archived rows, their citations, and the private "inbox" tab NEVER leave Google Sheets.
+ *   - Commits all 5 published CSVs in ONE atomic Git commit (GitHub Git Data API) using a
+ *     Fine-Grained PAT scoped strictly to one repo ("Contents: Read and write").
+ *   - Supports multiple timelines in one repo by targeting a subfolder (e.g. "timelines/fuites").
  *
- * Installation :
- *   1. Créez une nouvelle Google Sheet privée (ou importez le fichier .xlsx).
- *   2. Extensions -> Apps Script -> collez ce fichier dans Code.gs et enregistrez.
- *   3. Rechargez la feuille : le menu « Chronologie » apparaît.
- *   4. (Optionnel sur feuille vierge) Chronologie -> Initialiser le modèle…
- *   5. Chronologie -> Configurer GitHub… puis Chronologie -> Publier la chronologie.
+ * Setup:
+ *   1. Create a blank private Google Sheet.
+ *   2. Extensions -> Apps Script -> paste this file into Code.gs and save.
+ *   3. Reload the Sheet: a "Timeline" menu appears in the top bar.
+ *   4. (Optional on blank sheet) Timeline -> Initialize starter template
+ *   5. Timeline -> Configure GitHub... then Timeline -> Publish timeline
  */
 
-const PROP_REPO = 'TIMELINE_GH_REPO';         // ex: dtoma/fuites-service-public
-const PROP_BRANCH = 'TIMELINE_GH_BRANCH';     // défaut: main
-const PROP_DATA_DIR = 'TIMELINE_GH_DATA_DIR'; // défaut: data
-const PROP_TOKEN = 'TIMELINE_GH_TOKEN';       // Fine-grained PAT (Contents: Read & write sur 1 dépôt)
+const PROP_REPO = 'TIMELINE_GH_REPO';         // e.g. dtoma/timeline-kit
+const PROP_BRANCH = 'TIMELINE_GH_BRANCH';     // default: main
+const PROP_DATA_DIR = 'TIMELINE_GH_DATA_DIR'; // e.g. timelines/fuites
+const PROP_TOKEN = 'TIMELINE_GH_TOKEN';       // Fine-grained PAT (Contents: Read & write on 1 repo)
 
 const PUBLISHED_TABS = ['config', 'fields', 'entries', 'sources', 'glossary'];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
 
-// ---------------------------------------------------------------------------
-// Menu Google Sheets
-// ---------------------------------------------------------------------------
-
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('Chronologie')
-    .addItem('Publier la chronologie', 'publishTimeline')
-    .addItem('Vérifier les données', 'validateSheetData')
+    .createMenu('Timeline')
+    .addItem('Publish timeline', 'publishTimeline')
+    .addItem('Validate sheet data', 'validateSheetData')
     .addSeparator()
-    .addItem('Configurer GitHub…', 'configureGitHub')
-    .addItem('Effacer la configuration GitHub', 'clearGitHubConfig')
+    .addItem('Configure GitHub…', 'configureGitHub')
+    .addItem('Clear GitHub config', 'clearGitHubConfig')
     .addSeparator()
-    .addItem('Initialiser le modèle (feuille vierge)', 'bootstrapTemplate')
+    .addItem('Initialize starter template (blank sheet)', 'bootstrapTemplate')
     .addToUi();
 }
-
-// ---------------------------------------------------------------------------
-// Configuration GitHub (stockée hors des cellules dans DocumentProperties)
-// ---------------------------------------------------------------------------
 
 function configureGitHub() {
   const ui = SpreadsheetApp.getUi();
   const props = PropertiesService.getDocumentProperties();
 
-  const currentRepo = props.getProperty(PROP_REPO) || '';
+  const currentRepo = props.getProperty(PROP_REPO) || 'dtoma/timeline-kit';
   const currentBranch = props.getProperty(PROP_BRANCH) || 'main';
-  const currentDir = props.getProperty(PROP_DATA_DIR) || 'data';
+  const currentDir = props.getProperty(PROP_DATA_DIR) || 'timelines/fuites';
 
   const repoRes = ui.prompt(
-    'Configuration GitHub (1/4)',
-    `Dépôt cible (propriétaire/nom)${currentRepo ? ` [actuel : ${currentRepo}]` : ''} :`,
+    'GitHub Configuration (1/4)',
+    `Target repository (owner/repo) [default: ${currentRepo}]:`,
     ui.ButtonSet.OK_CANCEL
   );
   if (repoRes.getSelectedButton() !== ui.Button.OK) return;
   const repo = repoRes.getResponseText().trim() || currentRepo;
   if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) {
-    ui.alert('Format de dépôt invalide. Utilisez « propriétaire/nom » (ex: dtoma/fuites-service-public).');
+    ui.alert('Invalid repository format. Use "owner/repo" (e.g. dtoma/timeline-kit).');
     return;
   }
 
   const branchRes = ui.prompt(
-    'Configuration GitHub (2/4)',
-    `Branche cible [défaut : ${currentBranch}] :`,
+    'GitHub Configuration (2/4)',
+    `Target branch [default: ${currentBranch}]:`,
     ui.ButtonSet.OK_CANCEL
   );
   if (branchRes.getSelectedButton() !== ui.Button.OK) return;
   const branch = branchRes.getResponseText().trim() || currentBranch;
 
   const dirRes = ui.prompt(
-    'Configuration GitHub (3/4)',
-    `Dossier de destination dans le dépôt [défaut : ${currentDir}] :`,
+    'GitHub Configuration (3/4)',
+    `Target folder inside repository (e.g. timelines/fuites) [default: ${currentDir}]:`,
     ui.ButtonSet.OK_CANCEL
   );
   if (dirRes.getSelectedButton() !== ui.Button.OK) return;
   const dataDir = (dirRes.getResponseText().trim() || currentDir).replace(/^\/+|\/+$/g, '');
 
   const tokenRes = ui.prompt(
-    'Configuration GitHub (4/4)',
-    'Fine-grained PAT (limité à CE dépôt, permission « Contents: Read and write »).\nLaissez vide pour conserver le jeton actuel :',
+    'GitHub Configuration (4/4)',
+    'Fine-grained PAT (scoped to THIS repo only, "Contents: Read and write").\nLeave blank to keep existing token:',
     ui.ButtonSet.OK_CANCEL
   );
   if (tokenRes.getSelectedButton() !== ui.Button.OK) return;
   const token = tokenRes.getResponseText().trim() || props.getProperty(PROP_TOKEN) || '';
   if (!token) {
-    ui.alert('Un jeton GitHub (Fine-grained PAT) est requis.');
+    ui.alert('A GitHub Fine-grained PAT is required.');
     return;
   }
 
@@ -104,8 +97,8 @@ function configureGitHub() {
   });
 
   ui.alert(
-    'Configuration enregistrée',
-    `Cible : ${repo} (branche ${branch}, dossier ${dataDir}/).\nVotre Google Sheet peut rester 100 % privée.`,
+    'Configuration saved',
+    `Target: ${repo} (${branch}:${dataDir}/).\nYour Google Sheet can stay 100% private.`,
     ui.ButtonSet.OK
   );
 }
@@ -113,19 +106,15 @@ function configureGitHub() {
 function clearGitHubConfig() {
   const ui = SpreadsheetApp.getUi();
   const res = ui.alert(
-    'Effacer la configuration GitHub',
-    'Supprimer le dépôt et le jeton GitHub enregistrés dans cette feuille ?',
+    'Clear GitHub config',
+    'Remove the GitHub repository and token saved in this sheet?',
     ui.ButtonSet.YES_NO
   );
   if (res !== ui.Button.YES) return;
 
   PropertiesService.getDocumentProperties().deleteAllProperties();
-  ui.alert('Configuration GitHub effacée.');
+  ui.alert('GitHub configuration cleared.');
 }
-
-// ---------------------------------------------------------------------------
-// Extraction, filtrage (published uniquement) & validation
-// ---------------------------------------------------------------------------
 
 function formatCellValue_(val, timeZone) {
   if (val === null || val === undefined) return '';
@@ -164,10 +153,6 @@ function readNormalizedTab_(sheet, timeZone) {
   return { headers, rows };
 }
 
-/**
- * Lit les 5 onglets publiables, valide la cohérence, et filtre strictement
- * les entrées « published » ainsi que leurs seules citations liées.
- */
 function buildPublishedExport_(ss) {
   const timeZone = ss.getSpreadsheetTimeZone();
   const errors = [];
@@ -178,7 +163,7 @@ function buildPublishedExport_(ss) {
     const name = PUBLISHED_TABS[i];
     const sheet = ss.getSheetByName(name);
     if (!sheet) {
-      errors.push(`Onglet obligatoire manquant : "${name}".`);
+      errors.push(`Missing required tab: "${name}".`);
     } else {
       tabs[name] = readNormalizedTab_(sheet, timeZone);
     }
@@ -188,24 +173,22 @@ function buildPublishedExport_(ss) {
     return { ok: false, errors, warnings, files: {}, stats: {} };
   }
 
-  // 1. Config : vérifier le titre
   const cfgKeyIdx = tabs.config.headers.indexOf('key');
   const cfgValIdx = tabs.config.headers.indexOf('value');
   let hasTitle = false;
   if (cfgKeyIdx < 0 || cfgValIdx < 0) {
-    errors.push('config : colonnes "key" et "value" requises.');
+    errors.push('config: columns "key" and "value" are required.');
   } else {
     tabs.config.rows.forEach((r) => {
       if (r.cells[cfgKeyIdx] === 'title' && r.cells[cfgValIdx]) hasTitle = true;
     });
-    if (!hasTitle) errors.push('config : clé "title" manquante ou vide.');
+    if (!hasTitle) errors.push('config: required key "title" is missing or blank.');
   }
 
-  // 2. Entries : valider et ne conserver QUE status === "published"
   const eH = tabs.entries.headers;
   const eCol = (k) => eH.indexOf(k);
   ['id', 'status', 'date', 'title', 'summary_md'].forEach((req) => {
-    if (eCol(req) < 0) errors.push(`entries : colonne obligatoire "${req}" manquante.`);
+    if (eCol(req) < 0) errors.push(`entries: required column "${req}" is missing.`);
   });
 
   const seenIds = {};
@@ -223,35 +206,34 @@ function buildPublishedExport_(ss) {
       const summary = r.cells[eCol('summary_md')] || '';
 
       if (!SLUG_RE.test(id)) {
-        errors.push(`entries L${r.rowNum} : id invalide "${id}" (minuscules, chiffres et tirets uniquement).`);
+        errors.push(`entries row ${r.rowNum}: invalid slug id "${id}" (lowercase letters, digits, hyphens only).`);
         return;
       }
       if (seenIds[id]) {
-        errors.push(`entries L${r.rowNum} : id en doublon "${id}".`);
+        errors.push(`entries row ${r.rowNum}: duplicate id "${id}".`);
         return;
       }
       seenIds[id] = true;
 
       if (status !== 'published') {
         draftCount++;
-        return; // Reste strictement privé dans Google Sheets
+        return; // Remains strictly private in Google Sheets
       }
 
       if (!DATE_RE.test(dateStr)) {
-        errors.push(`entries L${r.rowNum} (${id}) : date invalide "${dateStr}" (format YYYY-MM-DD, YYYY-MM ou YYYY).`);
+        errors.push(`entries row ${r.rowNum} (${id}): invalid date "${dateStr}" (use YYYY-MM-DD, YYYY-MM, or YYYY).`);
       }
       if (disclosedStr && !DATE_RE.test(disclosedStr)) {
-        errors.push(`entries L${r.rowNum} (${id}) : disclosed_date invalide "${disclosedStr}".`);
+        errors.push(`entries row ${r.rowNum} (${id}): invalid disclosed_date "${disclosedStr}".`);
       }
-      if (!title) errors.push(`entries L${r.rowNum} (${id}) : titre manquant.`);
-      if (!summary) errors.push(`entries L${r.rowNum} (${id}) : summary_md manquant.`);
+      if (!title) errors.push(`entries row ${r.rowNum} (${id}): missing title.`);
+      if (!summary) errors.push(`entries row ${r.rowNum} (${id}): missing summary_md.`);
 
       publishedIds[id] = true;
       publishedEntryRows.push(r.cells);
     });
   }
 
-  // 3. Sources : ne conserver QUE les citations liées à des entrées publiées
   const sH = tabs.sources.headers;
   const sEntryIdx = sH.indexOf('entry_id');
   const sUrlIdx = sH.indexOf('url');
@@ -260,22 +242,22 @@ function buildPublishedExport_(ss) {
   let skippedDraftSources = 0;
 
   if (sEntryIdx < 0 || sUrlIdx < 0) {
-    errors.push('sources : colonnes "entry_id" et "url" requises.');
+    errors.push('sources: columns "entry_id" and "url" are required.');
   } else {
     tabs.sources.rows.forEach((r) => {
       const eid = r.cells[sEntryIdx] || '';
       const url = r.cells[sUrlIdx] || '';
 
       if (!seenIds[eid]) {
-        warnings.push(`sources L${r.rowNum} : entry_id "${eid}" introuvable dans entries (ignorée).`);
+        warnings.push(`sources row ${r.rowNum}: entry_id "${eid}" not found in entries (skipped).`);
         return;
       }
       if (!publishedIds[eid]) {
         skippedDraftSources++;
-        return; // Citation d'un brouillon : ne quitte pas la feuille
+        return; // Citation for a draft entry stays private
       }
       if (!/^https?:\/\//i.test(url)) {
-        errors.push(`sources L${r.rowNum} (${eid}) : URL invalide "${url}".`);
+        errors.push(`sources row ${r.rowNum} (${eid}): invalid URL "${url}".`);
         return;
       }
       citedPublishedIds[eid] = true;
@@ -285,7 +267,7 @@ function buildPublishedExport_(ss) {
 
   Object.keys(publishedIds).forEach((id) => {
     if (!citedPublishedIds[id]) {
-      warnings.push(`entries (${id}) : aucune source liée dans l'onglet sources.`);
+      warnings.push(`entries (${id}): no linked citations in the "sources" tab.`);
     }
   });
 
@@ -321,31 +303,27 @@ function validateSheetData(silent) {
     const lines = [];
     if (result.ok) {
       lines.push(
-        `OK — ${result.stats.publishedEntries} entrée(s) publiée(s), ` +
+        `OK — ${result.stats.publishedEntries} published entry(ies), ` +
           `${result.stats.publishedSources} source(s), ` +
-          `${result.stats.glossaryTerms} terme(s) de glossaire.`
+          `${result.stats.glossaryTerms} glossary term(s).`
       );
       if (result.stats.excludedDrafts > 0) {
         lines.push(
-          `Confidentiel — ${result.stats.excludedDrafts} brouillon(s) et ` +
-            `${result.stats.excludedDraftSources} source(s) associée(s) resteront privés dans cette feuille.`
+          `Private — ${result.stats.excludedDrafts} draft(s) and ` +
+            `${result.stats.excludedDraftSources} linked source(s) will remain private in this sheet.`
         );
       }
     } else {
-      lines.push(`ERREURS (${result.errors.length}) :\n• ` + result.errors.join('\n• '));
+      lines.push(`ERRORS (${result.errors.length}):\n• ` + result.errors.join('\n• '));
     }
     if (result.warnings.length > 0) {
-      lines.push(`\nAVERTISSEMENTS (${result.warnings.length}) :\n• ` + result.warnings.join('\n• '));
+      lines.push(`\nWARNINGS (${result.warnings.length}):\n• ` + result.warnings.join('\n• '));
     }
-    ui.alert('Vérification de la chronologie', lines.join('\n'), ui.ButtonSet.OK);
+    ui.alert('Timeline validation', lines.join('\n'), ui.ButtonSet.OK);
   }
 
   return result;
 }
-
-// ---------------------------------------------------------------------------
-// Publication atomique vers GitHub (API Git Data : 1 seul commit)
-// ---------------------------------------------------------------------------
 
 function ghRequest_(method, apiPath, token, payload) {
   const opts = {
@@ -367,12 +345,10 @@ function ghRequest_(method, apiPath, token, payload) {
   let json = null;
   try {
     json = text ? JSON.parse(text) : null;
-  } catch (e) {
-    // non-JSON response
-  }
+  } catch (e) {}
   if (code < 200 || code >= 300) {
     const msg = (json && json.message) || text || `HTTP ${code}`;
-    throw new Error(`GitHub API (${method} ${apiPath}) -> HTTP ${code} : ${msg}`);
+    throw new Error(`GitHub API (${method} ${apiPath}) -> HTTP ${code}: ${msg}`);
   }
   return json;
 }
@@ -382,48 +358,35 @@ function encodeBase64Utf8_(text) {
 }
 
 function commitFilesAtomically_(repo, branch, dataDir, filesMap, token, commitMessage) {
-  // 1. Lire la référence HEAD de la branche
   const ref = ghRequest_('get', `/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`, token);
   const baseCommitSha = ref.object.sha;
-
-  // 2. Lire l'arbre Git du dernier commit
   const baseCommit = ghRequest_('get', `/repos/${repo}/git/commits/${baseCommitSha}`, token);
   const baseTreeSha = baseCommit.tree.sha;
 
-  // 3. Créer un blob UTF-8 pour chaque fichier CSV publié
   const treeEntries = Object.keys(filesMap).map((filename) => {
     const blob = ghRequest_('post', `/repos/${repo}/git/blobs`, token, {
       content: encodeBase64Utf8_(filesMap[filename]),
       encoding: 'base64',
     });
     const repoPath = dataDir ? `${dataDir}/${filename}` : filename;
-    return {
-      path: repoPath,
-      mode: '100644',
-      type: 'blob',
-      sha: blob.sha,
-    };
+    return { path: repoPath, mode: '100644', type: 'blob', sha: blob.sha };
   });
 
-  // 4. Créer le nouvel arbre basé sur baseTreeSha
   const newTree = ghRequest_('post', `/repos/${repo}/git/trees`, token, {
     base_tree: baseTreeSha,
     tree: treeEntries,
   });
 
-  // Si aucun octet n'a changé dans les données publiées, inutile de créer un commit vide
   if (newTree.sha === baseTreeSha) {
     return { changed: false, sha: baseCommitSha };
   }
 
-  // 5. Créer le commit
   const newCommit = ghRequest_('post', `/repos/${repo}/git/commits`, token, {
     message: commitMessage,
     tree: newTree.sha,
     parents: [baseCommitSha],
   });
 
-  // 6. Avancer la branche
   ghRequest_('patch', `/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, token, {
     sha: newCommit.sha,
     force: false,
@@ -434,16 +397,15 @@ function commitFilesAtomically_(repo, branch, dataDir, filesMap, token, commitMe
 
 function publishTimeline() {
   const ui = SpreadsheetApp.getUi();
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
   const props = PropertiesService.getDocumentProperties();
 
   const repo = props.getProperty(PROP_REPO);
   const branch = props.getProperty(PROP_BRANCH) || 'main';
-  const dataDir = props.getProperty(PROP_DATA_DIR) || 'data';
+  const dataDir = props.getProperty(PROP_DATA_DIR) || 'timelines/fuites';
   const token = props.getProperty(PROP_TOKEN);
 
   if (!repo || !token) {
-    ui.alert('Configurez d’abord GitHub via Chronologie → Configurer GitHub…');
+    ui.alert('Please configure GitHub first via Timeline → Configure GitHub…');
     return;
   }
 
@@ -452,39 +414,31 @@ function publishTimeline() {
 
   const isoNow = Utilities.formatDate(new Date(), 'UTC', "yyyy-MM-dd'T'HH:mm:ss'Z'");
   const commitMsg =
-    `chore(timeline): publish ${check.stats.publishedEntries} entries ` +
+    `chore(${dataDir}): publish ${check.stats.publishedEntries} entries ` +
     `(${check.stats.publishedSources} sources) — ${isoNow}`;
 
   try {
     const res = commitFilesAtomically_(repo, branch, dataDir, check.files, token, commitMsg);
     if (!res.changed) {
-      ui.alert(
-        'Aucun changement à publier',
-        'Les données publiées sont déjà identiques à la dernière version sur GitHub.',
-        ui.ButtonSet.OK
-      );
+      ui.alert('No changes to publish', 'Published data already matches GitHub.', ui.ButtonSet.OK);
       return;
     }
 
     const shortSha = res.sha.slice(0, 7);
     const lines = [
-      `Commit ${shortSha} poussé vers ${repo} (${branch}:${dataDir}/).`,
-      `• ${check.stats.publishedEntries} entrée(s) publiée(s), ${check.stats.publishedSources} source(s).`,
-      `• ${check.stats.excludedDrafts} brouillon(s) conservé(s) en privé dans cette feuille.`,
-      `\nGitHub Actions va reconstruire et déployer votre chronologie d'ici ~25 secondes.`,
+      `Commit ${shortSha} pushed to ${repo} (${branch}:${dataDir}/).`,
+      `• ${check.stats.publishedEntries} published entry(ies), ${check.stats.publishedSources} source(s).`,
+      `• ${check.stats.excludedDrafts} draft(s) kept private in this sheet.`,
+      `\nGitHub Actions will rebuild and deploy your site in ~20 seconds.`,
     ];
     if (check.warnings.length > 0) {
-      lines.push(`\nAvertissements (${check.warnings.length}) :\n• ` + check.warnings.join('\n• '));
+      lines.push(`\nWarnings (${check.warnings.length}):\n• ` + check.warnings.join('\n• '));
     }
-    ui.alert('Publication lancée !', lines.join('\n'), ui.ButtonSet.OK);
+    ui.alert('Publish started!', lines.join('\n'), ui.ButtonSet.OK);
   } catch (err) {
-    ui.alert('Échec de la publication', String(err.message || err), ui.ButtonSet.OK);
+    ui.alert('Publish failed', String(err.message || err), ui.ButtonSet.OK);
   }
 }
-
-// ---------------------------------------------------------------------------
-// Initialisation d'une feuille vierge sans import de fichier ni plugin externe
-// ---------------------------------------------------------------------------
 
 function bootstrapTemplate() {
   const ui = SpreadsheetApp.getUi();
@@ -493,23 +447,21 @@ function bootstrapTemplate() {
   const existing = PUBLISHED_TABS.concat(['inbox']).filter((name) => ss.getSheetByName(name));
   if (existing.length > 0) {
     ui.alert(
-      'Onglets déjà présents',
-      `Les onglets suivants existent déjà : ${existing.join(', ')}.\n` +
-        'Pour éviter toute perte de données, lancez cette action sur une feuille vierge.',
+      'Tabs already exist',
+      `Found existing tabs: ${existing.join(', ')}.\nRun this on a blank spreadsheet to avoid overwriting data.`,
       ui.ButtonSet.OK
     );
     return;
   }
 
   const confirm = ui.alert(
-    'Initialiser le modèle de chronologie',
-    'Créer les 6 onglets (entries, sources, fields, glossary, config, inbox) avec des exemples du service public français et les listes déroulantes ?',
+    'Initialize starter template',
+    'Create all 6 tabs (entries, sources, fields, glossary, config, inbox) with dropdown validations and sample English data?',
     ui.ButtonSet.YES_NO
   );
   if (confirm !== ui.Button.YES) return;
 
   const initialSheets = ss.getSheets();
-
   const templates = getStarterTemplateData_();
   const order = ['entries', 'sources', 'fields', 'glossary', 'config', 'inbox'];
 
@@ -519,39 +471,26 @@ function bootstrapTemplate() {
     const numRows = def.rows.length;
     const numCols = def.rows[0].length;
 
-    // Formater les colonnes de dates en texte brut avant d'écrire
     if (def.textCols) {
-      def.textCols.forEach((colIdx) => {
-        ws.getRange(2, colIdx, 500, 1).setNumberFormat('@');
-      });
+      def.textCols.forEach((colIdx) => ws.getRange(2, colIdx, 500, 1).setNumberFormat('@'));
     }
 
     ws.getRange(1, 1, numRows, numCols).setValues(def.rows);
     ws.setFrozenRows(1);
 
-    // Style journal d'investigation (en-tête charbon)
-    const headerRange = ws.getRange(1, 1, 1, numCols);
-    headerRange
+    ws.getRange(1, 1, 1, numCols)
       .setBackground('#1C1917')
       .setFontColor('#FAF9F6')
       .setFontWeight('bold')
       .setVerticalAlignment('middle');
     ws.setRowHeight(1, 28);
 
-    if (numRows > 1) {
-      ws.getRange(2, 1, numRows - 1, numCols).setVerticalAlignment('top');
-    }
-
-    (def.wrapCols || []).forEach((colIdx) => {
-      ws.getRange(2, colIdx, Math.max(numRows - 1, 50), 1).setWrap(true);
-    });
-    (def.numberCols || []).forEach((colIdx) => {
-      ws.getRange(2, colIdx, 500, 1).setNumberFormat('#,##0');
-    });
+    if (numRows > 1) ws.getRange(2, 1, numRows - 1, numCols).setVerticalAlignment('top');
+    (def.wrapCols || []).forEach((c) => ws.getRange(2, c, Math.max(numRows - 1, 50), 1).setWrap(true));
+    (def.numberCols || []).forEach((c) => ws.getRange(2, c, 500, 1).setNumberFormat('#,##0'));
     (def.widths || []).forEach((w, i) => ws.setColumnWidth(i + 1, w));
   });
 
-  // Listes déroulantes de validation
   const entriesWs = ss.getSheetByName('entries');
   const sourcesWs = ss.getSheetByName('sources');
   const fieldsWs = ss.getSheetByName('fields');
@@ -566,16 +505,15 @@ function bootstrapTemplate() {
     .getRange('N2:N500')
     .setDataValidation(
       listRule([
-        'État & Ministères',
-        'Santé & Hôpitaux',
-        'Social & Emploi',
-        'Collectivités',
-        'Éducation & Recherche',
-        'Justice & Intérieur',
+        'Central Government',
+        'Healthcare & Hospitals',
+        'Social Services & Employment',
+        'Local Government',
+        'Education & Research',
+        'Justice & Interior',
       ])
     );
 
-  // Mise en forme conditionnelle : surligner les brouillons en jaune clair
   const draftRule = SpreadsheetApp.newConditionalFormatRule()
     .whenFormulaSatisfied('=$B2="draft"')
     .setBackground('#FEF3C7')
@@ -583,7 +521,6 @@ function bootstrapTemplate() {
     .build();
   entriesWs.setConditionalFormatRules([draftRule]);
 
-  // Menu déroulant dynamique des entry_id dans sources
   const entryIdRule = SpreadsheetApp.newDataValidation()
     .requireValueInRange(entriesWs.getRange('A2:A500'), true)
     .setAllowInvalid(true)
@@ -598,16 +535,14 @@ function bootstrapTemplate() {
   fieldsWs.getRange('J2:K100').setDataValidation(listRule(['true', 'false']));
   inboxWs.getRange('F2:F500').setDataValidation(listRule(['true', 'false']));
 
-  // Supprimer l'onglet vierge initial ("Feuille 1" / "Sheet1") s'il est vide
   if (initialSheets.length === 1 && initialSheets[0].getLastRow() === 0) {
     ss.deleteSheet(initialSheets[0]);
   }
   ss.setActiveSheet(entriesWs);
 
   ui.alert(
-    'Modèle initialisé !',
-    'Les 6 onglets ont été créés avec 6 exemples publiés et 1 brouillon.\n' +
-      'Configurez ensuite GitHub via Chronologie → Configurer GitHub…',
+    'Template initialized!',
+    'All 6 tabs have been created.\nNext, connect your repository via Timeline → Configure GitHub…',
     ui.ButtonSet.OK
   );
 }
@@ -619,31 +554,19 @@ function getStarterTemplateData_() {
       wrapCols: [2, 3],
       rows: [
         ['key', 'value', 'notes'],
-        ['title', 'Fuites & Cyberattaques — Service Public Français', "Titre principal affiché dans l'en-tête et le flux RSS"],
-        [
-          'subtitle',
-          'Chronologie documentée et sourcée des violations de données et cyberattaques touchant les administrations, hôpitaux et collectivités en France.',
-          'Sous-titre éditorial affiché sous le titre',
-        ],
-        ['locale', 'fr-FR', 'Locale BCP-47 utilisée pour le formatage des dates et nombres'],
-        ['theme', 'investigative-newspaper', 'Thème visuel : investigative-newspaper | editorial-zine | minimal'],
-        ['accent_color', '#8B1E1E', "Couleur d'accent unique (#RRGGBB)"],
-        ['default_sort', 'desc', 'Ordre par défaut : desc (plus récent en premier) ou asc'],
-        ['site_url', 'https://fuites.example.fr', 'URL publique finale du sous-domaine'],
-        ['author_name', 'Votre Nom', 'Nom ou rédaction affiché en pied de page et dans le flux RSS'],
-        ['author_url', 'https://example.fr', 'Lien vers votre blog Ghost principal'],
-        [
-          'about_md',
-          'Cette chronologie recense les violations de données et cyberattaques documentées visant le service public français (État, hôpitaux, organismes sociaux, collectivités).',
-          'Texte Markdown court affiché dans À propos',
-        ],
-        [
-          'methodology_md',
-          "Les compteurs cumulent les estimations publiées par les organismes ou la CNIL. Une même personne pouvant être touchée par plusieurs incidents successifs, le total des dossiers exposés représente une somme d'expositions.",
-          'Note méthodologique affichée en infobulle',
-        ],
-        ['widget_default_limit', '5', "Nombre d'incidents affichés dans le widget embarquable Ghost"],
-        ['embed_allowed_origins', '*', "Origines autorisées pour l'intégration iframe"],
+        ['title', 'French Public-Sector Data Breaches & Cyberattacks', 'Main broadsheet title & RSS title'],
+        ['subtitle', 'A documented, source-backed chronology of major data breaches and cyberattacks targeting French ministries, hospitals, welfare agencies, and municipalities.', 'Editorial deck shown beneath the masthead'],
+        ['locale', 'en-US', 'BCP-47 locale for date & number formatting'],
+        ['theme', 'investigative-newspaper', 'Visual preset: investigative-newspaper | editorial-zine | minimal'],
+        ['accent_color', '#8B1E1E', 'Single editorial accent color (#RRGGBB)'],
+        ['default_sort', 'desc', 'Default order: desc (newest first) or asc (chronological)'],
+        ['site_url', 'https://dtoma.github.io/timeline-kit/fuites', 'Public URL of this timeline subfolder'],
+        ['author_name', 'dtoma', 'Author or publication name'],
+        ['author_url', 'https://github.com/dtoma', 'Link to your main Ghost blog or profile'],
+        ['about_md', 'This chronology documents verified data breaches and cyberattacks affecting French public-sector institutions, referencing official filings (CNIL, CNAF, Légifrance) and press reporting.', 'Short Markdown shown in the About modal'],
+        ['methodology_md', 'Scoreboard totals sum published estimates from affected agencies and CNIL disclosures. Because the same citizen may appear in multiple breaches, exposed-record totals reflect cumulative exposures rather than unique individuals.', 'Methodology note for scoreboard counters'],
+        ['widget_default_limit', '5', 'Default number of entries shown in the Ghost embed widget'],
+        ['embed_allowed_origins', '*', 'Allowed origins for iframe embedding'],
       ],
     },
     fields: {
@@ -651,12 +574,12 @@ function getStarterTemplateData_() {
       wrapCols: [8, 9],
       rows: [
         ['kind', 'key', 'label', 'unit', 'format', 'aggregation', 'multi', 'allowed_values', 'disclaimer', 'show_in_scoreboard', 'show_in_card'],
-        ['metric', 'incidents', 'Incidents recensés', '', 'count', 'count', 'false', '', "Nombre d'incidents publiés correspondant aux filtres actifs.", 'true', 'false'],
-        ['metric', 'records_exposed', 'Dossiers exposés', 'personnes', 'compact', 'sum', 'false', '', 'Somme des estimations publiées ; une même personne peut apparaître dans plusieurs fuites.', 'true', 'true'],
-        ['metric', 'cnil_fine_eur', 'Sanctions CNIL', '€', 'currency_eur', 'sum', 'false', '', 'Montant cumulé des amendes publiées par la CNIL liées aux incidents filtrés.', 'true', 'true'],
-        ['facet', 'sector', 'Secteur', '', '', '', 'false', 'État & Ministères, Santé & Hôpitaux, Social & Emploi, Collectivités, Éducation & Recherche, Justice & Intérieur', '', 'false', 'true'],
-        ['facet', 'attack_type', "Type d'incident", '', '', '', 'true', 'Ransomware, Exfiltration / Fuite, Prestataire tiers, Accès compromis, Erreur de configuration, Sanction / Suivi', '', 'false', 'true'],
-        ['facet', 'data_exposed', 'Données exposées', '', '', '', 'true', 'Identité, NIR (Sécu), Coordonnées, Bancaire / IBAN, Médical, Identifiants', '', 'false', 'true'],
+        ['metric', 'incidents', 'Documented incidents', '', 'count', 'count', 'false', '', 'Total published events matching the active filters.', 'true', 'false'],
+        ['metric', 'records_exposed', 'Records exposed', 'people', 'compact', 'sum', 'false', '', 'Sum of published estimates; individuals may be affected by multiple separate breaches.', 'true', 'true'],
+        ['metric', 'cnil_fine_eur', 'CNIL fines', '€', 'currency_eur', 'sum', 'false', '', 'Cumulative GDPR fines issued by the CNIL for the filtered incidents.', 'true', 'true'],
+        ['facet', 'sector', 'Sector', '', '', '', 'false', 'Central Government, Healthcare & Hospitals, Social Services & Employment, Local Government, Education & Research, Justice & Interior', '', 'false', 'true'],
+        ['facet', 'attack_type', 'Incident type', '', '', '', 'true', 'Ransomware, Data Exfiltration, Third-Party Vendor, Compromised Access, Misconfiguration, Regulatory Action', '', 'false', 'true'],
+        ['facet', 'data_exposed', 'Exposed data', '', '', '', 'true', 'Identity, Social Security Number (NIR), Contact Details, Banking / IBAN, Medical Records, Credentials', '', 'false', 'true'],
       ],
     },
     entries: {
@@ -665,53 +588,10 @@ function getStarterTemplateData_() {
       wrapCols: [5, 7],
       numberCols: [17, 18],
       rows: [
-        [
-          'id', 'status', 'date', 'disclosed_date', 'title', 'entity', 'summary_md',
-          'thread_id', 'thread_label', 'highlight', 'image_url', 'image_alt', 'image_credit',
-          'sector', 'attack_type', 'data_exposed', 'records_exposed', 'cnil_fine_eur',
-        ],
-        [
-          '2026-10-cnaf-vacaf', 'published', '2026-10-10', '2026-10-10',
-          'Incident de cybersécurité sur la plateforme Vacaf de la CNAF', 'CNAF / Vacaf',
-          "La Caisse nationale des allocations familiales (CNAF) annonce un incident de cybersécurité touchant le service **Vacaf**, conduisant à la suspension temporaire des nouvelles réservations sur `vacaf.org`.\n\nLa CNAF précise que la plateforme est isolée du système d'information principal des CAF et que le versement des prestations n'est pas affecté.",
-          '', '', 'false', '', '', '', 'Social & Emploi', 'Accès compromis', '', '', '',
-        ],
-        [
-          '2026-01-france-travail-sanction-cnil', 'published', '2026-01-22', '2026-01-29',
-          "La CNIL inflige une amende de 5 millions d'euros à France Travail", 'France Travail',
-          "À la suite de la violation massive de mars 2024, la CNIL prononce une sanction de **5 millions d'euros** à l'encontre de France Travail (délibération `SAN-2026-003`) pour manquements graves aux obligations de sécurité prévues par le RGPD.",
-          'france-travail-2024', 'Affaire France Travail (2024–2026)', 'true', '', '', '', 'Social & Emploi', 'Sanction / Suivi', '', '', 5000000,
-        ],
-        [
-          '2024-03-france-travail', 'published', '2024-03-08', '2024-03-13',
-          "Intrusion chez France Travail : jusqu'à 43 millions de personnes concernées", 'France Travail',
-          "France Travail (ex-Pôle emploi) et Cap emploi révèlent une cyberattaque ayant permis l'accès aux données personnelles des personnes inscrites au cours des vingt dernières années, soit potentiellement **43 millions de personnes**.\n\nLes données compromises incluent l'état civil, le NIR, l'identifiant France Travail, les adresses postales et électroniques ainsi que les numéros de téléphone.",
-          'france-travail-2024', 'Affaire France Travail (2024–2026)', 'true', '', '', '', 'Social & Emploi', 'Accès compromis, Exfiltration / Fuite', 'Identité, NIR (Sécu), Coordonnées', 43000000, '',
-        ],
-        [
-          '2023-08-pole-emploi-majorel', 'published', '2023-08-23', '2023-08-23',
-          "Fuite chez le prestataire Majorel : 10 millions de demandeurs d'emploi exposés", 'Pôle emploi / Majorel',
-          "Pôle emploi confirme une fuite de données liée à un incident chez son prestataire **Majorel**, exposant des fichiers concernant environ **10 millions de personnes** inscrites avant février 2022.",
-          '', '', 'false', '', '', '', 'Social & Emploi', 'Prestataire tiers, Exfiltration / Fuite', 'Identité, NIR (Sécu)', 10000000, '',
-        ],
-        [
-          '2022-08-chsf-corbeil-essonnes', 'published', '2022-08-21', '2022-08-22',
-          'Ransomware LockBit 3.0 au Centre hospitalier Sud Francilien de Corbeil-Essonnes', 'CH Sud Francilien (Corbeil-Essonnes)',
-          "Dans la nuit du 20 au 21 août 2022, le Centre hospitalier Sud Francilien (CHSF) est paralysé par le ransomware **LockBit 3.0**, contraignant l'établissement à déclencher son plan blanc. L'hôpital refuse de payer la rançon exigée ; des données volées sont diffusées à partir du 23 septembre 2022.",
-          '', '', 'true', '', '', '', 'Santé & Hôpitaux', 'Ransomware, Exfiltration / Fuite', 'Identité, NIR (Sécu), Médical', '', '',
-        ],
-        [
-          '2021-09-aphp-covid', 'published', '2021-09-15', '2021-09-15',
-          "Vol des données de 1,4 million de personnes testées Covid-19 via l'AP-HP", 'AP-HP',
-          "L'Assistance Publique–Hôpitaux de Paris (AP-HP) révèle le vol d'un fichier contenant les données personnelles de **1,4 million de personnes** ayant effectué un test de dépistage Covid-19 en Île-de-France à la mi-2020.",
-          '', '', 'false', '', '', '', 'Santé & Hôpitaux', 'Exfiltration / Fuite', 'Identité, NIR (Sécu), Coordonnées, Médical', 1400000, '',
-        ],
-        [
-          '2026-12-brouillon-exemple', 'draft', '2026-12-20', '',
-          "[BROUILLON] Exemple d'entrée en cours de vérification", 'Collectivité locale',
-          'Note privée capturée rapidement : cette ligne reste exclusivement dans Google Sheets tant que status != published.',
-          '', '', 'false', '', '', '', 'Collectivités', 'Ransomware', '', '', '',
-        ],
+        ['id', 'status', 'date', 'disclosed_date', 'title', 'entity', 'summary_md', 'thread_id', 'thread_label', 'highlight', 'image_url', 'image_alt', 'image_credit', 'sector', 'attack_type', 'data_exposed', 'records_exposed', 'cnil_fine_eur'],
+        ['2026-01-france-travail-cnil-fine', 'published', '2026-01-22', '2026-01-29', 'CNIL fines France Travail €5 million over 2024 data breach', 'France Travail', 'Following the massive March 2024 breach, France\'s data protection authority (**CNIL**) issued a **€5 million fine** against France Travail (deliberation `SAN-2026-003`) for serious security failures under the GDPR.', 'france-travail-2024', 'France Travail Breach & Enforcement (2024–2026)', 'true', '', '', '', 'Social Services & Employment', 'Regulatory Action', '', '', 5000000],
+        ['2024-03-france-travail', 'published', '2024-03-08', '2024-03-13', 'France Travail intrusion exposes personal data of up to 43 million people', 'France Travail', 'France Travail (formerly Pôle emploi) and Cap emploi disclosed a cyberattack exposing personal records spanning 20 years of registered jobseekers—potentially **43 million people**, including names, NIR numbers, and contact details.', 'france-travail-2024', 'France Travail Breach & Enforcement (2024–2026)', 'true', '', '', '', 'Social Services & Employment', 'Compromised Access, Data Exfiltration', 'Identity, Social Security Number (NIR), Contact Details', 43000000, ''],
+        ['2026-12-draft-example', 'draft', '2026-12-20', '', '[DRAFT] Unverified local incident note', 'Municipality', 'Private note captured on mobile: stays exclusively in Google Sheets until status is set to published.', '', '', 'false', '', '', '', 'Local Government', 'Ransomware', '', '', ''],
       ],
     },
     sources: {
@@ -720,16 +600,8 @@ function getStarterTemplateData_() {
       wrapCols: [2],
       rows: [
         ['entry_id', 'title', 'publisher', 'published_date', 'url', 'archive_url', 'kind'],
-        ['2026-10-cnaf-vacaf', 'Communiqué : Incident de cybersécurité concernant le service Vacaf (PDF)', 'CNAF', '2026-10-10', 'https://www.caf.fr/sites/default/files/medias/cnaf/Nous_connaitre/Presse/2026/261010%20CPIncident%20de%20cybers%C3%A9curit%C3%A9%20concernant%20Vacaf.pdf', '', 'official'],
-        ['2026-01-france-travail-sanction-cnil', "Violation de données : sanction de 5 millions d'euros à l'encontre de France Travail", 'CNIL', '2026-01-29', 'https://www.cnil.fr/fr/violation-de-donnees-sanction-5millions-france-travail', '', 'official'],
-        ['2026-01-france-travail-sanction-cnil', 'Délibération SAN-2026-003 du 22 janvier 2026', 'Légifrance', '2026-01-29', 'https://www.legifrance.gouv.fr/cnil/id/CNILTEXT000053408671', '', 'legal'],
-        ['2024-03-france-travail', 'France Travail : la CNIL enquête sur la fuite de données', 'CNIL', '2024-03-13', 'https://www.cnil.fr/fr/france-travail-la-cnil-enquete-sur-la-fuite-de-donnees-et-donne-des-conseils-pour-se-proteger', '', 'official'],
-        ['2024-03-france-travail', "France Travail et Cap emploi victimes d'une cyberattaque", 'France Travail', '2024-03-13', 'https://www.francetravail.org/accueil/communiques/2024/france-travail-et-cap-emploi-victimes-dune-cyberattaque.html', '', 'official'],
-        ['2023-08-pole-emploi-majorel', 'Pôle Emploi : un vol de fichier chez Majorel', 'LeMagIT', '2023-09-05', 'https://www.lemagit.fr/actualites/366549597/Cyberattaque-Pole-Emploi-pris-dans-la-tourmente-de-la-campagne-MOVEit-de-Cl0p', '', 'press'],
-        ['2023-08-pole-emploi-majorel', "Piratage de Pôle Emploi : les données de 10 millions d'utilisateurs mises en vente", 'InCyber News', '2023-08-31', 'https://incyber.org/article/piratage-de-pole-emploi-les-donnees-de-10-millions-dutilisateurs-mises-en-vente/', '', 'press'],
-        ['2022-08-chsf-corbeil-essonnes', "Cyberattaque de l'hôpital de Corbeil-Essonnes", 'Public Sénat', '2022-09-13', 'https://www.publicsenat.fr/actualites/societe/cyberattaque-de-l-hopital-de-corbeil-essonnes-lockbit-contribue-a-attaquer-les', '', 'press'],
-        ['2022-08-chsf-corbeil-essonnes', 'CHSF : la cyberattaque est revendiquée sur la vitrine de LockBit 3.0', 'LeMagIT', '2022-09-12', 'https://www.lemagit.fr/actualites/252524348/CHSF-la-cyberattaque-est-revendiquee-chez-LockBit-30', '', 'technical'],
-        ['2021-09-aphp-covid', "Fuite de données de santé de l'AP-HP : que pouvez-vous faire si vous êtes concerné ?", 'CNIL', '2021-09-21', 'https://www.cnil.fr/fr/fuite-de-donnees-de-sante-ap-hp-que-pouvez-vous-faire-si-vous-etes-concerne', '', 'official'],
+        ['2026-01-france-travail-cnil-fine', 'Violation de données : sanction de 5 millions d\'euros à l\'encontre de France Travail (FR)', 'CNIL', '2026-01-29', 'https://www.cnil.fr/fr/violation-de-donnees-sanction-5millions-france-travail', '', 'official'],
+        ['2024-03-france-travail', 'France Travail : la CNIL enquête sur la fuite de données (FR)', 'CNIL', '2024-03-13', 'https://www.cnil.fr/fr/france-travail-la-cnil-enquete-sur-la-fuite-de-donnees-et-donne-des-conseils-pour-se-proteger', '', 'official'],
       ],
     },
     glossary: {
@@ -737,12 +609,9 @@ function getStarterTemplateData_() {
       wrapCols: [2, 3],
       rows: [
         ['term', 'aliases', 'definition_md', 'url'],
-        ['CNIL', "Commission nationale de l'informatique et des libertés", "Autorité administrative indépendante française chargée de veiller à la protection des données personnelles et d'appliquer le RGPD.", 'https://www.cnil.fr/'],
-        ['NIR', 'numéro de Sécurité sociale, numéro INSEE', "Numéro d'inscription au répertoire national d'identification des personnes physiques (15 chiffres), identifiant hautement sensible.", 'https://www.cnil.fr/fr/definition/nir'],
-        ['ANSSI', "Agence nationale de la sécurité des systèmes d'information", 'Autorité nationale française en matière de cybersécurité et de cyberdéfense.', 'https://cyber.gouv.fr/'],
-        ['CERT-FR', "Centre gouvernemental de veille, d'alerte et de réponse aux attaques informatiques", "Équipe de réponse aux incidents informatiques rattachée à l'ANSSI.", 'https://www.cert.ssi.gouv.fr/'],
-        ['Ransomware', 'rançongiciel, rançongiciels', "Logiciel malveillant chiffrant les systèmes d'une organisation — souvent doublé d'une exfiltration de données — afin d'extorquer une rançon.", 'https://www.cybermalveillance.gouv.fr/'],
-        ['RGPD', 'Règlement général sur la protection des données', 'Cadre juridique européen encadrant les données personnelles et imposant la notification des violations à la CNIL sous 72 heures.', 'https://www.cnil.fr/fr/reglement-europeen-protection-donnees'],
+        ['CNIL', 'Commission nationale de l\'informatique et des libertés', 'France\'s independent data protection authority responsible for enforcing GDPR and investigating personal data breaches.', 'https://www.cnil.fr/en/home'],
+        ['NIR', 'Social Security Number', 'France\'s 15-digit national identification number used for social security and healthcare—highly sensitive for identity fraud.', 'https://www.cnil.fr/fr/definition/nir'],
+        ['GDPR', 'RGPD', 'European Union General Data Protection Regulation requiring breach notification within 72 hours and technical security safeguards.', 'https://www.cnil.fr/en/home'],
       ],
     },
     inbox: {
@@ -751,7 +620,7 @@ function getStarterTemplateData_() {
       wrapCols: [2, 5],
       rows: [
         ['captured_at', 'title_hint', 'entity', 'source_url', 'quick_notes', 'processed'],
-        ['2026-12-31', 'Exemple : lien capturé depuis le téléphone', 'Organisme X', 'https://www.cnil.fr/', "Onglet 100 % privé : jamais exporté vers GitHub.", 'false'],
+        ['2027-01-01', 'Example: link captured from phone', 'Agency X', 'https://www.cnil.fr/', '100% private tab: never exported to GitHub.', 'false'],
       ],
     },
   };

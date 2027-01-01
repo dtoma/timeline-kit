@@ -73,29 +73,45 @@ function parseArgs(argv) {
   return args;
 }
 
+async function discoverSourceFiles(timelinesDir = 'timelines') {
+  const files = [];
+  try {
+    const dirs = await fs.readdir(timelinesDir, { withFileTypes: true });
+    for (const d of dirs) {
+      if (!d.isDirectory()) continue;
+      const p = path.join(timelinesDir, d.name, 'sources.csv');
+      try {
+        await fs.access(p);
+        files.push({ slug: d.name, path: p });
+      } catch {}
+    }
+  } catch {}
+  return files.sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
 async function main() {
   const args = parseArgs(process.argv);
-  let sourcesPath = args.sources;
-  if (!sourcesPath) {
-    try {
-      await fs.access('data/sources.csv');
-      sourcesPath = 'data/sources.csv';
-    } catch {
-      sourcesPath = 'templates/french-public-breaches/sheets/sources.csv';
+  const sourceFiles = args.sources
+    ? [{ slug: path.basename(path.dirname(args.sources)), path: args.sources }]
+    : await discoverSourceFiles('timelines');
+
+  if (sourceFiles.length === 0) {
+    throw new Error('No sources.csv files found under timelines/*/.');
+  }
+
+  // Deduplicate URLs across all timelines while preserving timeline/entry references
+  const byUrl = new Map();
+  for (const sf of sourceFiles) {
+    const raw = await fs.readFile(sf.path, 'utf8');
+    const rows = rowsToObjects(parseCsv(raw)).filter((r) => r.url && /^https?:\/\//i.test(r.url));
+    for (const r of rows) {
+      const existing = byUrl.get(r.url) ?? { url: r.url, archiveUrl: r.archive_url || '', entries: new Set() };
+      if (r.archive_url && !existing.archiveUrl) existing.archiveUrl = r.archive_url;
+      if (r.entry_id) existing.entries.add(`${sf.slug}/${r.entry_id}`);
+      byUrl.set(r.url, existing);
     }
   }
-
-  const raw = await fs.readFile(sourcesPath, 'utf8');
-  const rows = rowsToObjects(parseCsv(raw)).filter((r) => r.url && /^https?:\/\//i.test(r.url));
-
-  // Deduplicate URLs while preserving referencing entries
-  const byUrl = new Map();
-  for (const r of rows) {
-    const existing = byUrl.get(r.url) ?? { url: r.url, archiveUrl: r.archive_url || '', entries: new Set() };
-    if (r.archive_url && !existing.archiveUrl) existing.archiveUrl = r.archive_url;
-    if (r.entry_id) existing.entries.add(r.entry_id);
-    byUrl.set(r.url, existing);
-  }
+  const sourcesPath = sourceFiles.map((s) => s.path).join(', ');
 
   const results = [];
   for (const item of byUrl.values()) {

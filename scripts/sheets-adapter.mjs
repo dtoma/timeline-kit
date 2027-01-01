@@ -51,7 +51,7 @@ export function compileTimeline(rawTabs, opts = {}) {
   const config = {
     title: cfgMap.title || 'Untitled Timeline',
     subtitle: cfgMap.subtitle || undefined,
-    locale: cfgMap.locale || 'fr-FR',
+    locale: cfgMap.locale || 'en-US',
     theme: ['investigative-newspaper', 'editorial-zine', 'minimal'].includes(cfgMap.theme)
       ? cfgMap.theme
       : 'investigative-newspaper',

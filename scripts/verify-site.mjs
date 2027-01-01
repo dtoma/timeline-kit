@@ -130,16 +130,40 @@ function checkRssXml(xml, expectedCount) {
 }
 
 function parseArgs(argv) {
-  const args = { dir: 'public', schema: 'schema/timeline.schema.json' };
+  const args = { dir: 'public', hub: '', schema: 'schema/timeline.schema.json' };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === '--dir') args.dir = argv[++i];
+    else if (argv[i] === '--hub') args.hub = argv[++i];
     else if (argv[i] === '--schema') args.schema = argv[++i];
     else throw new Error(`Unknown argument: ${argv[i]}`);
   }
   return args;
 }
 
-export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.json') {
+export async function verifyHub(hubDir, schemaPath = 'schema/timeline.schema.json') {
+  const errors = [];
+  for (const rel of ['index.html', 'timelines.json', 'assets/theme.css', '.nojekyll']) {
+    if (!(await fileExists(path.join(hubDir, rel)))) {
+      errors.push(`hub missing required file: ${rel}`);
+    }
+  }
+  if (errors.length > 0) return { slugs: [], errors };
+
+  const hubCheck = await checkInternalLinks(path.join(hubDir, 'index.html'), hubDir);
+  errors.push(...hubCheck.errors);
+
+  const dirIndex = JSON.parse(await fs.readFile(path.join(hubDir, 'timelines.json'), 'utf8'));
+  const slugs = (dirIndex.timelines || []).map((t) => t.slug);
+  if (slugs.length === 0) errors.push('hub timelines.json lists 0 timelines');
+
+  for (const slug of slugs) {
+    const subErrors = await verifySite(path.join(hubDir, slug), schemaPath, { rootBound: hubDir });
+    errors.push(...subErrors.map((e) => `[${slug}] ${e}`));
+  }
+  return { slugs, errors };
+}
+
+export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.json', { rootBound = siteDir } = {}) {
   const errors = [];
   const requiredFiles = [
     'index.html',
@@ -168,9 +192,9 @@ export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.j
   errors.push(...validateTimelineSchema(timeline, schema));
 
   // Verify index.html & widget.html internal references
-  const idxCheck = await checkInternalLinks(path.join(siteDir, 'index.html'), siteDir);
+  const idxCheck = await checkInternalLinks(path.join(siteDir, 'index.html'), rootBound);
   errors.push(...idxCheck.errors);
-  const wCheck = await checkInternalLinks(path.join(siteDir, 'widget.html'), siteDir);
+  const wCheck = await checkInternalLinks(path.join(siteDir, 'widget.html'), rootBound);
   errors.push(...wCheck.errors);
 
   // Verify every published entry has a permalink page with OG tags & valid links
@@ -181,7 +205,7 @@ export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.j
       errors.push(`missing permalink page: e/${entry.id}/index.html`);
       continue;
     }
-    const pCheck = await checkInternalLinks(permPath, siteDir);
+    const pCheck = await checkInternalLinks(permPath, rootBound);
     errors.push(...pCheck.errors);
     if (!pCheck.html.includes('property="og:title"')) errors.push(`e/${entry.id}/index.html: missing og:title`);
     if (!pCheck.html.includes('property="og:description"')) errors.push(`e/${entry.id}/index.html: missing og:description`);
@@ -204,6 +228,17 @@ export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.j
 
 async function main() {
   const args = parseArgs(process.argv);
+  if (args.hub) {
+    const { slugs, errors } = await verifyHub(args.hub, args.schema);
+    if (errors.length > 0) {
+      for (const e of errors) console.error(`[VERIFY FAIL] ${e}`);
+      console.error(`\nHub verification failed with ${errors.length} error(s).`);
+      process.exit(1);
+    }
+    console.log(`Verified hub ${args.hub}/ cleanly (${slugs.length} timeline(s): ${slugs.join(', ')}; schema, links, OG & RSS OK).`);
+    return;
+  }
+
   const errors = await verifySite(args.dir, args.schema);
   if (errors.length > 0) {
     for (const e of errors) console.error(`[VERIFY FAIL] ${e}`);

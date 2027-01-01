@@ -1,13 +1,13 @@
-name: Build & Deploy Timeline to GitHub Pages
+name: Build & Deploy Timelines to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
-      - 'data/**'
+      - 'timelines/**'
       - 'src/**'
       - 'scripts/**'
-      - 'templates/**'
+      - 'schema/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -35,19 +35,11 @@ jobs:
       - name: Run unit tests
         run: npm test
 
-      - name: Compile timeline data (uses data/ if present, else starter template)
-        run: |
-          if [ -f data/entries.csv ]; then
-            npm run build:data
-          else
-            npm run build:data:sample
-          fi
-
-      - name: Build static site, permalinks, RSS & Ghost widget
-        run: node scripts/build-site.mjs --data dist/timeline.json --widget dist/widget.json --out public --write-cname
+      - name: Build hub and all timeline subfolders
+        run: node scripts/build-all.mjs --timelines-dir timelines --out public --write-cname
 
       - name: Verify schema, zero draft leaks, internal links & RSS
-        run: node scripts/verify-site.mjs --dir public
+        run: npm run verify
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

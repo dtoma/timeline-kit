@@ -5,10 +5,10 @@
 import { escHtml, formatDate, formatMetric, renderMarkdown } from './format.mjs';
 
 export const SOURCE_KIND_LABELS = {
-  official: 'Officiel',
-  press: 'Presse',
-  technical: 'Technique',
-  legal: 'Juridique',
+  official: 'Official',
+  press: 'Press',
+  technical: 'Technical',
+  legal: 'Legal',
 };
 
 export function fontsHeadTags() {
@@ -28,20 +28,20 @@ export function renderPopoverHtml() {
   return `<div id="info-popover" class="popover" role="dialog" aria-modal="false" hidden>
     <div class="popover-head">
       <h3 id="popover-title" class="popover-title"></h3>
-      <button type="button" id="popover-close" class="popover-close" aria-label="Fermer">×</button>
+      <button type="button" id="popover-close" class="popover-close" aria-label="Close">×</button>
     </div>
     <p id="popover-body" class="popover-body"></p>
-    <a id="popover-link" class="popover-link" href="#" target="_blank" rel="noopener noreferrer" hidden>En savoir plus →</a>
+    <a id="popover-link" class="popover-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Learn more →</a>
   </div>`;
 }
 
 export function renderEntryCard(entry, timeline, { basePath = '', isSingle = false } = {}) {
   const { config, fields, threads, glossary } = timeline;
-  const locale = config.locale || 'fr-FR';
+  const locale = config.locale || 'en-US';
   const primaryDate = formatDate(entry.date, entry.datePrecision, locale);
   const disclosedNote =
     entry.disclosedDate && entry.disclosedDate !== entry.date
-      ? `<span class="entry-disclosed">Révélé le ${escHtml(formatDate(entry.disclosedDate, 'day', locale))}</span>`
+      ? `<span class="entry-disclosed">Disclosed ${escHtml(formatDate(entry.disclosedDate, 'day', locale))}</span>`
       : '';
 
   const cardMetrics = fields.metrics
@@ -65,7 +65,7 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
   const threadObj = entry.threadId ? threads.find((t) => t.id === entry.threadId) : null;
   const threadHtml =
     threadObj && threadObj.entryIds.length > 1 && !isSingle
-      ? `<div class="entry-thread-row"><button type="button" class="thread-pill" data-filter-thread="${escHtml(threadObj.id)}">Dossier : ${escHtml(threadObj.label)} (${threadObj.entryIds.length} événements) →</button></div>`
+      ? `<div class="entry-thread-row"><button type="button" class="thread-pill" data-filter-thread="${escHtml(threadObj.id)}">Thread: ${escHtml(threadObj.label)} (${threadObj.entryIds.length} events) →</button></div>`
       : '';
 
   const imageHtml = entry.image
@@ -85,7 +85,7 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
                 const pub = s.publisher ? `<span class="source-publisher">— ${escHtml(s.publisher)}</span>` : '';
                 const archiveHref = s.archiveUrl || `https://web.archive.org/web/*/${encodeURIComponent(s.url)}`;
                 const archiveLabel = s.archiveUrl ? '[archive]' : '[wayback]';
-                return `<li class="source-item">${badge}<a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escHtml(s.title)}</a>${pub}<a class="source-archive" href="${escHtml(archiveHref)}" target="_blank" rel="noopener noreferrer" title="Consulter la version archivée">${archiveLabel}</a></li>`;
+                return `<li class="source-item">${badge}<a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escHtml(s.title)}</a>${pub}<a class="source-archive" href="${escHtml(archiveHref)}" target="_blank" rel="noopener noreferrer" title="View archived snapshot">${archiveLabel}</a></li>`;
               })
               .join('\n            ')}
           </ol>
@@ -101,12 +101,12 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
         <time class="entry-date" datetime="${escHtml(entry.date)}">${escHtml(primaryDate)}</time>
         ${disclosedNote}
       </div>
-      ${entry.highlight ? '<span class="entry-highlight-tag">Fait marquant</span>' : ''}
+      ${entry.highlight ? '<span class="entry-highlight-tag">Key milestone</span>' : ''}
     </div>
     ${entry.entity ? (isSingle ? `<div class="entry-entity-btn" style="cursor:default">${escHtml(entry.entity)}</div>` : `<button type="button" class="entry-entity-btn" data-filter-entity="${escHtml(entry.entity)}">${escHtml(entry.entity)}</button>`) : ''}
     <div class="entry-title-row">
       <${headingTag} class="entry-title">${isSingle ? escHtml(entry.title) : `<a href="${escHtml(permalink)}">${escHtml(entry.title)}</a>`}</${headingTag}>
-      ${isSingle ? '' : `<a class="permalink-btn" href="${escHtml(permalink)}" title="Permalien de cet événement" aria-label="Permalien">#</a>`}
+      ${isSingle ? '' : `<a class="permalink-btn" href="${escHtml(permalink)}" title="Permalink to this event" aria-label="Permalink">#</a>`}
     </div>
     ${cardMetrics ? `<div class="entry-metrics">${cardMetrics}</div>` : ''}
     ${imageHtml}

@@ -8,7 +8,7 @@ import { escHtml, stripMarkdownPlain } from './format.mjs';
 import { accentStyleTag, fontsHeadTags } from './render-card.mjs';
 
 export function buildWidgetHtml(widget, timeline) {
-  const locale = widget.locale || 'fr-FR';
+  const locale = widget.locale || 'en-US';
   const cardMetrics = timeline.fields.metrics.filter((m) => m.showInCard);
   const newestUpTo15 = timeline.entries
     .slice()

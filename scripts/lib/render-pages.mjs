@@ -1,14 +1,14 @@
 /**
- * Page & feed renderers: index.html (with top Fils narratifs bar),
+ * Page & feed renderers: index.html (with top Story threads bar & optional Hub back-link),
  * per-entry Open Graph permalink pages, and RSS 2.0 XML.
  */
 
 import { escHtml, escXml, formatDate, formatMetric, renderMarkdown, stripMarkdownPlain } from './format.mjs';
 import { accentStyleTag, fontsHeadTags, renderEntryCard, renderPopoverHtml } from './render-card.mjs';
 
-export function buildIndexHtml(timeline) {
+export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
   const { config, fields, entries, threads, stats } = timeline;
-  const locale = config.locale || 'fr-FR';
+  const locale = config.locale || 'en-US';
   const updatedStr = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'long',
@@ -16,7 +16,7 @@ export function buildIndexHtml(timeline) {
     timeZone: 'UTC',
   }).format(new Date(timeline.generatedAt));
 
-  const siteBase = (config.siteUrl || 'https://fuites.example.fr').replace(/\/+$/, '');
+  const siteBase = (config.siteUrl || 'https://timelines.example.com').replace(/\/+$/, '');
   const embedSnippet = `<div data-timeline-widget data-limit="${config.widgetDefaultLimit || 5}"></div>\n<script async src="${siteBase}/embed.js"></script>`;
 
   const scoreboardHtml = fields.metrics
@@ -24,7 +24,7 @@ export function buildIndexHtml(timeline) {
     .map((m) => {
       const val = stats.metrics[m.key];
       const disclaimerBtn = m.disclaimer
-        ? `<button type="button" class="info-btn" aria-label="Note méthodologique : ${escHtml(m.label)}" data-disclaimer-title="${escHtml(m.label)}" data-disclaimer="${escHtml(m.disclaimer)}">i</button>`
+        ? `<button type="button" class="info-btn" aria-label="Methodology note: ${escHtml(m.label)}" data-disclaimer-title="${escHtml(m.label)}" data-disclaimer="${escHtml(m.disclaimer)}">i</button>`
         : '';
       return `<div class="scoreboard-item">
         <div class="scoreboard-label-row">
@@ -44,8 +44,8 @@ export function buildIndexHtml(timeline) {
       const options = [...ordered, ...extra]
         .map((v) => `<option value="${escHtml(v)}">${escHtml(v)} (${counts[v] || 0})</option>`)
         .join('');
-      return `<select class="filter-select" aria-label="Filtrer par ${escHtml(f.label)}" data-facet-select="${escHtml(f.key)}">
-        <option value="">${escHtml(f.label)} : Tous</option>
+      return `<select class="filter-select" aria-label="Filter by ${escHtml(f.label)}" data-facet-select="${escHtml(f.key)}">
+        <option value="">${escHtml(f.label)}: All</option>
         ${options}
       </select>`;
     })
@@ -54,12 +54,11 @@ export function buildIndexHtml(timeline) {
   const years = [...new Set(entries.map((e) => e.date.slice(0, 4)))].sort((a, b) => b.localeCompare(a));
   const yearOptions = years.map((y) => `<option value="${y}">${y}</option>`).join('');
 
-  // Top "Fils narratifs" quick-jump bar whenever 1+ multi-entry story threads exist
   const multiEntryThreads = (threads || []).filter((t) => t.entryIds.length > 1);
   const threadsBarHtml =
     multiEntryThreads.length > 0
-      ? `<nav class="threads-strip" aria-label="Fils narratifs">
-      <span class="threads-strip-label">Fils narratifs :</span>
+      ? `<nav class="threads-strip" aria-label="Story threads">
+      <span class="threads-strip-label">Story threads:</span>
       ${multiEntryThreads
         .map(
           (t) =>
@@ -82,7 +81,7 @@ export function buildIndexHtml(timeline) {
     .join('\n      ');
 
   const embeddedJson = JSON.stringify(timeline).replace(/<\/script/gi, '<\\/script');
-  const sortLabel = config.defaultSort === 'asc' ? '↑ Chronologique' : '↓ Plus récents';
+  const sortLabel = config.defaultSort === 'asc' ? '↑ Chronological' : '↓ Newest first';
   const sortPressed = config.defaultSort === 'asc' ? 'true' : 'false';
 
   return `<!DOCTYPE html>
@@ -105,30 +104,31 @@ export function buildIndexHtml(timeline) {
   <div class="dateline-bar">
     <div class="container dateline-inner">
       <div class="dateline-meta">
-        <span>Édition documentée</span>
+        ${hubUrl ? `<a class="dateline-link" href="${escHtml(hubUrl)}">← All timelines</a><span aria-hidden="true">·</span>` : ''}
+        <span>Documented edition</span>
         <span aria-hidden="true">·</span>
-        <span>Mis à jour le ${escHtml(updatedStr)}</span>
+        <span>Updated ${escHtml(updatedStr)}</span>
         ${stats.dateRange.earliest ? `<span aria-hidden="true">·</span><span>${escHtml(stats.dateRange.earliest.slice(0, 4))}–${escHtml(stats.dateRange.latest.slice(0, 4))}</span>` : ''}
       </div>
       <div class="dateline-actions">
-        <button type="button" class="dateline-link" data-open-modal="about-modal">À propos &amp; méthodologie</button>
-        <button type="button" class="dateline-link" data-open-modal="embed-modal">Intégrer (Ghost)</button>
+        <button type="button" class="dateline-link" data-open-modal="about-modal">About &amp; methodology</button>
+        <button type="button" class="dateline-link" data-open-modal="embed-modal">Embed (Ghost)</button>
         <a class="dateline-link" href="rss.xml">RSS</a>
         <a class="dateline-link" href="timeline.json">JSON</a>
-        <button type="button" class="dateline-link" id="theme-toggle">☾ Mode nuit</button>
+        <button type="button" class="dateline-link" id="theme-toggle">☾ Dark mode</button>
       </div>
     </div>
   </div>
 
   <header class="masthead">
     <div class="container">
-      <p class="masthead-kicker">Chronologie d’investigation sourcée</p>
+      <p class="masthead-kicker">Source-backed investigative timeline</p>
       <h1>${escHtml(config.title)}</h1>
       ${config.subtitle ? `<p class="masthead-subtitle">${escHtml(config.subtitle)}</p>` : ''}
     </div>
   </header>
 
-  <section class="scoreboard" aria-label="Indicateurs cumulés">
+  <section class="scoreboard" aria-label="Tracked indicators">
     <div class="container scoreboard-grid">
       ${scoreboardHtml}
     </div>
@@ -139,21 +139,21 @@ export function buildIndexHtml(timeline) {
       <div class="toolbar-row">
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">⌕</span>
-          <label for="search-input" class="sr-only">Rechercher dans la chronologie</label>
-          <input id="search-input" type="search" placeholder="Rechercher un événement, un acteur, une source…" autocomplete="off" />
+          <label for="search-input" class="sr-only">Search timeline</label>
+          <input id="search-input" type="search" placeholder="Search events, actors, or sources…" autocomplete="off" />
           <span class="search-kbd" aria-hidden="true">/</span>
         </div>
         ${facetSelectsHtml}
-        <select id="filter-year" class="filter-select" aria-label="Filtrer par année">
-          <option value="">Année : Toutes</option>
+        <select id="filter-year" class="filter-select" aria-label="Filter by year">
+          <option value="">Year: All</option>
           ${yearOptions}
         </select>
         <button type="button" id="sort-toggle" class="btn" aria-pressed="${sortPressed}">${sortLabel}</button>
-        <button type="button" id="copy-filter-link" class="btn" title="Copier l'URL de cette vue filtrée">Copier le lien</button>
+        <button type="button" id="copy-filter-link" class="btn" title="Copy shareable link to this filtered view">Copy link</button>
       </div>
       <div class="toolbar-row">
         <div id="active-filters" class="active-filters" hidden></div>
-        <span id="results-summary" class="results-summary">${entries.length} événement${entries.length > 1 ? 's' : ''}</span>
+        <span id="results-summary" class="results-summary">${entries.length} event${entries.length === 1 ? '' : 's'}</span>
       </div>
     </div>
   </div>
@@ -162,20 +162,20 @@ export function buildIndexHtml(timeline) {
     ${threadsBarHtml}
     <div id="thread-banner" class="thread-banner" hidden>
       <div>
-        <div class="thread-banner-kicker">Dossier chronologique</div>
+        <div class="thread-banner-kicker">Chronological story thread</div>
         <div id="thread-banner-title" class="thread-banner-title"></div>
       </div>
-      <button type="button" id="thread-banner-close" class="btn btn-sm">← Revenir à toute la chronologie</button>
+      <button type="button" id="thread-banner-close" class="btn btn-sm">← Back to full timeline</button>
     </div>
 
-    <section class="timeline-stage" aria-label="Événements de la chronologie">
+    <section class="timeline-stage" aria-label="Timeline events">
       <div id="timeline-spine" class="timeline-spine">
         ${spineHtml}
       </div>
       <div id="empty-state" class="empty-state" hidden>
-        <h2>Aucun événement ne correspond à ces filtres</h2>
-        <p>Essayez d’élargir votre recherche ou de réinitialiser les critères actifs.</p>
-        <button type="button" id="reset-empty-btn" class="btn btn-accent">Réinitialiser les filtres</button>
+        <h2>No events match these filters</h2>
+        <p>Try broadening your search or clearing one of the active filters.</p>
+        <button type="button" id="reset-empty-btn" class="btn btn-accent">Reset filters</button>
       </div>
     </section>
   </main>
@@ -184,12 +184,13 @@ export function buildIndexHtml(timeline) {
     <div class="container footer-inner">
       <div>
         <strong>${escHtml(config.title)}</strong>
-        ${config.authorName ? ` — Par ${config.authorUrl ? `<a href="${escHtml(config.authorUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(config.authorName)}</a>` : escHtml(config.authorName)}` : ''}
+        ${config.authorName ? ` — By ${config.authorUrl ? `<a href="${escHtml(config.authorUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(config.authorName)}</a>` : escHtml(config.authorName)}` : ''}
       </div>
       <div class="footer-links">
-        <a href="rss.xml">Flux RSS</a>
-        <a href="timeline.json">Données ouvertes (JSON)</a>
-        <a href="widget.html">Aperçu du widget</a>
+        ${hubUrl ? `<a href="${escHtml(hubUrl)}">All timelines</a>` : ''}
+        <a href="rss.xml">RSS feed</a>
+        <a href="timeline.json">Open data (JSON)</a>
+        <a href="widget.html">Widget preview</a>
       </div>
     </div>
   </footer>
@@ -199,12 +200,12 @@ export function buildIndexHtml(timeline) {
   <div id="about-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" hidden>
     <div class="modal">
       <div class="modal-head">
-        <h2 id="about-modal-title">À propos &amp; méthodologie</h2>
-        <button type="button" class="popover-close" data-close-modal aria-label="Fermer">×</button>
+        <h2 id="about-modal-title">About &amp; methodology</h2>
+        <button type="button" class="popover-close" data-close-modal aria-label="Close">×</button>
       </div>
       <div class="entry-body">
         ${config.aboutMd ? renderMarkdown(config.aboutMd) : ''}
-        ${config.methodologyMd ? `<h3 style="font-family:var(--font-serif);margin-top:18px;">Méthodologie des compteurs</h3>${renderMarkdown(config.methodologyMd)}` : ''}
+        ${config.methodologyMd ? `<h3 style="font-family:var(--font-serif);margin-top:18px;">Scoreboard methodology</h3>${renderMarkdown(config.methodologyMd)}` : ''}
       </div>
     </div>
   </div>
@@ -212,16 +213,16 @@ export function buildIndexHtml(timeline) {
   <div id="embed-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="embed-modal-title" hidden>
     <div class="modal">
       <div class="modal-head">
-        <h2 id="embed-modal-title">Intégrer sur Ghost ou un autre site</h2>
-        <button type="button" class="popover-close" data-close-modal aria-label="Fermer">×</button>
+        <h2 id="embed-modal-title">Embed on Ghost or any website</h2>
+        <button type="button" class="popover-close" data-close-modal aria-label="Close">×</button>
       </div>
       <div class="entry-body">
-        <p>Ajoutez une carte <strong>HTML</strong> dans votre article ou page Ghost et collez l’extrait ci-dessous. Le widget s’adapte automatiquement en hauteur et se met à jour à chaque publication.</p>
+        <p>Insert an <strong>HTML</strong> card in your Ghost post or page and paste the snippet below. The widget resizes automatically and updates whenever you publish.</p>
         <pre id="embed-snippet-code" class="code-block">${escHtml(embedSnippet)}</pre>
-        <p style="margin-top:12px;">Options disponibles sur le <code>&lt;div&gt;</code> : <code>data-limit="3"</code> (nombre d’événements), <code>data-theme="dark"</code> (thème sombre), <code>data-compact="1"</code> (mode compact sans extraits).</p>
+        <p style="margin-top:12px;">Optional attributes on the <code>&lt;div&gt;</code>: <code>data-limit="3"</code> (number of events), <code>data-theme="dark"</code> (dark theme), <code>data-compact="1"</code> (compact mode without excerpts).</p>
         <div style="display:flex;gap:10px;margin-top:16px;">
-          <button type="button" id="copy-embed-code" class="btn btn-accent">Copier le code</button>
-          <a class="btn" href="widget.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Ouvrir l’aperçu du widget</a>
+          <button type="button" id="copy-embed-code" class="btn btn-accent">Copy snippet</button>
+          <a class="btn" href="widget.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open widget preview</a>
         </div>
       </div>
     </div>
@@ -239,7 +240,7 @@ export function buildIndexHtml(timeline) {
 
 export function buildEntryPermalinkHtml(entry, timeline) {
   const { config, threads, entries } = timeline;
-  const locale = config.locale || 'fr-FR';
+  const locale = config.locale || 'en-US';
   const siteBase = (config.siteUrl || '').replace(/\/+$/, '');
   const canonicalUrl = siteBase ? `${siteBase}/e/${encodeURIComponent(entry.id)}/` : '';
   const plainDesc = stripMarkdownPlain(entry.summaryMd, 200);
@@ -248,7 +249,7 @@ export function buildEntryPermalinkHtml(entry, timeline) {
   const relatedHtml =
     threadObj && threadObj.entryIds.length > 1
       ? `<section class="related-thread-box">
-          <h3>Dossier : ${escHtml(threadObj.label)}</h3>
+          <h3>Thread: ${escHtml(threadObj.label)}</h3>
           <ul class="related-thread-list">
             ${threadObj.entryIds
               .map((eid) => {
@@ -256,7 +257,7 @@ export function buildEntryPermalinkHtml(entry, timeline) {
                 if (!sibling) return '';
                 const d = formatDate(sibling.date, sibling.datePrecision, locale);
                 if (sibling.id === entry.id) {
-                  return `<li><strong>${escHtml(d)} — ${escHtml(sibling.title)} (vous êtes ici)</strong></li>`;
+                  return `<li><strong>${escHtml(d)} — ${escHtml(sibling.title)} (current)</strong></li>`;
                 }
                 return `<li><a href="../${encodeURIComponent(sibling.id)}/">${escHtml(d)} — ${escHtml(sibling.title)}</a></li>`;
               })
@@ -295,7 +296,7 @@ export function buildEntryPermalinkHtml(entry, timeline) {
   </div>
 
   <main class="container single-wrap">
-    <a class="back-link" href="../../#entry-${escHtml(entry.id)}">← Retour à la chronologie complète</a>
+    <a class="back-link" href="../../#entry-${escHtml(entry.id)}">← Back to full timeline</a>
     ${renderEntryCard(entry, timeline, { basePath: '../../', isSingle: true })}
     ${relatedHtml}
   </main>
@@ -314,7 +315,7 @@ export function buildEntryPermalinkHtml(entry, timeline) {
 
 export function buildRssXml(timeline) {
   const { config, entries } = timeline;
-  const siteBase = (config.siteUrl || 'https://fuites.example.fr').replace(/\/+$/, '');
+  const siteBase = (config.siteUrl || 'https://timelines.example.com').replace(/\/+$/, '');
   const newestFirst = [...entries].sort((a, b) => -(a.date.localeCompare(b.date) || a.id.localeCompare(b.id)));
 
   const itemsXml = newestFirst
@@ -324,7 +325,7 @@ export function buildRssXml(timeline) {
       const pubDate = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1)).toUTCString();
       const sourcesList =
         e.sources.length > 0
-          ? `<p><strong>Sources :</strong></p><ul>${e.sources
+          ? `<p><strong>Sources:</strong></p><ul>${e.sources
               .map((s) => `<li><a href="${escHtml(s.url)}">${escHtml(s.title)}</a>${s.publisher ? ` (${escHtml(s.publisher)})` : ''}</li>`)
               .join('')}</ul>`
           : '';
@@ -345,7 +346,7 @@ export function buildRssXml(timeline) {
     <title>${escXml(config.title)}</title>
     <link>${escXml(siteBase)}/</link>
     <description>${escXml(config.subtitle || config.title)}</description>
-    <language>${escXml(config.locale || 'fr-FR')}</language>
+    <language>${escXml(config.locale || 'en-US')}</language>
     <lastBuildDate>${escXml(new Date(timeline.generatedAt).toUTCString())}</lastBuildDate>
     <atom:link href="${escXml(siteBase)}/rss.xml" rel="self" type="application/rss+xml" />
 ${itemsXml}

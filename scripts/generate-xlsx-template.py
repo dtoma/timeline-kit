@@ -148,7 +148,7 @@ def style_sheet(ws, tab_name: str, headers: list[str], data_rows: list[list[str]
 
 def add_dropdown(ws, col_letter: str, formula: str, max_row: int = 500, allow_blank: bool = True):
     dv = DataValidation(type="list", formula1=formula, allow_blank=allow_blank)
-    dv.promptTitle = "Valeur autorisée"
+    dv.promptTitle = "Allowed value"
     ws.add_data_validation(dv)
     dv.add(f"{col_letter}2:{col_letter}{max_row}")
 
@@ -184,11 +184,11 @@ def build_workbook(csv_dir: Path, out_path: Path):
     inbox_ws = wb.create_sheet(title="inbox")
     inbox_headers = ["captured_at", "title_hint", "entity", "source_url", "quick_notes", "processed"]
     inbox_sample = [[
-        "2026-12-31",
-        "Exemple : lien capturé depuis le téléphone",
-        "Organisme X",
+        "2027-01-01",
+        "Example: link captured on mobile",
+        "Agency X",
         "https://www.cnil.fr/",
-        "Brouillon rapide via Google Form ou copier-coller — à promouvoir dans l'onglet entries + sources.",
+        "100% private capture tab: never exported to GitHub by publish.gs.",
         "false",
     ]]
     style_sheet(inbox_ws, "inbox", inbox_headers, inbox_sample)

@@ -23,7 +23,7 @@ function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export function formatDate(dateStr, precision, locale = 'fr-FR') {
+export function formatDate(dateStr, precision, locale = 'en-US') {
   if (!dateStr) return '';
   if (precision === 'year' || dateStr.length === 4) return dateStr;
   const parts = dateStr.split('-').map(Number);
@@ -34,7 +34,7 @@ export function formatDate(dateStr, precision, locale = 'fr-FR') {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
-export function formatMetric(value, format, unit, locale = 'fr-FR') {
+export function formatMetric(value, format, unit, locale = 'en-US') {
   if (value === null || value === undefined) return '—';
   if (format === 'currency_eur') {
     return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value);
@@ -44,7 +44,8 @@ export function formatMetric(value, format, unit, locale = 'fr-FR') {
   }
   if (format === 'percent') {
     const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
-    return unit ? `${num} % ${unit}` : `${num} %`;
+    const pct = locale.startsWith('fr') ? `${num} %` : `${num}%`;
+    return unit ? `${pct} ${unit}` : pct;
   }
   if (format === 'compact') {
     const num = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);

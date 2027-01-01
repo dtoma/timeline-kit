@@ -13,7 +13,7 @@
   }
 
   function formatMetric(value, format, unit, locale) {
-    const loc = locale || 'fr-FR';
+    const loc = locale || 'en-US';
     if (value === null || value === undefined) return '—';
     if (format === 'currency_eur') {
       return new Intl.NumberFormat(loc, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value);
@@ -23,7 +23,8 @@
     }
     if (format === 'percent') {
       const num = new Intl.NumberFormat(loc, { maximumFractionDigits: 1 }).format(value);
-      return unit ? `${num} % ${unit}` : `${num} %`;
+      const pct = loc.startsWith('fr') ? `${num} %` : `${num}%`;
+      return unit ? `${pct} ${unit}` : pct;
     }
     if (format === 'compact') {
       const num = new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 1 }).format(value);

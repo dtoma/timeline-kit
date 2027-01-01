@@ -1,7 +1,0 @@
-kind,key,label,unit,format,aggregation,multi,allowed_values,disclaimer,show_in_scoreboard,show_in_card
-metric,incidents,Incidents recensés,,count,count,false,,"Nombre d'incidents publiés correspondant aux filtres actifs.",true,false
-metric,records_exposed,Dossiers exposés,personnes,compact,sum,false,,"Somme des estimations publiées ; une même personne peut apparaître dans plusieurs fuites.",true,true
-metric,cnil_fine_eur,Sanctions CNIL,€,currency_eur,sum,false,,"Montant cumulé des amendes définitives ou publiées par la CNIL liées aux incidents filtrés.",true,true
-facet,sector,Secteur,,,,false,"État & Ministères, Santé & Hôpitaux, Social & Emploi, Collectivités, Éducation & Recherche, Justice & Intérieur",,false,true
-facet,attack_type,Type d'incident,,,,true,"Ransomware, Exfiltration / Fuite, Prestataire tiers, Accès compromis, Erreur de configuration, Sanction / Suivi",,false,true
-facet,data_exposed,Données exposées,,,,true,"Identité, NIR (Sécu), Coordonnées, Bancaire / IBAN, Médical, Identifiants",,false,true

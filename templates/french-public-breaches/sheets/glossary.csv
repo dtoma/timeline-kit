@@ -1,7 +1,0 @@
-term,aliases,definition_md,url
-CNIL,"Commission nationale de l'informatique et des libertés","Autorité administrative indépendante française chargée de veiller à la protection des données personnelles et d'appliquer le RGPD.",https://www.cnil.fr/
-NIR,"numéro de Sécurité sociale, numéro INSEE, numéro d'inscription au répertoire","Numéro d'inscription au répertoire national d'identification des personnes physiques (15 chiffres), identifiant hautement sensible permettant des recoupements et usurpations d'identité.",https://www.cnil.fr/fr/definition/nir
-ANSSI,"Agence nationale de la sécurité des systèmes d'information","Autorité nationale française en matière de cybersécurité et de cyberdéfense des administrations et opérateurs d'importance vitale.",https://cyber.gouv.fr/
-CERT-FR,"Centre gouvernemental de veille, d'alerte et de réponse aux attaques informatiques","Équipe de réponse aux incidents informatiques rattachée à l'ANSSI, qui publie des bulletins d'alerte et d'actualité.",https://www.cert.ssi.gouv.fr/
-Ransomware,"rançongiciel, rançongiciels","Logiciel malveillant chiffrant les systèmes informatiques d'une organisation — souvent doublé d'une exfiltration de données — afin d'extorquer une rançon.",https://www.cybermalveillance.gouv.fr/
-RGPD,"Règlement général sur la protection des données","Cadre juridique européen encadrant le traitement des données personnelles, imposant notamment la notification des violations à la CNIL sous 72 heures.",https://www.cnil.fr/fr/reglement-europeen-protection-donnees

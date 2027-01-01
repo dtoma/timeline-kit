@@ -17,7 +17,7 @@
     document.documentElement.setAttribute('data-theme', 'dark');
   }
 
-  const locale = W.locale || 'fr-FR';
+  const locale = W.locale || 'en-US';
   const siteUrl = String(W.siteUrl || '').replace(/\/+$/, '');
   const linkPrefix =
     window.location.protocol === 'file:'
@@ -46,24 +46,25 @@
           ${e.entity ? `<div class="widget-item-entity">${UI.escHtml(e.entity)}</div>` : ''}
           <div class="widget-item-title"><a href="${UI.escHtml(href)}" target="_blank" rel="noopener noreferrer">${UI.escHtml(e.title)}</a></div>
           ${!compact ? `<p class="widget-item-excerpt">${UI.escHtml(e.excerpt)}</p>` : ''}
-          <div class="widget-item-meta">${pm}<span>${e.sourceCount} source${e.sourceCount > 1 ? 's' : ''}</span></div>
+          <div class="widget-item-meta">${pm}<span>${e.sourceCount} source${e.sourceCount === 1 ? '' : 's'}</span></div>
         </div>
       </li>`;
     })
     .join('');
 
+  const shownCount = Math.min(limit, (W.latestEntries || []).length);
   rootEl.innerHTML = `
     <div class="widget-head">
       <div>
-        <div class="widget-kicker">Chronologie en direct</div>
+        <div class="widget-kicker">Live timeline</div>
         <div class="widget-title"><a href="${UI.escHtml(linkPrefix)}" target="_blank" rel="noopener noreferrer">${UI.escHtml(W.title)}</a></div>
       </div>
     </div>
     <div class="widget-stats">${statsHtml}</div>
     <ul class="widget-list">${itemsHtml}</ul>
     <div class="widget-foot">
-      <span style="color:var(--ink-muted)">${Math.min(limit, (W.latestEntries || []).length)} derniers événements</span>
-      <a class="widget-cta" href="${UI.escHtml(linkPrefix)}" target="_blank" rel="noopener noreferrer">Explorer toute la chronologie →</a>
+      <span style="color:var(--ink-muted)">Latest ${shownCount} event${shownCount === 1 ? '' : 's'}</span>
+      <a class="widget-cta" href="${UI.escHtml(linkPrefix)}" target="_blank" rel="noopener noreferrer">Explore full timeline →</a>
     </div>
   `;
 
