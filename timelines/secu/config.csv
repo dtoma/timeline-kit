@@ -5,9 +5,9 @@ locale,en-US,BCP-47 locale for date & number formatting
 theme,investigative-newspaper,Visual preset
 accent_color,#1E3A5F,Institutional slate-navy accent (#RRGGBB)
 default_sort,asc,Chronological default order (1944 -> 2026) to follow the institutional arc
-site_url,https://dtoma.github.io/timeline-kit/secu,Public URL of this timeline subfolder
+site_url,https://timelines.dpmt.blog/secu,Public URL of this timeline subfolder
 author_name,dtoma,Author or publication name
-author_url,https://github.com/dtoma,Link to main Ghost blog or profile
+author_url,https://dpmt.blog,Link to main Ghost blog or profile
 about_md,"This timeline traces more than 80 years of structural change in France's Sécurité sociale: its governance (from elected worker majorities to state-appointed executives and parliamentary ceilings) and its financing (from near-exclusive payroll contributions to CSG, earmarked VAT, and cost-cutting plans).",Short Markdown shown in About modal
 methodology_md,"Every milestone cites French primary legal texts (ordinances, statutes, constitutional amendments) and institutional analyses (Assemblée nationale, Sénat, Cour des comptes, FIPECO, IRDES). The evolving Payroll contributions share indicator tracks the latest verified figure across the active filters.",Methodology note for scoreboard counters
 widget_default_limit,5,Default number of entries shown in the Ghost embeddable widget
