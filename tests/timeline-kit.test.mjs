@@ -120,10 +120,14 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.deepEqual(warnings, []);
   assert.equal(timeline.schemaVersion, '2.0');
   assert.equal(timeline.config.locale, 'en-US');
-  assert.equal(timeline.entries.length, 16);
+  assert.equal(timeline.entries.length, 19);
   assert.equal(timeline.entries[0].date, '1944-03-15');
-  assert.equal(timeline.entries.at(-1).date, '2026-10-27');
+  assert.equal(timeline.entries.at(-1).date, '2027-04-11');
   assert.equal(timeline.stats.metrics.cotisations_pct, 53);
+
+  assert.ok(timeline.entries.some((e) => e.id === '2023-04-14-borne-pension-reform'));
+  assert.ok(timeline.entries.some((e) => e.id === '2026-12-30-lfss-2027-cor-demographics'));
+  assert.ok(timeline.entries.some((e) => e.id === '2027-04-11-election-secu-pension-stakes'));
 
   const snapshots = timeline.entries.filter((e) => e.cardKind === 'ledger');
   assert.equal(snapshots.length, 4);
@@ -132,7 +136,7 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.equal(surplus2001.ledger.balance, 1.2);
   assert.equal(surplus2001.ledger.gapPct, 0.5);
 
-  const latest2025 = timeline.entries.at(-1);
+  const latest2025 = timeline.entries.find((e) => e.id === '2026-10-27-80-year-tally-53-pct-contributions');
   assert.equal(latest2025.ledger.status, 'deficit');
   assert.equal(latest2025.ledger.moneyIn, 644.5);
   assert.equal(latest2025.ledger.moneyOut, 666);
@@ -148,6 +152,7 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.ok(indexHtml.includes('<details class="thesis-drawer">'));
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="surplus"'));
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="deficit"'));
+  assert.ok(indexHtml.includes('data-entry-kind="outlook"'));
   assert.ok(indexHtml.includes('Fiscal snapshot'));
   assert.ok(indexHtml.includes('<h3>Key studies &amp; further reading</h3>'));
   assert.ok(indexHtml.includes('<h3>Modern research &amp; reform paths (upgrading the 1945 model)</h3>'));
@@ -161,21 +166,22 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.equal(permHtml.includes('<footer'), false);
 
   const rssXml = buildRssXml(timeline);
-  assert.equal((rssXml.match(/<item>/g) || []).length, 16);
+  assert.equal((rssXml.match(/<item>/g) || []).length, 19);
   assert.equal(widget.scoreboard.length, 0);
 });
 
-test('timelines/macro validates 40 chronological entries, Consensus/Divergence/Outlook pills, Academic badges, and RSS', async () => {
+test('timelines/macro validates 41 chronological entries, Consensus/Divergence/Outlook pills, Academic badges, and RSS', async () => {
   const raw = await readTabs('timelines/macro');
   const { timeline, widget, errors, warnings } = compileTimeline(raw, { localDir: 'timelines/macro' });
 
   assert.deepEqual(errors, []);
   assert.deepEqual(warnings, []);
   assert.deepEqual(validateTimeline(timeline), []);
-  assert.equal(timeline.entries.length, 40);
+  assert.equal(timeline.entries.length, 41);
   assert.equal(timeline.entries[0].date, '1873');
   assert.equal(timeline.entries.at(-1).date, '2027-04-11');
   assert.ok(timeline.entries.some((e) => e.id === '2009-stiglitz-sen-fitoussi-beyond-gdp'));
+  assert.ok(timeline.entries.some((e) => e.id === '2023-05-pisani-ferry-mahfouz-climate-macro'));
   assert.ok(timeline.entries.some((e) => e.id === '2026-07-beyond-gdp-france-vs-g7-balance-sheet'));
   assert.ok(timeline.entries.some((e) => e.id === '2026-10-nobel-hall-woodford-microfoundations'));
   assert.ok(timeline.entries.some((e) => e.id === '2027-04-blueprint-center-right-consolidation'));
@@ -196,7 +202,7 @@ test('timelines/macro validates 40 chronological entries, Consensus/Divergence/O
   assert.equal(widget.scoreboard.length, 0);
 
   const rssXml = buildRssXml(timeline);
-  assert.equal((rssXml.match(/<item>/g) || []).length, 40);
+  assert.equal((rssXml.match(/<item>/g) || []).length, 41);
 });
 
 test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and commits metrics.csv atomically', async () => {

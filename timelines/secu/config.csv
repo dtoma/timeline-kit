@@ -1,9 +1,9 @@
 key,value,notes
-title,History of the French Social Security System (1944–2026),Main broadsheet title & RSS title
+title,History of the French Social Security System (1944–2027),Main broadsheet title & RSS title
 subtitle,"How France moved its Social Security from elected worker boards and payroll contributions to state control, general taxes, and recurring deficit debates.",Editorial deck displayed beneath the masthead
 locale,en-US,BCP-47 locale for date & number formatting
 accent_color,#1E3A5F,Institutional slate-navy accent (#RRGGBB)
-default_sort,asc,Chronological default order (1944 -> 2026) to follow the institutional arc
+default_sort,asc,Chronological default order (1944 -> 2027) to follow the institutional arc
 site_url,https://timelines.dpmt.blog/secu,Public URL of this timeline subfolder
 author_name,dtoma,Author or publication name
 author_url,https://dpmt.blog,Link to main Ghost blog or profile
@@ -18,6 +18,8 @@ about_md,"This timeline tracks 80 years of changes in France's Social Security (
 - **HCAAM, HCFiPS & HCFEA (Three High Councils)**, [*Pour un redressement durable de la sécurité sociale*](https://hcfea.gouv.fr/sites/hcfea/files/2025-10/Synthese%20hauts%20conseils%20redressement%20durable%20securite%20sociale.pdf) (July 2025) — explains how aging, medical innovation, and unfunded hospital pay raises drive today's deficit.
 - **HCFiPS**, [*État des lieux du financement*](https://www.securite-sociale.fr/files/live/sites/SSFR/files/medias/HCFIPS/2025/HCFIPS%20-%20Etat%20des%20lieux%20du%20financement%20-%20Version%20finalis%C3%A9e.pdf) (Oct 2024) & **IRES**, [*Exonérations, exemptions et dépenses fiscales*](https://ires.fr/wp-content/uploads/2023/01/R87-1.pdf) (2015) — breaks down revenue sources and social tax breaks.
 - **Nicolas Da Silva**, [*La Bataille de la Sécu*](https://lafabrique.fr/la-bataille-de-la-secu/) (La Fabrique, 2022) & **Julien Duval**, [*Le mythe du « trou de la Sécu »*](https://cessp.cnrs.fr/publications/le-mythe-du-trou-de-la-secu/) (Raisons d'Agir, 2007/2020) — critical histories of worker governance and deficit politics.
+- **Conseil d'orientation des retraites (COR)**, [*Rapport annuel — Juin 2026 (Synthèse)*](https://www.cor-retraites.fr/sites/default/files/2026-06/Synth%C3%A8se_RA_2026_0.pdf) (June 2026) & **Cour des comptes**, [*Situation financière et perspectives du système de retraites*](https://www.vie-publique.fr/files/rapport/pdf/297428.pdf) (Feb 2025) & [*French Demography and Public Finances*](https://ccomptes.fr/sites/default/files/2026-05/20251202-summary-French-demography-and-public-finances.pdf) (Dec 2025) — long-term demographic and pension projections.
+- **Companion timeline:** [Macroeconomic Consensus (1873–2027)](https://timelines.dpmt.blog/macro/) — situates French Social Security inside 150 years of monetary regimes, EU fiscal rules, inequality, and the 2027 election.
 
 ### Modern research & reform paths (upgrading the 1945 model)
 
@@ -33,5 +35,6 @@ No system is perfect. Universal coverage beyond salaried workers, an aging popul
 ## What French ""Social Security"" covers
 
 - **Core *Sécurité sociale* (~€666B/year across 5 branches):** **Healthcare and maternity** (*Assurance maladie*), **workplace injuries**, **basic retirement pensions** (*Vieillesse*), **family and childcare benefits** (*Famille*), and—added in 2020—**disability and elder care** (*Autonomie* / CNSA).
-- **Separate schemes (not in the ledgers below):** **Unemployment insurance** (Unédic, created by unions and employers in 1958) and **supplementary private-sector pensions** (Agirc-Arrco) belong to France's wider social protection system, not the core *Sécurité sociale* accounts shown here.",Editorial thesis and scope displayed above the timeline spine
+- **Separate schemes (not in the ledgers below):** **Unemployment insurance** (Unédic, created by unions and employers in 1958) and **supplementary private-sector pensions** (Agirc-Arrco) belong to France's wider social protection system, not the core *Sécurité sociale* accounts shown here.
+- **Macroeconomic context:** At €666B/year (~40% of France's 57.3%-of-GDP public spending), Social Security sits at the center of France's 2027 fiscal debate—see the companion [Macroeconomic Consensus (1873–2027)](https://timelines.dpmt.blog/macro/) timeline for debt, EU rules, and full presidential program audits.",Editorial thesis and scope displayed above the timeline spine
 widget_default_limit,5,Default number of entries shown in the Ghost embeddable widget
