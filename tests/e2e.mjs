@@ -261,8 +261,8 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/macro/`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('.thesis-box').count(), 1);
-    assert.equal(await page.locator('.timeline-row').count(), 30);
-    assert.equal(await page.locator('.entry-card[data-entry-kind="consensus"]').count(), 12);
+    assert.equal(await page.locator('.timeline-row').count(), 33);
+    assert.equal(await page.locator('.entry-card[data-entry-kind="consensus"]').count(), 15);
     assert.equal(await page.locator('.entry-card[data-entry-kind="divergence"]').count(), 15);
     assert.equal(await page.locator('.entry-card[data-entry-kind="outlook"]').count(), 3);
     assert.equal(await page.locator('.timeline-row[data-entry-kind="outlook"]').count(), 3);
@@ -284,7 +284,7 @@ async function runHubSuite(browser, hubDir) {
     await testGhostEmbed(context, baseUrl, 'macro', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
 
-    console.log('E2E PASS: hub + /fuites/ (19) + /macro/ (30) + /secu/ (16) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
+    console.log('E2E PASS: hub + /fuites/ (19) + /macro/ (33) + /secu/ (16) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
   } finally {
     await context.close();
     server.close();

@@ -165,16 +165,17 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.equal(widget.scoreboard.length, 0);
 });
 
-test('timelines/macro validates 30 chronological entries, Consensus/Divergence/Outlook pills, Academic badges, and RSS', async () => {
+test('timelines/macro validates 33 chronological entries, Consensus/Divergence/Outlook pills, Academic badges, and RSS', async () => {
   const raw = await readTabs('timelines/macro');
   const { timeline, widget, errors, warnings } = compileTimeline(raw, { localDir: 'timelines/macro' });
 
   assert.deepEqual(errors, []);
   assert.deepEqual(warnings, []);
   assert.deepEqual(validateTimeline(timeline), []);
-  assert.equal(timeline.entries.length, 30);
+  assert.equal(timeline.entries.length, 33);
   assert.equal(timeline.entries[0].date, '1873');
   assert.equal(timeline.entries.at(-1).date, '2027-04-11');
+  assert.ok(timeline.entries.some((e) => e.id === '2026-10-nobel-hall-woodford-microfoundations'));
 
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('data-entry-kind="consensus"'));
@@ -189,7 +190,7 @@ test('timelines/macro validates 30 chronological entries, Consensus/Divergence/O
   assert.equal(widget.scoreboard.length, 0);
 
   const rssXml = buildRssXml(timeline);
-  assert.equal((rssXml.match(/<item>/g) || []).length, 30);
+  assert.equal((rssXml.match(/<item>/g) || []).length, 33);
 });
 
 test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and commits metrics.csv atomically', async () => {
