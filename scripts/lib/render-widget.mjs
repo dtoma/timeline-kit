@@ -1,10 +1,9 @@
 /**
  * Ghost Embeddable Widget HTML builder.
- * Uses real external assets (assets/widget.css, assets/shared-ui.js, assets/widget-app.js)
- * instead of burying CSS/JS inside template literals.
+ * Pre-formats dates and metrics at build time so the browser script stays tiny.
  */
 
-import { escHtml, stripMarkdownPlain } from './format.mjs';
+import { escHtml, formatMetric, formatShortDate, stripMarkdownPlain } from './format.mjs';
 import { accentStyleTag, fontsHeadTags } from './render-card.mjs';
 
 export function buildWidgetHtml(widget, timeline) {
@@ -19,13 +18,14 @@ export function buildWidgetHtml(widget, timeline) {
       return {
         id: e.id,
         date: e.date,
+        formattedDate: formatShortDate(e.date, locale),
         datePrecision: e.datePrecision,
         title: e.title,
         entity: e.entity,
         excerpt: stripMarkdownPlain(e.summaryMd, 165),
         highlight: e.highlight,
         sourceCount: e.sources.length,
-        primaryMetric: pm ? { label: pm.label, value: e.metrics[pm.key], format: pm.format, unit: pm.unit } : undefined,
+        primaryMetricText: pm ? formatMetric(e.metrics[pm.key], pm.format, pm.unit, locale) : undefined,
       };
     });
 

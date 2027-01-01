@@ -1,7 +1,6 @@
 /**
  * Broadsheet Hub Directory Page Renderer (public/index.html)
- * Lists all timelines built from timelines/<slug>/ with live scoreboard stats,
- * date spans, and direct links to each timeline, RSS feed, and Ghost widget.
+ * Reuses assets/theme.css and assets/shared-ui.js instead of inline style/script duplication.
  */
 
 import { escHtml, formatMetric } from './format.mjs';
@@ -9,9 +8,7 @@ import { fontsHeadTags } from './render-card.mjs';
 
 export function buildHubHtml(siteConfig, builtTimelines) {
   const title = siteConfig.title || 'Investigative Timelines';
-  const subtitle =
-    siteConfig.subtitle ||
-    'Source-backed, chronological trackers published with TimelineKit.';
+  const subtitle = siteConfig.subtitle || 'Source-backed, chronological trackers published with TimelineKit.';
   const locale = siteConfig.locale || 'en-US';
   const updatedStr = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
@@ -68,79 +65,6 @@ export function buildHubHtml(siteConfig, builtTimelines) {
   <meta property="og:description" content="${escHtml(subtitle)}" />
   ${fontsHeadTags()}
   <link rel="stylesheet" href="assets/theme.css" />
-  <style>
-    .hub-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 24px;
-      padding: 40px 0 72px;
-    }
-    .hub-card {
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-top: 3px solid var(--card-accent, var(--accent));
-      padding: 22px 24px 20px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .hub-card-meta {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
-    .hub-card-title {
-      font-family: var(--font-serif);
-      font-size: 1.5rem;
-      line-height: 1.2;
-      margin: 0;
-    }
-    .hub-card-title a { color: var(--ink); text-decoration: none; }
-    .hub-card-title a:hover { color: var(--card-accent, var(--accent)); }
-    .hub-card-sub {
-      margin: 0;
-      font-size: 14.5px;
-      color: var(--ink-secondary);
-      flex: 1;
-    }
-    .hub-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-      gap: 10px;
-      padding: 12px 0;
-      border-top: 1px solid var(--rule);
-      border-bottom: 1px solid var(--rule);
-    }
-    .hub-stat { display: flex; flex-direction: column; gap: 2px; }
-    .hub-stat-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-    }
-    .hub-stat-value {
-      font-family: var(--font-serif);
-      font-size: 1.2rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-    }
-    .hub-card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-    .hub-card-actions .btn-accent {
-      background: var(--card-accent, var(--accent));
-      border-color: var(--card-accent, var(--accent));
-    }
-  </style>
 </head>
 <body>
   <div class="dateline-bar">
@@ -183,17 +107,11 @@ export function buildHubHtml(siteConfig, builtTimelines) {
     </div>
   </footer>
 
+  <script src="assets/shared-ui.js" defer></script>
   <script>
-    (function () {
-      const btn = document.getElementById('theme-toggle');
-      function apply(mode) {
-        document.documentElement.setAttribute('data-theme', mode);
-        try { localStorage.setItem('timelinekit-theme', mode); } catch {}
-        if (btn) btn.textContent = mode === 'dark' ? '☀ Paper mode' : '☾ Dark mode';
-      }
-      try { const s = localStorage.getItem('timelinekit-theme'); if (s === 'dark' || s === 'light') apply(s); } catch {}
-      btn?.addEventListener('click', () => apply(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
-    })();
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.TimelineKitUI) window.TimelineKitUI.initPage();
+    });
   </script>
 </body>
 </html>

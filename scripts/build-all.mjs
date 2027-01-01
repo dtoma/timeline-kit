@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Multi-Timeline Subfolder Orchestrator.
+ * TimelineKit Multi-Timeline Static Site Builder.
  *
  * Scans timelines/<slug>/ folders, compiles & builds each timeline into public/<slug>/,
  * and generates a broadsheet directory hub at public/index.html + public/timelines.json.
@@ -11,12 +11,64 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { buildSingleTimelineSite, maybeWriteCname } from './build-site.mjs';
 import { buildHubHtml } from './lib/render-hub.mjs';
+import { buildEntryPermalinkHtml, buildIndexHtml, buildRssXml } from './lib/render-pages.mjs';
+import { buildWidgetHtml } from './lib/render-widget.mjs';
 import { compileTimeline } from './sheets-adapter.mjs';
 
 const REQUIRED_TABS = ['config', 'metrics', 'entries', 'sources', 'glossary'];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const STATIC_ASSETS = [
+  ['src/styles/theme.css', 'assets/theme.css'],
+  ['src/styles/widget.css', 'assets/widget.css'],
+  ['src/scripts/shared-ui.js', 'assets/shared-ui.js'],
+  ['src/scripts/widget-app.js', 'assets/widget-app.js'],
+  ['src/scripts/embed.js', 'embed.js'],
+];
+
+async function maybeWriteCname(siteUrl, outDir) {
+  try {
+    const host = new URL(siteUrl).hostname;
+    if (host && !host.endsWith('.github.io') && !host.endsWith('.example.fr') && !host.endsWith('.example.com')) {
+      await fs.writeFile(path.join(outDir, 'CNAME'), `${host}\n`, 'utf8');
+      console.log(`Wrote ${path.join(outDir, 'CNAME')} (${host})`);
+    }
+  } catch {
+    // Ignore invalid URL
+  }
+}
+
+export async function buildSingleTimelineSite(timeline, widget, outDir, { hubUrl = '', writeCname = false, clean = true } = {}) {
+  if (clean) {
+    await fs.rm(outDir, { recursive: true, force: true });
+  }
+  await fs.mkdir(path.join(outDir, 'assets'), { recursive: true });
+  await fs.mkdir(path.join(outDir, 'e'), { recursive: true });
+
+  await Promise.all(STATIC_ASSETS.map(([src, dest]) => fs.copyFile(src, path.join(outDir, dest))));
+
+  await Promise.all([
+    fs.writeFile(path.join(outDir, 'timeline.json'), JSON.stringify(timeline, null, 2) + '\n', 'utf8'),
+    fs.writeFile(path.join(outDir, 'widget.json'), JSON.stringify(widget, null, 2) + '\n', 'utf8'),
+    fs.writeFile(path.join(outDir, 'index.html'), buildIndexHtml(timeline, { hubUrl }), 'utf8'),
+    fs.writeFile(path.join(outDir, 'widget.html'), buildWidgetHtml(widget, timeline), 'utf8'),
+    fs.writeFile(path.join(outDir, 'rss.xml'), buildRssXml(timeline), 'utf8'),
+    fs.writeFile(path.join(outDir, '.nojekyll'), '', 'utf8'),
+  ]);
+
+  await Promise.all(
+    timeline.entries.map(async (entry) => {
+      const entryDir = path.join(outDir, 'e', entry.id);
+      await fs.mkdir(entryDir, { recursive: true });
+      await fs.writeFile(path.join(entryDir, 'index.html'), buildEntryPermalinkHtml(entry, timeline), 'utf8');
+    })
+  );
+
+  if (writeCname && timeline.config.siteUrl) {
+    await maybeWriteCname(timeline.config.siteUrl, outDir);
+  }
+}
 
 async function readSiteConfig(timelinesDir) {
   try {
@@ -34,8 +86,7 @@ async function discoverTimelines(timelinesDir) {
   const entries = await fs.readdir(timelinesDir, { withFileTypes: true });
   const slugs = [];
   for (const dirent of entries) {
-    if (!dirent.isDirectory()) continue;
-    if (!SLUG_RE.test(dirent.name)) continue;
+    if (!dirent.isDirectory() || !SLUG_RE.test(dirent.name)) continue;
     try {
       await fs.access(path.join(timelinesDir, dirent.name, 'entries.csv'));
       slugs.push(dirent.name);
@@ -68,8 +119,11 @@ export async function buildAllTimelines({ timelinesDir = 'timelines', out = 'pub
 
   await fs.rm(out, { recursive: true, force: true });
   await fs.mkdir(path.join(out, 'assets'), { recursive: true });
-  await fs.copyFile('src/styles/theme.css', path.join(out, 'assets/theme.css'));
-  await fs.writeFile(path.join(out, '.nojekyll'), '', 'utf8');
+  await Promise.all([
+    fs.copyFile('src/styles/theme.css', path.join(out, 'assets/theme.css')),
+    fs.copyFile('src/scripts/shared-ui.js', path.join(out, 'assets/shared-ui.js')),
+    fs.writeFile(path.join(out, '.nojekyll'), '', 'utf8'),
+  ]);
 
   const built = [];
   const rootBaseUrl = (siteConfig.siteUrl || '').replace(/\/+$/, '');
@@ -103,7 +157,6 @@ export async function buildAllTimelines({ timelinesDir = 'timelines', out = 'pub
     console.log(`Built ${out}/${slug}/ (${timeline.entries.length} entries)`);
   }
 
-  // Write root hub directory page & JSON index
   await fs.writeFile(path.join(out, 'index.html'), buildHubHtml(siteConfig, built), 'utf8');
   const directoryIndex = {
     generatedAt: new Date().toISOString(),

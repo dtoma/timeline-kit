@@ -1,58 +1,23 @@
 /**
- * Pure RFC 4180 CSV & typed spreadsheet cell parsers (zero dependencies).
+ * Strict RFC 4180 CSV (via csv-parse) & typed spreadsheet cell parsers.
  */
 
-export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const DATE_RE = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
+import { parse } from 'csv-parse/sync';
+import { DATE_RE, SLUG_RE } from '../../schema/timeline.schema.mjs';
 
-/** Parse RFC 4180 CSV supporting quoted multiline fields, escaped quotes, CRLF/LF, and BOM. */
+export { DATE_RE, SLUG_RE };
+
+/** Parse RFC 4180 CSV strictly (BOM-safe, multiline fields, escaped quotes, column-count check). */
 export function parseCsv(input) {
-  const text = String(input ?? '').replace(/^\uFEFF/, '');
-  const rows = [];
-  let row = [];
-  let field = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        field += ch;
-      }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ',') {
-      row.push(field);
-      field = '';
-    } else if (ch === '\r') {
-      if (text[i + 1] === '\n') i++;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = '';
-    } else if (ch === '\n') {
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = '';
-    } else {
-      field += ch;
-    }
-  }
-
-  if (field.length > 0 || row.length > 0) {
-    row.push(field);
-    rows.push(row);
-  }
-
-  return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
+  const text = String(input ?? '');
+  if (!text.trim()) return [];
+  const rows = parse(text, {
+    bom: true,
+    skip_empty_lines: true,
+    relax_quotes: false,
+    relax_column_count: false,
+  });
+  return rows.filter((r) => r.some((cell) => String(cell).trim() !== ''));
 }
 
 export function rowsToObjects(rows) {

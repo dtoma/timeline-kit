@@ -1,29 +1,30 @@
 # TimelineKit
 
-A zero-dependency, reusable investigative timeline publishing engine—inspired by *Web3 is Going Just Great* and styled like an investigative broadsheet newspaper.
+A lean, reusable investigative timeline publishing engine—inspired by *Web3 is Going Just Great* and styled like an investigative broadsheet newspaper.
 
 Publish **all your timelines from a single GitHub repository** (one subfolder per timeline under `timelines/<slug>/`), deployed to **GitHub Pages** for **\$0/month** on a single subdomain alongside your Ghost blog (`https://timelines.dpmt.blog/`).
 
 - **One repo, many timelines:**
-  - `/` — Auto-generated hub directory listing every timeline with scoreboard metrics
+  - `/` — Auto-generated hub directory listing every timeline
   - `/fuites/` — *French Public-Sector Data Breaches & Cyberattacks*
   - `/secu/` — *History of the French Social Security System (1944–2026)*
-- **100% private authoring:** Edit each timeline in its own **private Google Sheet** (Restricted access) using [`apps-script/publish.gs`](apps-script/publish.gs) (`@OnlyCurrentDoc`). Unpublished `draft` rows, draft citations, and your `inbox` tab never leave Google Sheets.
-- **Fast, focused broadsheet reading experience:**
-  - Responsive alternating timeline spine on desktop → single left spine on mobile, with light/dark reading mode
-  - Static **scoreboard counters** (`count`, `sum`, `max`, and evolving `latest` + `percent` indicators) with methodology tooltips
-  - Dual dates (event date + disclosure date), optional **Money In / Money Out fiscal ledgers**, citations with `[archive]`/`[wayback]` links, and auto-linked **glossary popovers**
+- **100% private authoring:** Edit each timeline in CSV/Git or in its own **private Google Sheet** (Restricted access) using [`apps-script/publish.gs`](apps-script/publish.gs) (`@OnlyCurrentDoc`). Unpublished `draft` rows, draft citations, and your `inbox` tab never leave Google Sheets.
+- **Fast, focused broadsheet reading experience (zero browser frameworks):**
+  - Responsive alternating timeline spine on desktop → single left spine on mobile, native `<dialog>` modals, and light/dark reading mode
+  - Optional **Editorial thesis** callout, **scoreboard counters** (`count`, `sum`, `max`, `latest` + `percent`), and **Money In / Money Out fiscal ledgers** (both embedded and standalone snapshot cards)
+  - Dual dates (event date + disclosure date), citations with `[archive]`/`[wayback]` links, and auto-linked **glossary popovers**
   - Per-entry **Open Graph permalink pages** (`/e/<id>/`), **RSS 2.0** (`rss.xml`), and **JSON open-data exports**
   - Auto-resizing **Ghost embeddable widget** (`widget.html` + `embed.js`)
+- **Minimal build-time toolchain:** 3 zero-transitive-dependency dev packages (`csv-parse`, `marked`, `zod`) validate and compile everything to static HTML/CSS/JS.
 
-## Local Commands (Zero Runtime Dependencies)
+## Local Commands
 
 ```bash
-npm test            # Unit, schema, glossary/XSS & publish.gs sandbox tests
+npm ci              # Install build-time packages (csv-parse, marked, zod)
+npm test            # Unit, Zod schema, glossary/XSS & publish.gs sandbox tests
 npm run build       # Build public/index.html (hub) + public/<slug>/ for every timeline
-npm run verify      # Validate JSON Schema, zero draft leaks, internal links, OG tags & RSS
+npm run verify      # Validate Zod schema, zero draft leaks, internal links, OG tags & RSS
 npm run test:e2e    # Headless Chrome Playwright E2E (hub + desktop + mobile + Ghost embeds)
-npm run check:links # Audit external citations across all timelines/*/sources.csv
 ```
 
 ## Adding a New Timeline
@@ -44,6 +45,6 @@ Optional attributes: `data-limit="3"`, `data-theme="dark"`, `data-compact="1"`.
 
 | Workflow | Trigger | Purpose |
 | :--- | :--- | :--- |
-| **[`ci.yml`](.github/workflows/ci.yml)** | Pull Requests & pushes | Unit tests, schema & hub link integrity, Python `.xlsx` check, and headless Chrome Playwright E2E across hub, desktop, mobile (`375px`), and Ghost `embed.js` iframes. |
-| **[`deploy.yml`](.github/workflows/deploy.yml)** | Push to `timelines/**`, `src/**`, `scripts/**` | Fast publish (~20s): `npm test` → `build-all.mjs --write-cname` → `verify-site.mjs --hub public` → GitHub Pages. |
-| **[`link-check.yml`](.github/workflows/link-check.yml)** | Weekly (`cron`) & manual | Audits external citations across all `timelines/*/sources.csv`, separates bot-protected `403`/`429` from broken `404`/`410`, suggests Wayback snapshots, and opens/updates a GitHub Issue only when broken links exist. |
+| **[`ci.yml`](.github/workflows/ci.yml)** | Pull Requests & pushes | Unit tests, Zod schema & hub link integrity, and headless Chrome Playwright E2E across hub, desktop, mobile (`375px`), and Ghost `embed.js` iframes. |
+| **[`deploy.yml`](.github/workflows/deploy.yml)** | Push to `timelines/**`, `src/**`, `scripts/**`, `schema/**` | Fast publish (~20s): `npm ci` → `npm test` → `build-all.mjs --write-cname` → `verify-site.mjs --hub public` → GitHub Pages. |
+| **[`link-check.yml`](.github/workflows/link-check.yml)** | Weekly (`cron`) & manual | Audits external citations across `timelines/*/sources.csv` and `config.csv` using `lycheeverse/lychee-action` (ignoring bot-protected `403`/`429`) and opens/updates a GitHub Issue only when broken links exist. |

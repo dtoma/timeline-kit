@@ -1,5 +1,6 @@
 /**
- * TimelineKit Ghost Embeddable Widget Renderer (paired with shared-ui.js & widget.css).
+ * TimelineKit Ghost Embeddable Widget Renderer.
+ * Consumes pre-formatted dates & metrics built by render-widget.mjs.
  */
 (function () {
   const dataEl = document.getElementById('widget-data');
@@ -17,7 +18,6 @@
     document.documentElement.setAttribute('data-theme', 'dark');
   }
 
-  const locale = W.locale || 'en-US';
   const siteUrl = String(W.siteUrl || '').replace(/\/+$/, '');
   const linkPrefix =
     window.location.protocol === 'file:'
@@ -29,7 +29,7 @@
   const statsHtml = (W.scoreboard || [])
     .map(
       (s) =>
-        `<div class="widget-stat"><div class="widget-stat-label">${UI.escHtml(s.label)}</div><div class="widget-stat-val">${UI.escHtml(UI.formatMetric(s.value, s.format, s.unit, locale))}</div></div>`
+        `<div class="widget-stat"><div class="widget-stat-label">${UI.escHtml(s.label)}</div><div class="widget-stat-val">${UI.escHtml(s.formattedValue ?? s.value ?? '—')}</div></div>`
     )
     .join('');
 
@@ -37,11 +37,9 @@
     .slice(0, limit)
     .map((e) => {
       const href = `${linkPrefix}e/${encodeURIComponent(e.id)}/`;
-      const pm = e.primaryMetric
-        ? `<span class="widget-metric-pill">${UI.escHtml(UI.formatMetric(e.primaryMetric.value, e.primaryMetric.format, e.primaryMetric.unit, locale))}</span>`
-        : '';
+      const pm = e.primaryMetricText ? `<span class="widget-metric-pill">${UI.escHtml(e.primaryMetricText)}</span>` : '';
       return `<li class="widget-item">
-        <div class="widget-date">${UI.escHtml(UI.formatShortDate(e.date, locale))}</div>
+        <div class="widget-date">${UI.escHtml(e.formattedDate || e.date)}</div>
         <div>
           ${e.entity ? `<div class="widget-item-entity">${UI.escHtml(e.entity)}</div>` : ''}
           <div class="widget-item-title"><a href="${UI.escHtml(href)}" target="_blank" rel="noopener noreferrer">${UI.escHtml(e.title)}</a></div>

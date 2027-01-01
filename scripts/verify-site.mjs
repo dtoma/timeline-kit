@@ -1,77 +1,21 @@
 #!/usr/bin/env node
 /**
- * TimelineKit Static Site & Schema Integrity Verifier (zero dependencies).
+ * TimelineKit Static Site & Schema Integrity Verifier.
  *
  * Verifies:
- *   1. Compiled timeline.json conforms to schema/timeline.schema.json rules
+ *   1. Compiled timeline.json conforms to schema/timeline.schema.mjs (Zod)
  *   2. Zero draft/archived entries leaked into public/
  *   3. Every internal href/src across index.html, widget.html, and e/<id>/index.html resolves on disk
  *   4. Open Graph meta tags exist on every permalink page
  *   5. rss.xml is well-formed XML with matching entry count
  *
  * Usage:
- *   node scripts/verify-site.mjs --dir public
+ *   node scripts/verify-site.mjs --hub public
  */
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const DATE_RE = /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/;
-const HEX_RE = /^#[0-9a-fA-F]{6}$/;
-
-function validateTimelineSchema(tl, schema) {
-  const errors = [];
-  const reqTop = schema.required || [];
-  for (const k of reqTop) {
-    if (!(k in tl)) errors.push(`schema: missing top-level property "${k}"`);
-  }
-  const allowedTop = new Set(Object.keys(schema.properties || {}));
-  for (const k of Object.keys(tl)) {
-    if (!allowedTop.has(k)) errors.push(`schema: unexpected top-level property "${k}"`);
-  }
-  if (tl.schemaVersion !== '2.0') errors.push(`schema: invalid schemaVersion "${tl.schemaVersion}"`);
-
-  const cfg = tl.config || {};
-  if (!cfg.title) errors.push('schema: config.title is required');
-  if (!['asc', 'desc'].includes(cfg.defaultSort)) {
-    errors.push(`schema: invalid config.defaultSort "${cfg.defaultSort}"`);
-  }
-  if (cfg.accentColor && !HEX_RE.test(cfg.accentColor)) {
-    errors.push(`schema: invalid config.accentColor "${cfg.accentColor}"`);
-  }
-
-  const validFormats = schema.properties.metrics.items.properties.format.enum;
-  const validAggs = schema.properties.metrics.items.properties.aggregation.enum;
-  for (const m of tl.metrics || []) {
-    if (!validFormats.includes(m.format)) errors.push(`schema: metric "${m.key}" invalid format "${m.format}"`);
-    if (!validAggs.includes(m.aggregation)) errors.push(`schema: metric "${m.key}" invalid aggregation "${m.aggregation}"`);
-  }
-
-  const seen = new Set();
-  for (const e of tl.entries || []) {
-    if (!SLUG_RE.test(e.id || '')) errors.push(`schema: entry invalid id "${e.id}"`);
-    if (seen.has(e.id)) errors.push(`schema: duplicate entry id "${e.id}"`);
-    seen.add(e.id);
-    if (e.status !== 'published') errors.push(`privacy: non-published entry "${e.id}" (status="${e.status}") found in output`);
-    if (!DATE_RE.test(e.date || '')) errors.push(`schema: entry "${e.id}" invalid date "${e.date}"`);
-    if (!['day', 'month', 'year'].includes(e.datePrecision)) {
-      errors.push(`schema: entry "${e.id}" invalid datePrecision "${e.datePrecision}"`);
-    }
-    if (e.cardKind && !['event', 'ledger'].includes(e.cardKind)) {
-      errors.push(`schema: entry "${e.id}" invalid cardKind "${e.cardKind}"`);
-    }
-    if (e.ledger && e.ledger.status && !['surplus', 'deficit', 'balanced'].includes(e.ledger.status)) {
-      errors.push(`schema: entry "${e.id}" invalid ledger.status "${e.ledger.status}"`);
-    }
-    if (!Array.isArray(e.sources)) errors.push(`schema: entry "${e.id}" sources must be array`);
-  }
-
-  if (tl.stats?.totalEntries !== (tl.entries || []).length) {
-    errors.push('schema: stats.totalEntries does not match entries.length');
-  }
-  return errors;
-}
+import { validateTimeline } from '../schema/timeline.schema.mjs';
 
 async function fileExists(p) {
   try {
@@ -101,8 +45,7 @@ async function checkInternalLinks(htmlPath, siteRoot) {
     }
     const cleanRel = raw.split('#')[0].split('?')[0];
     if (!cleanRel) continue;
-    const baseDir = path.dirname(htmlPath);
-    const resolved = path.resolve(baseDir, cleanRel);
+    const resolved = path.resolve(path.dirname(htmlPath), cleanRel);
     if (!resolved.startsWith(path.resolve(siteRoot))) {
       errors.push(`${path.relative(siteRoot, htmlPath)}: link escapes site root -> "${raw}"`);
       continue;
@@ -133,17 +76,16 @@ function checkRssXml(xml, expectedCount) {
 }
 
 function parseArgs(argv) {
-  const args = { dir: 'public', hub: '', schema: 'schema/timeline.schema.json' };
+  const args = { dir: 'public', hub: '' };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === '--dir') args.dir = argv[++i];
     else if (argv[i] === '--hub') args.hub = argv[++i];
-    else if (argv[i] === '--schema') args.schema = argv[++i];
     else throw new Error(`Unknown argument: ${argv[i]}`);
   }
   return args;
 }
 
-export async function verifyHub(hubDir, schemaPath = 'schema/timeline.schema.json') {
+export async function verifyHub(hubDir) {
   const errors = [];
   for (const rel of ['index.html', 'timelines.json', 'assets/theme.css', '.nojekyll']) {
     if (!(await fileExists(path.join(hubDir, rel)))) {
@@ -160,13 +102,13 @@ export async function verifyHub(hubDir, schemaPath = 'schema/timeline.schema.jso
   if (slugs.length === 0) errors.push('hub timelines.json lists 0 timelines');
 
   for (const slug of slugs) {
-    const subErrors = await verifySite(path.join(hubDir, slug), schemaPath, { rootBound: hubDir });
+    const subErrors = await verifySite(path.join(hubDir, slug), { rootBound: hubDir });
     errors.push(...subErrors.map((e) => `[${slug}] ${e}`));
   }
   return { slugs, errors };
 }
 
-export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.json', { rootBound = siteDir } = {}) {
+export async function verifySite(siteDir, { rootBound = siteDir } = {}) {
   const errors = [];
   const requiredFiles = [
     'index.html',
@@ -189,19 +131,16 @@ export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.j
   }
   if (errors.length > 0) return errors;
 
-  const schema = JSON.parse(await fs.readFile(schemaPath, 'utf8'));
   const timeline = JSON.parse(await fs.readFile(path.join(siteDir, 'timeline.json'), 'utf8'));
-  errors.push(...validateTimelineSchema(timeline, schema));
+  errors.push(...validateTimeline(timeline, { requirePublished: true }));
 
-  // Verify index.html & widget.html internal references
   const idxCheck = await checkInternalLinks(path.join(siteDir, 'index.html'), rootBound);
   errors.push(...idxCheck.errors);
   const wCheck = await checkInternalLinks(path.join(siteDir, 'widget.html'), rootBound);
   errors.push(...wCheck.errors);
 
-  // Verify every published entry has a permalink page with OG tags & valid links
-  const publishedIds = new Set(timeline.entries.map((e) => e.id));
-  for (const entry of timeline.entries) {
+  const publishedIds = new Set((timeline.entries || []).map((e) => e.id));
+  for (const entry of timeline.entries || []) {
     const permPath = path.join(siteDir, 'e', entry.id, 'index.html');
     if (!(await fileExists(permPath))) {
       errors.push(`missing permalink page: e/${entry.id}/index.html`);
@@ -213,7 +152,6 @@ export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.j
     if (!pCheck.html.includes('property="og:description"')) errors.push(`e/${entry.id}/index.html: missing og:description`);
   }
 
-  // Ensure no extra/draft folders exist under e/
   const eDirs = await fs.readdir(path.join(siteDir, 'e'));
   for (const d of eDirs) {
     if (!publishedIds.has(d)) {
@@ -221,9 +159,8 @@ export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.j
     }
   }
 
-  // Verify RSS XML
   const rss = await fs.readFile(path.join(siteDir, 'rss.xml'), 'utf8');
-  errors.push(...checkRssXml(rss, timeline.entries.length));
+  errors.push(...checkRssXml(rss, (timeline.entries || []).length));
 
   return errors;
 }
@@ -231,23 +168,23 @@ export async function verifySite(siteDir, schemaPath = 'schema/timeline.schema.j
 async function main() {
   const args = parseArgs(process.argv);
   if (args.hub) {
-    const { slugs, errors } = await verifyHub(args.hub, args.schema);
+    const { slugs, errors } = await verifyHub(args.hub);
     if (errors.length > 0) {
       for (const e of errors) console.error(`[VERIFY FAIL] ${e}`);
       console.error(`\nHub verification failed with ${errors.length} error(s).`);
       process.exit(1);
     }
-    console.log(`Verified hub ${args.hub}/ cleanly (${slugs.length} timeline(s): ${slugs.join(', ')}; schema, links, OG & RSS OK).`);
+    console.log(`Verified hub ${args.hub}/ cleanly (${slugs.length} timeline(s): ${slugs.join(', ')}; Zod schema, links, OG & RSS OK).`);
     return;
   }
 
-  const errors = await verifySite(args.dir, args.schema);
+  const errors = await verifySite(args.dir);
   if (errors.length > 0) {
     for (const e of errors) console.error(`[VERIFY FAIL] ${e}`);
     console.error(`\nSite verification failed with ${errors.length} error(s).`);
     process.exit(1);
   }
-  console.log(`Verified ${args.dir}/ cleanly (schema valid, zero broken internal links, OG permalinks & RSS OK).`);
+  console.log(`Verified ${args.dir}/ cleanly (Zod schema valid, zero broken internal links, OG permalinks & RSS OK).`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

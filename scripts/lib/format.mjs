@@ -1,10 +1,12 @@
 /**
  * Shared formatting, metric aggregation (count/sum/max/latest + percent),
- * safe Markdown rendering, and auto-glossary linking.
+ * safe Markdown rendering (via marked), and auto-glossary linking.
  */
 
-export const VALID_METRIC_FORMATS = ['count', 'number', 'compact', 'currency_eur', 'currency_usd', 'percent'];
-export const VALID_METRIC_AGGREGATIONS = ['count', 'sum', 'max', 'latest'];
+import { Marked } from 'marked';
+import { VALID_METRIC_AGGREGATIONS, VALID_METRIC_FORMATS } from '../../schema/timeline.schema.mjs';
+
+export { VALID_METRIC_AGGREGATIONS, VALID_METRIC_FORMATS };
 
 export function escHtml(str) {
   return String(str ?? '')
@@ -32,6 +34,19 @@ export function formatDate(dateStr, precision, locale = 'en-US') {
     return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
   }
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
+}
+
+export function formatShortDate(dateStr, locale = 'en-US') {
+  const parts = String(dateStr || '').split('-').map(Number);
+  if (!parts[0]) return '';
+  if (parts.length === 1) return dateStr;
+  const d = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1));
+  return new Intl.DateTimeFormat(locale, {
+    day: parts[2] ? '2-digit' : undefined,
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
 }
 
 export function formatMetric(value, format, unit, locale = 'en-US') {
@@ -68,13 +83,6 @@ export function formatLedgerAmount(value, unit = '€B', { signed = false, local
   return unit ? `${sign}${num} ${unit}` : `${sign}${num}`;
 }
 
-/**
- * Aggregate a metric across a list of entries.
- * - count: number of entries
- * - sum: sum of non-null numeric values
- * - max: maximum non-null numeric value (or 0 if none)
- * - latest: value from the chronologically latest entry having a numeric value (or null if none)
- */
 export function aggregateMetric(entries, metricDef) {
   const { key, aggregation } = metricDef;
   if (aggregation === 'count') return entries.length;
@@ -107,20 +115,23 @@ export function stripMarkdownPlain(md, maxLen = 0) {
   return `${plain.slice(0, maxLen - 1).trimEnd()}…`;
 }
 
-function renderInlineMarkdown(raw) {
-  let s = escHtml(raw);
-  const codeSlots = [];
-  s = s.replace(/`([^`]+)`/g, (_, code) => {
-    const idx = codeSlots.length;
-    codeSlots.push(`<code>${code}</code>`);
-    return `\u0000CODE${idx}\u0000`;
-  });
-  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
-  s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeSlots[Number(idx)]);
-  return s;
-}
+/** Safe Marked instance: escapes raw HTML (blocks XSS) and hardens external links. */
+const safeMarked = new Marked({
+  gfm: true,
+  breaks: false,
+  renderer: {
+    html({ text }) {
+      return escHtml(text);
+    },
+    link({ href, title, tokens }) {
+      const label = this.parser.parseInline(tokens);
+      const url = String(href || '').trim();
+      if (!/^(?:https?:|mailto:)/i.test(url)) return label;
+      const titleAttr = title ? ` title="${escHtml(title)}"` : '';
+      return `<a href="${escHtml(url)}"${titleAttr} target="_blank" rel="noopener noreferrer">${label}</a>`;
+    },
+  },
+});
 
 /**
  * Link the FIRST match of each glossary term (or alias) per entry,
@@ -171,20 +182,6 @@ export function applyGlossary(html, glossary) {
 
 export function renderMarkdown(md, glossary = []) {
   if (!md) return '';
-  const blocks = String(md)
-    .trim()
-    .split(/\n{2,}/)
-    .map((block) => {
-      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
-      if (lines.length === 1 && lines[0].startsWith('### ')) {
-        return `<h3>${renderInlineMarkdown(lines[0].slice(4))}</h3>`;
-      }
-      if (lines.length > 0 && lines.every((l) => /^[-*]\s+/.test(l))) {
-        const items = lines.map((l) => `<li>${renderInlineMarkdown(l.replace(/^[-*]\s+/, ''))}</li>`).join('');
-        return `<ul>${items}</ul>`;
-      }
-      return `<p>${renderInlineMarkdown(lines.join(' '))}</p>`;
-    })
-    .join('\n');
-  return applyGlossary(blocks, glossary);
+  const html = String(safeMarked.parse(String(md).trim())).trim();
+  return applyGlossary(html, glossary);
 }

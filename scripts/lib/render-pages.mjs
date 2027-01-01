@@ -138,36 +138,32 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
 
   ${renderPopoverHtml()}
 
-  <div id="about-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" hidden>
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="about-modal-title">About &amp; methodology</h2>
-        <button type="button" class="popover-close" data-close-modal aria-label="Close">×</button>
-      </div>
-      <div class="entry-body">
-        ${config.aboutMd ? renderMarkdown(config.aboutMd) : ''}
-        ${config.methodologyMd ? `<h3 style="font-family:var(--font-serif);margin-top:18px;">Methodology</h3>${renderMarkdown(config.methodologyMd)}` : ''}
-      </div>
+  <dialog id="about-modal" class="modal" aria-labelledby="about-modal-title">
+    <div class="modal-head">
+      <h2 id="about-modal-title">About &amp; methodology</h2>
+      <button type="button" class="popover-close" data-close-modal aria-label="Close">×</button>
     </div>
-  </div>
+    <div class="entry-body">
+      ${config.aboutMd ? renderMarkdown(config.aboutMd) : ''}
+      ${config.methodologyMd ? `<h3 style="font-family:var(--font-serif);margin-top:18px;">Methodology</h3>${renderMarkdown(config.methodologyMd)}` : ''}
+    </div>
+  </dialog>
 
-  <div id="embed-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="embed-modal-title" hidden>
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="embed-modal-title">Embed on Ghost or any website</h2>
-        <button type="button" class="popover-close" data-close-modal aria-label="Close">×</button>
-      </div>
-      <div class="entry-body">
-        <p>Insert an <strong>HTML</strong> card in your Ghost post or page and paste the snippet below. The widget resizes automatically and updates whenever you publish.</p>
-        <pre id="embed-snippet-code" class="code-block">${escHtml(embedSnippet)}</pre>
-        <p style="margin-top:12px;">Optional attributes on the <code>&lt;div&gt;</code>: <code>data-limit="3"</code> (number of events), <code>data-theme="dark"</code> (dark theme), <code>data-compact="1"</code> (compact mode without excerpts).</p>
-        <div style="display:flex;gap:10px;margin-top:16px;">
-          <button type="button" id="copy-embed-code" class="btn btn-accent">Copy snippet</button>
-          <a class="btn" href="widget.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open widget preview</a>
-        </div>
+  <dialog id="embed-modal" class="modal" aria-labelledby="embed-modal-title">
+    <div class="modal-head">
+      <h2 id="embed-modal-title">Embed on Ghost or any website</h2>
+      <button type="button" class="popover-close" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="entry-body">
+      <p>Insert an <strong>HTML</strong> card in your Ghost post or page and paste the snippet below. The widget resizes automatically and updates whenever you publish.</p>
+      <pre id="embed-snippet-code" class="code-block">${escHtml(embedSnippet)}</pre>
+      <p style="margin-top:12px;">Optional attributes on the <code>&lt;div&gt;</code>: <code>data-limit="3"</code> (number of events), <code>data-theme="dark"</code> (dark theme), <code>data-compact="1"</code> (compact mode without excerpts).</p>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button type="button" id="copy-embed-code" class="btn btn-accent">Copy snippet</button>
+        <a class="btn" href="widget.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open widget preview</a>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 

@@ -16,29 +16,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Audit external citations with lychee
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
         with:
-          node-version: '22'
-
-      - name: Check external source URLs & query Wayback Machine
-        run: node scripts/check-links.mjs --report dist/link-report.md --wayback
+          args: >-
+            --verbose
+            --no-progress
+            --max-retries 2
+            --timeout 15
+            --accept 200,206,403,429
+            'timelines/*/sources.csv'
+            'timelines/*/config.csv'
+          output: lychee/out.md
+          fail: false
 
       - name: Upload link-health report artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: link-health-report
-          path: dist/link-report.md
+          path: lychee/out.md
 
       - name: Open or update tracking issue if broken citations exist
+        if: steps.lychee.outputs.exit_code != 0
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('node:fs');
-            const report = fs.readFileSync('dist/link-report.md', 'utf8');
-            if (!report.includes('## Broken Links')) {
-              core.info('No broken citations detected.');
-              return;
-            }
+            const report = fs.readFileSync('lychee/out.md', 'utf8');
             const title = 'Citation Link-Health Report';
             const { data: issues } = await github.rest.issues.listForRepo({
               owner: context.repo.owner,

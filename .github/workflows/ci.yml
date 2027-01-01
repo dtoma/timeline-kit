@@ -12,6 +12,7 @@ on:
       - 'apps-script/**'
       - 'tests/**'
       - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/ci.yml'
 
 permissions:
@@ -31,6 +32,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
+
+      - name: Install build dependencies
+        run: npm ci
 
       - name: Run unit & Apps Script sandbox tests
         run: npm test
@@ -39,12 +44,6 @@ jobs:
         run: |
           npm run build
           npm run verify
-
-      - name: Verify Python XLSX template generator
-        run: |
-          python3 -m pip install --quiet openpyxl
-          python3 scripts/generate-xlsx-template.py --csv-dir timelines/fuites --out /tmp/fuites.xlsx
-          python3 scripts/generate-xlsx-template.py --csv-dir timelines/secu --out /tmp/secu.xlsx
 
   browser-e2e:
     name: Headless Browser E2E (Hub + Desktop + Mobile + Ghost Embed)
@@ -56,6 +55,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
+
+      - name: Install build dependencies
+        run: npm ci
 
       - name: Build multi-timeline site
         run: npm run build

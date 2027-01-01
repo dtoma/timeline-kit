@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 
+import { validateTimeline } from '../schema/timeline.schema.mjs';
 import { parseCsv, parseDate, parseNumber } from '../scripts/lib/csv.mjs';
 import { aggregateMetric, formatLedgerAmount, formatMetric, renderMarkdown } from '../scripts/lib/format.mjs';
 import { buildEntryPermalinkHtml, buildIndexHtml, buildRssXml } from '../scripts/lib/render-pages.mjs';
@@ -18,11 +19,12 @@ async function readTabs(dir) {
   return tabs;
 }
 
-test('csv parser handles multiline quoted fields, escaped quotes, and decimals', () => {
+test('csv parser handles multiline quoted fields, escaped quotes, strict errors, and decimals', () => {
   const rows = parseCsv('a,b\n"line 1\nline ""2""","1,4 million"\n');
   assert.equal(rows.length, 2);
   assert.equal(rows[1][0], 'line 1\nline "2"');
   assert.equal(rows[1][1], '1,4 million');
+  assert.throws(() => parseCsv('a,b\n"broken "quote"",x\n'));
   assert.equal(parseNumber('53.5'), 53.5);
   assert.equal(parseNumber('53,5'), 53.5);
   assert.equal(parseNumber('−21.6'), -21.6);
@@ -55,22 +57,24 @@ test('formatMetric, formatLedgerAmount & aggregateMetric support percent, ledger
   assert.equal(aggregateMetric([sampleEntries[1]], { key: 'cotisations_pct', aggregation: 'latest' }), null);
 });
 
-test('renderMarkdown escapes HTML and applyGlossary links only first occurrence outside code/links', () => {
+test('renderMarkdown escapes HTML, blocks javascript: links, and applyGlossary links only first occurrence', () => {
   const glossary = [{ term: 'CNIL', aliases: [], definitionMd: 'French regulator.', url: 'https://www.cnil.fr/en/home' }];
   const html = renderMarkdown(
-    'See `CNIL` and [CNIL](https://www.cnil.fr/) then CNIL and again CNIL <script>alert(1)</script>.',
+    'See `CNIL`, [bad](javascript:alert(1)), and [CNIL](https://www.cnil.fr/) then CNIL and again CNIL <script>alert(1)</script>.',
     glossary
   );
   assert.equal(html.includes('<script>'), false);
+  assert.equal(html.includes('javascript:'), false);
   assert.equal((html.match(/class="glossary-term"/g) || []).length, 1);
 });
 
-test('timelines/fuites compiles cleanly in schema 2.0 and renders minimal timeline + widget', async () => {
+test('timelines/fuites compiles cleanly under Zod schema 2.0 and renders minimal timeline + widget', async () => {
   const raw = await readTabs('timelines/fuites');
   const { timeline, widget, errors, warnings } = compileTimeline(raw, { localDir: 'timelines/fuites' });
 
   assert.deepEqual(errors, []);
   assert.deepEqual(warnings, []);
+  assert.deepEqual(validateTimeline(timeline), []);
   assert.equal(timeline.schemaVersion, '2.0');
   assert.equal(timeline.config.locale, 'en-US');
   assert.equal(timeline.entries.length, 6);
@@ -79,9 +83,15 @@ test('timelines/fuites compiles cleanly in schema 2.0 and renders minimal timeli
   assert.equal('tags' in timeline.entries[0], false);
   assert.equal(timeline.entries.every((e) => e.cardKind === 'event' && e.ledger === null), true);
 
+  // Zod privacy check blocks draft entries from published builds
+  const leaked = structuredClone(timeline);
+  leaked.entries[0].status = 'draft';
+  assert.ok(validateTimeline(leaked).some((e) => e.includes('privacy:')));
+
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('← All timelines'));
   assert.ok(indexHtml.includes('assets/shared-ui.js'));
+  assert.ok(indexHtml.includes('<dialog id="about-modal"'));
   assert.equal(indexHtml.includes('timeline-app.js'), false);
   assert.equal(indexHtml.includes('search-input'), false);
   assert.equal(indexHtml.includes('data-facet-select'), false);
@@ -90,6 +100,7 @@ test('timelines/fuites compiles cleanly in schema 2.0 and renders minimal timeli
   const widgetHtml = buildWidgetHtml(widget, timeline);
   assert.ok(widgetHtml.includes('assets/widget.css'));
   assert.ok(widgetHtml.includes('assets/widget-app.js'));
+  assert.ok(widget.scoreboard.some((s) => s.formattedValue.includes('54.4M')));
 });
 
 test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 53% metric, permalinks, and RSS', async () => {
@@ -128,7 +139,7 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.ok(indexHtml.includes('Fiscal snapshot'));
   assert.ok(indexHtml.includes('<h3>Key studies &amp; further reading</h3>'));
   assert.ok(indexHtml.includes('<h3>Modern research &amp; reform paths (upgrading the 1945 model)</h3>'));
-  assert.ok(indexHtml.includes('<ul><li>'));
+  assert.match(indexHtml, /<ul>\s*<li>/);
   assert.equal(indexHtml.includes('data-thread-pill'), false);
 
   const permHtml = buildEntryPermalinkHtml(surplus2001, timeline);

@@ -6,9 +6,12 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { HEX_COLOR_RE, validateTimeline } from '../schema/timeline.schema.mjs';
 import { parseBool, parseCsv, parseDate, parseNumber, rowsToObjects, SLUG_RE, splitList } from './lib/csv.mjs';
 import {
   aggregateMetric,
+  formatMetric,
+  formatShortDate,
   stripMarkdownPlain,
   VALID_METRIC_AGGREGATIONS,
   VALID_METRIC_FORMATS,
@@ -17,7 +20,6 @@ import {
 export { parseCsv };
 
 const REQUIRED_TABS = ['config', 'metrics', 'entries', 'sources', 'glossary'];
-const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 async function loadTabCsv(tabName, opts) {
   if (opts.localDir) {
@@ -265,7 +267,11 @@ export function compileTimeline(rawTabs, opts = {}) {
     },
   };
 
-  // Compact widget payload for Ghost embed
+  if (errors.length === 0) {
+    errors.push(...validateTimeline(timeline, { requirePublished: !opts.includeDrafts }));
+  }
+
+  // Compact pre-formatted widget payload for Ghost embed
   const scoreboard = metrics
     .filter((m) => m.showInScoreboard)
     .map((m) => ({
@@ -274,6 +280,7 @@ export function compileTimeline(rawTabs, opts = {}) {
       unit: m.unit,
       format: m.format,
       value: metricTotals[m.key],
+      formattedValue: formatMetric(metricTotals[m.key], m.format, m.unit, config.locale),
       disclaimer: m.disclaimer,
     }));
 
@@ -293,13 +300,14 @@ export function compileTimeline(rawTabs, opts = {}) {
       return {
         id: e.id,
         date: e.date,
+        formattedDate: formatShortDate(e.date, config.locale),
         datePrecision: e.datePrecision,
         title: e.title,
         entity: e.entity,
         excerpt: stripMarkdownPlain(e.summaryMd, 180),
         highlight: e.highlight,
         sourceCount: e.sources.length,
-        primaryMetric: pm ? { label: pm.label, value: e.metrics[pm.key], format: pm.format, unit: pm.unit } : undefined,
+        primaryMetricText: pm ? formatMetric(e.metrics[pm.key], pm.format, pm.unit, config.locale) : undefined,
       };
     }),
   };
