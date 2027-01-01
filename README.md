@@ -7,7 +7,7 @@ Publish **all your timelines from one GitHub repository** (one folder per timeli
 - **One repo, many timelines:**
   - `/` — Minimalist hub directory listing every timeline
   - `/fuites/` — *French Public-Sector Data Breaches & Cyberattacks* (19 entries, 2021–2027)
-  - `/macro/` — *Macroeconomic Consensus* (33 entries: Consensus, Divergence & 2027 Outlook, 1873–2027)
+  - `/macro/` — *Macroeconomic Consensus* (37 entries: Consensus, Divergence & 2027 Outlook, 1873–2027)
   - `/secu/` — *History of the French Social Security System* (16 entries, 12 fiscal ledgers, 1944–2026)
 - **Private authoring:** Edit CSVs directly in Git or maintain a **private Google Sheet** (Restricted access) with [`apps-script/publish.gs`](apps-script/publish.gs) (`@OnlyCurrentDoc`). Draft rows, draft citations, and your `inbox` tab stay private in Google Sheets.
 - **Minimalist & accessible broadsheet UI (zero browser frameworks):**
