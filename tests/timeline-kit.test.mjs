@@ -165,29 +165,31 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.equal(widget.scoreboard.length, 0);
 });
 
-test('timelines/macro validates 26 chronological entries, Consensus/Divergence pills, Academic badges, and RSS', async () => {
+test('timelines/macro validates 30 chronological entries, Consensus/Divergence/Outlook pills, Academic badges, and RSS', async () => {
   const raw = await readTabs('timelines/macro');
   const { timeline, widget, errors, warnings } = compileTimeline(raw, { localDir: 'timelines/macro' });
 
   assert.deepEqual(errors, []);
   assert.deepEqual(warnings, []);
   assert.deepEqual(validateTimeline(timeline), []);
-  assert.equal(timeline.entries.length, 26);
+  assert.equal(timeline.entries.length, 30);
   assert.equal(timeline.entries[0].date, '1873');
-  assert.equal(timeline.entries.at(-1).date, '2024-09-09');
+  assert.equal(timeline.entries.at(-1).date, '2027-04-11');
 
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('data-entry-kind="consensus"'));
   assert.ok(indexHtml.includes('data-entry-kind="divergence"'));
+  assert.ok(indexHtml.includes('data-entry-kind="outlook"'));
   assert.ok(indexHtml.includes('<span class="entity-pill" data-kind="consensus">Consensus</span>'));
   assert.ok(indexHtml.includes('<span class="entity-pill" data-kind="divergence">Divergence</span>'));
+  assert.ok(indexHtml.includes('<span class="entity-pill" data-kind="outlook">Outlook</span>'));
   assert.ok(indexHtml.includes('<span class="source-badge" data-kind="academic">Academic</span>'));
   assert.ok(indexHtml.includes('<details class="thesis-drawer">'));
   assert.equal(indexHtml.includes('<footer'), false);
   assert.equal(widget.scoreboard.length, 0);
 
   const rssXml = buildRssXml(timeline);
-  assert.equal((rssXml.match(/<item>/g) || []).length, 26);
+  assert.equal((rssXml.match(/<item>/g) || []).length, 30);
 });
 
 test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and commits metrics.csv atomically', async () => {

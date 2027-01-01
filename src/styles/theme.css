@@ -21,6 +21,9 @@
   --surplus-soft: #e9f5ee;
   --deficit: #991b1b;
   --deficit-soft: #fbeaea;
+  --outlook: #7c4709;
+  --outlook-fill: #7c4709;
+  --outlook-soft: #fdfaf3;
   --shadow-card: 0 1px 2px rgba(23, 22, 20, 0.04), 0 4px 14px rgba(23, 22, 20, 0.03);
   --shadow-popover: 0 12px 32px rgba(23, 22, 20, 0.16);
 
@@ -49,6 +52,9 @@
   --surplus-soft: rgba(110, 231, 168, 0.14);
   --deficit: #f87171;
   --deficit-soft: rgba(248, 113, 113, 0.15);
+  --outlook: #f0b85c;
+  --outlook-fill: #7c4709;
+  --outlook-soft: #221e17;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.2);
   --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
@@ -476,6 +482,11 @@ button {
   margin-left: -6.5px;
 }
 
+.timeline-row[data-entry-kind='outlook']::after {
+  background: var(--paper);
+  border: 2px solid var(--outlook);
+}
+
 .timeline-row[data-side='left'] .entry-card {
   grid-column: 1;
 }
@@ -534,6 +545,11 @@ button {
   border-top: 3px solid var(--accent);
 }
 
+.entry-card[data-entry-kind='outlook'] {
+  background: var(--outlook-soft);
+  border-top: 3px dashed var(--outlook);
+}
+
 .entry-meta {
   display: flex;
   flex-wrap: wrap;
@@ -589,6 +605,10 @@ button {
   color: var(--ink-secondary);
 }
 
+.entry-card[data-entry-kind='outlook'] .entry-entity {
+  color: var(--outlook);
+}
+
 .entity-pill {
   display: inline-block;
   padding: 2px 7px;
@@ -605,6 +625,11 @@ button {
 
 .entity-pill[data-kind='divergence'] {
   background: var(--accent-fill, var(--accent));
+  color: #ffffff;
+}
+
+.entity-pill[data-kind='outlook'] {
+  background: var(--outlook-fill);
   color: #ffffff;
 }
 

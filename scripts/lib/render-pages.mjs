@@ -4,7 +4,7 @@
  */
 
 import { escHtml, escXml, formatMetric, renderMarkdown, stripMarkdownPlain } from './format.mjs';
-import { accentStyleTag, fontsHeadTags, renderEntryCard, renderPopoverHtml } from './render-card.mjs';
+import { accentStyleTag, fontsHeadTags, parseEntityKind, renderEntryCard, renderPopoverHtml } from './render-card.mjs';
 
 export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
   const { config, metrics, entries, stats } = timeline;
@@ -53,8 +53,10 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
       const marker = y !== currentYear ? ((currentYear = y), `<div class="year-marker"><span>${y}</span></div>`) : '';
       const side = idx % 2 === 0 ? 'left' : 'right';
       const isLedger = entry.cardKind === 'ledger';
+      const parsedKind = parseEntityKind(entry.entity);
+      const kindAttr = parsedKind ? ` data-entry-kind="${parsedKind.kind}"` : '';
       const statusAttr = entry.ledger?.status ? ` data-ledger-status="${escHtml(entry.ledger.status)}"` : '';
-      return `${marker}<div class="timeline-row${entry.highlight ? ' is-highlight' : ''}${isLedger ? ' is-ledger' : ''}" data-entry-id="${escHtml(entry.id)}" data-side="${side}"${statusAttr}>
+      return `${marker}<div class="timeline-row${entry.highlight ? ' is-highlight' : ''}${isLedger ? ' is-ledger' : ''}" data-entry-id="${escHtml(entry.id)}" data-side="${side}"${kindAttr}${statusAttr}>
         ${renderEntryCard(entry, timeline, { basePath: '' })}
       </div>`;
     })
