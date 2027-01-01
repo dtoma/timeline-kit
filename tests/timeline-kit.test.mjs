@@ -100,7 +100,7 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.deepEqual(warnings, []);
   assert.equal(timeline.schemaVersion, '2.0');
   assert.equal(timeline.config.locale, 'en-US');
-  assert.equal(timeline.entries.length, 14);
+  assert.equal(timeline.entries.length, 16);
   assert.equal(timeline.entries[0].date, '1944-03-15');
   assert.equal(timeline.entries.at(-1).date, '2026-10-27');
   assert.equal(timeline.stats.metrics.cotisations_pct, 53);
@@ -124,6 +124,8 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="surplus"'));
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="deficit"'));
   assert.ok(indexHtml.includes('Fiscal snapshot'));
+  assert.ok(indexHtml.includes('<h3>Key studies &amp; further reading</h3>'));
+  assert.ok(indexHtml.includes('<ul><li>'));
   assert.equal(indexHtml.includes('data-thread-pill'), false);
 
   const permHtml = buildEntryPermalinkHtml(surplus2001, timeline);
@@ -132,7 +134,7 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.ok(permHtml.includes('+€1.2B'));
 
   const rssXml = buildRssXml(timeline);
-  assert.equal((rssXml.match(/<item>/g) || []).length, 14);
+  assert.equal((rssXml.match(/<item>/g) || []).length, 16);
   assert.ok(widget.scoreboard.some((s) => s.key === 'cotisations_pct' && s.value === 53));
 });
 

@@ -613,6 +613,28 @@ button {
   border-radius: 3px;
 }
 
+.entry-body h3 {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  color: var(--ink);
+  margin: 18px 0 8px;
+}
+
+.entry-body ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+
+.entry-body li {
+  margin-bottom: 6px;
+}
+
+.entry-body a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Auto-linked glossary term */
 .glossary-term {
   appearance: none;

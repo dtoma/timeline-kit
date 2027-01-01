@@ -171,10 +171,20 @@ export function applyGlossary(html, glossary) {
 
 export function renderMarkdown(md, glossary = []) {
   if (!md) return '';
-  const paragraphs = String(md)
+  const blocks = String(md)
     .trim()
     .split(/\n{2,}/)
-    .map((p) => `<p>${renderInlineMarkdown(p.replace(/\n/g, ' '))}</p>`)
+    .map((block) => {
+      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (lines.length === 1 && lines[0].startsWith('### ')) {
+        return `<h3>${renderInlineMarkdown(lines[0].slice(4))}</h3>`;
+      }
+      if (lines.length > 0 && lines.every((l) => /^[-*]\s+/.test(l))) {
+        const items = lines.map((l) => `<li>${renderInlineMarkdown(l.replace(/^[-*]\s+/, ''))}</li>`).join('');
+        return `<ul>${items}</ul>`;
+      }
+      return `<p>${renderInlineMarkdown(lines.join(' '))}</p>`;
+    })
     .join('\n');
-  return applyGlossary(paragraphs, glossary);
+  return applyGlossary(blocks, glossary);
 }
