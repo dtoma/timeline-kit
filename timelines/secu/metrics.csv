@@ -1,5 +1,5 @@
 key,label,unit,format,aggregation,disclaimer,show_in_scoreboard,show_in_card
-milestones,Milestones tracked,,count,count,"Total published historical milestones documented in this timeline.",true,false
+milestones,Milestones & snapshots,,count,count,"Published historical reform milestones and audited fiscal snapshots documented in this timeline.",true,false
 cotisations_pct,Payroll contributions share,,percent,latest,"Latest documented share of payroll contributions (cotisations sociales, excl. state-as-employer) in Sécurité sociale revenue (~90% in the late 1980s -> 53% in 2025).",true,true
 governance_turns,Governance shifts,,number,sum,"Major reforms redefining who controls Sécurité sociale (elected workers, 50/50 parity, or the state).",true,false
 fiscal_shifts,Financing & budget shifts,,number,sum,"Reforms shifting funding toward general/consumption taxes (CSG, VAT) or tightening spending ceilings and co-pays.",true,false

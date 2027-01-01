@@ -1,8 +1,8 @@
 /**
- * Shared HTML partials for TimelineKit pages (entry card, fonts, popover).
+ * Shared HTML partials for TimelineKit pages (entry card, fiscal ledger, fonts, popover).
  */
 
-import { escHtml, formatDate, formatMetric, renderMarkdown } from './format.mjs';
+import { escHtml, formatDate, formatLedgerAmount, formatMetric, renderMarkdown } from './format.mjs';
 
 export const SOURCE_KIND_LABELS = {
   official: 'Official',
@@ -35,9 +35,54 @@ export function renderPopoverHtml() {
   </div>`;
 }
 
+export function renderLedgerHtml(ledger, locale = 'en-US') {
+  if (!ledger) return '';
+  const status = ledger.status || 'balanced';
+  const statusLabel = status === 'surplus' ? 'Surplus' : status === 'deficit' ? 'Deficit' : 'Balanced';
+  const balText = formatLedgerAmount(ledger.balance, ledger.unit, { signed: true, locale });
+  const gapText =
+    ledger.gapPct !== null && ledger.gapPct !== undefined
+      ? ` (${ledger.gapPct > 0 ? '+' : ledger.gapPct < 0 ? '−' : ''}${Math.abs(ledger.gapPct)}%)`
+      : '';
+
+  let barsHtml = '';
+  if (typeof ledger.moneyIn === 'number' && typeof ledger.moneyOut === 'number') {
+    const maxVal = Math.max(ledger.moneyIn, ledger.moneyOut, 1);
+    const inPct = Math.max(4, Math.round((ledger.moneyIn / maxVal) * 1000) / 10);
+    const outPct = Math.max(4, Math.round((ledger.moneyOut / maxVal) * 1000) / 10);
+    const inLabel = formatLedgerAmount(ledger.moneyIn, ledger.unit, { locale });
+    const outLabel = formatLedgerAmount(ledger.moneyOut, ledger.unit, { locale });
+    barsHtml = `<div class="ledger-bars">
+      <div class="ledger-bar-row">
+        <span class="ledger-bar-label">Money in</span>
+        <div class="ledger-track"><div class="ledger-fill is-in" style="width:${inPct}%"></div></div>
+        <span class="ledger-bar-val">${escHtml(inLabel)}</span>
+      </div>
+      <div class="ledger-bar-row">
+        <span class="ledger-bar-label">Money out</span>
+        <div class="ledger-track"><div class="ledger-fill is-out${status === 'deficit' ? ' is-over' : ''}" style="width:${outPct}%"></div></div>
+        <span class="ledger-bar-val">${escHtml(outLabel)}</span>
+      </div>
+    </div>`;
+  }
+
+  return `<aside class="ledger-box" data-ledger-status="${escHtml(status)}" aria-label="Fiscal ledger for ${escHtml(ledger.period)}">
+    <div class="ledger-head">
+      <div class="ledger-title-group">
+        <span class="ledger-kicker">Ledger · ${escHtml(ledger.period)}</span>
+        ${ledger.scope ? `<span class="ledger-scope">${escHtml(ledger.scope)}</span>` : ''}
+      </div>
+      <span class="ledger-verdict" data-status="${escHtml(status)}">${escHtml(balText)}${escHtml(gapText)} · ${statusLabel}</span>
+    </div>
+    ${barsHtml}
+    ${ledger.note ? `<p class="ledger-note">${escHtml(ledger.note)}</p>` : ''}
+  </aside>`;
+}
+
 export function renderEntryCard(entry, timeline, { basePath = '', isSingle = false } = {}) {
   const { config, metrics, glossary } = timeline;
   const locale = config.locale || 'en-US';
+  const isLedgerCard = entry.cardKind === 'ledger';
   const primaryDate = formatDate(entry.date, entry.datePrecision, locale);
   const disclosedNote =
     entry.disclosedDate && entry.disclosedDate !== entry.date
@@ -51,6 +96,8 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
         `<div class="metric-callout"><strong>${escHtml(formatMetric(entry.metrics[m.key], m.format, m.unit, locale))}</strong><span>${escHtml(m.label)}</span></div>`
     )
     .join('');
+
+  const ledgerHtml = renderLedgerHtml(entry.ledger, locale);
 
   const cardTags = (entry.tags || [])
     .map((tag) => `<span class="entry-tag">${escHtml(tag)}</span>`)
@@ -82,14 +129,19 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
 
   const permalink = `${basePath}e/${encodeURIComponent(entry.id)}/`;
   const headingTag = isSingle ? 'h1' : 'h2';
+  const topBadge = isLedgerCard
+    ? '<span class="entry-ledger-badge">Fiscal snapshot</span>'
+    : entry.highlight
+      ? '<span class="entry-highlight-tag">Key milestone</span>'
+      : '';
 
-  return `<article class="entry-card${entry.highlight ? ' is-highlight' : ''}" id="entry-${escHtml(entry.id)}">
+  return `<article class="entry-card${entry.highlight ? ' is-highlight' : ''}${isLedgerCard ? ' is-ledger' : ''}" id="entry-${escHtml(entry.id)}"${entry.ledger?.status ? ` data-ledger-status="${escHtml(entry.ledger.status)}"` : ''}>
     <div class="entry-meta">
       <div class="entry-dates">
         <time class="entry-date" datetime="${escHtml(entry.date)}">${escHtml(primaryDate)}</time>
         ${disclosedNote}
       </div>
-      ${entry.highlight ? '<span class="entry-highlight-tag">Key milestone</span>' : ''}
+      ${topBadge}
     </div>
     ${entry.entity ? `<div class="entry-entity">${escHtml(entry.entity)}</div>` : ''}
     <div class="entry-title-row">
@@ -97,10 +149,12 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
       ${isSingle ? '' : `<a class="permalink-btn" href="${escHtml(permalink)}" title="Permalink to this event" aria-label="Permalink">#</a>`}
     </div>
     ${cardMetrics ? `<div class="entry-metrics">${cardMetrics}</div>` : ''}
+    ${isLedgerCard ? ledgerHtml : ''}
     ${imageHtml}
     <div class="entry-body">
       ${renderMarkdown(entry.summaryMd, glossary)}
     </div>
+    ${!isLedgerCard ? ledgerHtml : ''}
     ${cardTags ? `<div class="entry-tags">${cardTags}</div>` : ''}
     ${sourcesHtml}
   </article>`;

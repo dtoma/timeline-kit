@@ -17,6 +17,10 @@
   --accent: var(--accent-base);
   --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --accent-ink: #ffffff;
+  --surplus: #1b5e3a;
+  --surplus-soft: #e9f5ee;
+  --deficit: #991b1b;
+  --deficit-soft: #fbeaea;
   --shadow-card: 0 1px 2px rgba(23, 22, 20, 0.04), 0 4px 14px rgba(23, 22, 20, 0.03);
   --shadow-popover: 0 12px 32px rgba(23, 22, 20, 0.16);
 
@@ -41,6 +45,10 @@
   --accent: color-mix(in srgb, var(--accent-base) 62%, #ffffff);
   --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --accent-ink: #141311;
+  --surplus: #6ee7a8;
+  --surplus-soft: rgba(110, 231, 168, 0.14);
+  --deficit: #f87171;
+  --deficit-soft: rgba(248, 113, 113, 0.15);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.2);
   --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
@@ -625,6 +633,191 @@ button {
   outline: none;
 }
 
+/* --------------------------------------------------------------------------
+   Fiscal Ledger Box & Standalone Fiscal Snapshot Cards
+   -------------------------------------------------------------------------- */
+.timeline-row.is-ledger::after {
+  border-radius: 2px;
+  transform: rotate(45deg);
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--surface);
+  border-color: var(--ink-muted);
+}
+
+.timeline-row.is-ledger[data-ledger-status='surplus']::after {
+  background: var(--surplus);
+  border-color: var(--surplus);
+}
+
+.timeline-row.is-ledger[data-ledger-status='deficit']::after {
+  background: var(--deficit);
+  border-color: var(--deficit);
+}
+
+.entry-card.is-ledger {
+  background: var(--surface-subtle);
+  border-top: 3px solid var(--ink-muted);
+}
+
+.entry-card.is-ledger[data-ledger-status='surplus'] {
+  border-top-color: var(--surplus);
+}
+
+.entry-card.is-ledger[data-ledger-status='deficit'] {
+  border-top-color: var(--deficit);
+}
+
+.entry-ledger-badge {
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.entry-card.is-ledger[data-ledger-status='surplus'] .entry-ledger-badge {
+  color: var(--surplus);
+}
+
+.entry-card.is-ledger[data-ledger-status='deficit'] .entry-ledger-badge {
+  color: var(--deficit);
+}
+
+.ledger-box {
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink-muted);
+  border-radius: 2px;
+}
+
+.entry-card.is-ledger .ledger-box {
+  margin: 4px 0 14px;
+}
+
+.ledger-box[data-ledger-status='surplus'] {
+  border-left-color: var(--surplus);
+}
+
+.ledger-box[data-ledger-status='deficit'] {
+  border-left-color: var(--deficit);
+}
+
+.ledger-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.ledger-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-family: var(--font-mono);
+}
+
+.ledger-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink);
+}
+
+.ledger-scope {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.ledger-verdict {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.ledger-verdict[data-status='surplus'] {
+  background: var(--surplus-soft);
+  color: var(--surplus);
+}
+
+.ledger-verdict[data-status='deficit'] {
+  background: var(--deficit-soft);
+  color: var(--deficit);
+}
+
+.ledger-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.ledger-bar-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.ledger-bar-label {
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.ledger-track {
+  height: 9px;
+  background: var(--surface-subtle);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ledger-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.ledger-fill.is-in {
+  background: var(--surplus);
+}
+
+.ledger-fill.is-out {
+  background: var(--ink-secondary);
+}
+
+.ledger-fill.is-out.is-over {
+  background: var(--deficit);
+}
+
+.ledger-bar-val {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ledger-note {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
 /* Quiet static editorial tags */
 .entry-tags {
   display: flex;
@@ -918,6 +1111,11 @@ button {
     margin-left: -6.5px;
   }
 
+  .timeline-row.is-ledger::after {
+    left: 15px;
+    margin-left: -6px;
+  }
+
   .timeline-row[data-side='left'] .entry-card,
   .timeline-row[data-side='right'] .entry-card {
     grid-column: 1;
@@ -953,5 +1151,15 @@ button {
 
   .entry-card {
     padding: 16px 16px 14px;
+  }
+
+  .ledger-box {
+    padding: 10px 11px;
+  }
+
+  .ledger-bar-row {
+    grid-template-columns: 64px minmax(0, 1fr) 58px;
+    gap: 8px;
+    font-size: 11px;
   }
 }

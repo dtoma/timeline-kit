@@ -5,7 +5,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 import { parseCsv, parseDate, parseNumber } from '../scripts/lib/csv.mjs';
-import { aggregateMetric, formatMetric, renderMarkdown } from '../scripts/lib/format.mjs';
+import { aggregateMetric, formatLedgerAmount, formatMetric, renderMarkdown } from '../scripts/lib/format.mjs';
 import { buildEntryPermalinkHtml, buildIndexHtml, buildRssXml } from '../scripts/lib/render-pages.mjs';
 import { buildWidgetHtml } from '../scripts/lib/render-widget.mjs';
 import { compileTimeline } from '../scripts/sheets-adapter.mjs';
@@ -25,6 +25,7 @@ test('csv parser handles multiline quoted fields, escaped quotes, and decimals',
   assert.equal(rows[1][1], '1,4 million');
   assert.equal(parseNumber('53.5'), 53.5);
   assert.equal(parseNumber('53,5'), 53.5);
+  assert.equal(parseNumber('−21.6'), -21.6);
   assert.equal(parseNumber('5 000 000'), 5000000);
   assert.equal(parseDate('1945-10-04').precision, 'day');
   assert.equal(parseDate('2024-03').precision, 'month');
@@ -32,11 +33,17 @@ test('csv parser handles multiline quoted fields, escaped quotes, and decimals',
   assert.equal(parseDate('2024-13-01').valid, false);
 });
 
-test('formatMetric & aggregateMetric support English/French percent and chronological latest aggregation', () => {
+test('formatMetric, formatLedgerAmount & aggregateMetric support percent, ledgers, and latest aggregation', () => {
   assert.equal(formatMetric(53, 'percent', '', 'en-US'), '53%');
   assert.equal(formatMetric(53.5, 'percent', '', 'en-US'), '53.5%');
   assert.equal(formatMetric(53, 'percent', '', 'fr-FR'), '53 %');
   assert.equal(formatMetric(null, 'percent', '', 'en-US'), '—');
+
+  assert.equal(formatLedgerAmount(644.5, '€B'), '€644.5B');
+  assert.equal(formatLedgerAmount(-21.6, '€B', { signed: true }), '−€21.6B');
+  assert.equal(formatLedgerAmount(1.2, '€B', { signed: true }), '+€1.2B');
+  assert.equal(formatLedgerAmount(46.5, 'B F'), '46.5B F');
+  assert.equal(formatLedgerAmount(480, 'M F', { signed: true }), '+480M F');
 
   const sampleEntries = [
     { id: 'c', date: '2026-10-27', metrics: { cotisations_pct: 53 } },
@@ -70,6 +77,7 @@ test('timelines/fuites compiles cleanly in schema 2.0 and renders minimal timeli
   assert.equal(timeline.stats.metrics.records_exposed, 54400000);
   assert.equal(timeline.stats.metrics.cnil_fine_eur, 5000000);
   assert.ok(Array.isArray(timeline.entries[0].tags) && timeline.entries[0].tags.length > 0);
+  assert.equal(timeline.entries.every((e) => e.cardKind === 'event' && e.ledger === null), true);
 
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('← All timelines'));
@@ -83,7 +91,7 @@ test('timelines/fuites compiles cleanly in schema 2.0 and renders minimal timeli
   assert.ok(widgetHtml.includes('assets/widget-app.js'));
 });
 
-test('timelines/secu validates chronological asc sort, evolving 53% latest metric, permalinks, and RSS', async () => {
+test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 53% metric, permalinks, and RSS', async () => {
   const raw = await readTabs('timelines/secu');
   const { timeline, widget, errors, warnings } = compileTimeline(raw, { localDir: 'timelines/secu' });
 
@@ -91,21 +99,39 @@ test('timelines/secu validates chronological asc sort, evolving 53% latest metri
   assert.deepEqual(warnings, []);
   assert.equal(timeline.schemaVersion, '2.0');
   assert.equal(timeline.config.locale, 'en-US');
-  assert.equal(timeline.entries.length, 10);
+  assert.equal(timeline.entries.length, 14);
   assert.equal(timeline.entries[0].date, '1944-03-15');
   assert.equal(timeline.entries.at(-1).date, '2026-10-27');
   assert.equal(timeline.stats.metrics.cotisations_pct, 53);
 
+  const snapshots = timeline.entries.filter((e) => e.cardKind === 'ledger');
+  assert.equal(snapshots.length, 4);
+  const surplus2001 = timeline.entries.find((e) => e.id === '2001-12-31-return-to-surplus');
+  assert.equal(surplus2001.ledger.status, 'surplus');
+  assert.equal(surplus2001.ledger.balance, 1.2);
+  assert.equal(surplus2001.ledger.gapPct, 0.5);
+
+  const latest2025 = timeline.entries.at(-1);
+  assert.equal(latest2025.ledger.status, 'deficit');
+  assert.equal(latest2025.ledger.moneyIn, 644.5);
+  assert.equal(latest2025.ledger.moneyOut, 666);
+  assert.equal(latest2025.ledger.balance, -21.6);
+  assert.equal(latest2025.ledger.gapPct, -3.2);
+
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('53%'));
+  assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="surplus"'));
+  assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="deficit"'));
+  assert.ok(indexHtml.includes('Fiscal snapshot'));
   assert.equal(indexHtml.includes('data-thread-pill'), false);
 
-  const permHtml = buildEntryPermalinkHtml(timeline.entries[1], timeline);
+  const permHtml = buildEntryPermalinkHtml(surplus2001, timeline);
   assert.ok(permHtml.includes('property="og:title"'));
   assert.ok(permHtml.includes('assets/shared-ui.js'));
+  assert.ok(permHtml.includes('+€1.2B'));
 
   const rssXml = buildRssXml(timeline);
-  assert.equal((rssXml.match(/<item>/g) || []).length, 10);
+  assert.equal((rssXml.match(/<item>/g) || []).length, 14);
   assert.ok(widget.scoreboard.some((s) => s.key === 'cotisations_pct' && s.value === 53));
 });
 

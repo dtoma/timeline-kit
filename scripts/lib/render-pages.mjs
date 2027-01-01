@@ -49,7 +49,9 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
       const y = entry.date.slice(0, 4);
       const marker = y !== currentYear ? ((currentYear = y), `<div class="year-marker"><span>${y}</span></div>`) : '';
       const side = idx % 2 === 0 ? 'left' : 'right';
-      return `${marker}<div class="timeline-row${entry.highlight ? ' is-highlight' : ''}" data-entry-id="${escHtml(entry.id)}" data-side="${side}">
+      const isLedger = entry.cardKind === 'ledger';
+      const statusAttr = entry.ledger?.status ? ` data-ledger-status="${escHtml(entry.ledger.status)}"` : '';
+      return `${marker}<div class="timeline-row${entry.highlight ? ' is-highlight' : ''}${isLedger ? ' is-ledger' : ''}" data-entry-id="${escHtml(entry.id)}" data-side="${side}"${statusAttr}>
         ${renderEntryCard(entry, timeline, { basePath: '' })}
       </div>`;
     })

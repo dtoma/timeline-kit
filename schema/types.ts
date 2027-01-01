@@ -45,6 +45,20 @@ export interface EntryImage {
   credit?: string;
 }
 
+export type CardKind = 'event' | 'ledger';
+
+export interface EntryLedger {
+  period: string;
+  scope: string | null;
+  unit: string;
+  moneyIn: number | null;
+  moneyOut: number | null;
+  balance: number | null;
+  gapPct: number | null;
+  status: 'surplus' | 'deficit' | 'balanced' | null;
+  note: string | null;
+}
+
 export interface TimelineEntry {
   id: string;
   status: EntryStatus;
@@ -55,8 +69,10 @@ export interface TimelineEntry {
   entity: string | null;
   summaryMd: string;
   highlight: boolean;
+  cardKind?: CardKind;
   tags: string[];
   image: EntryImage | null;
+  ledger?: EntryLedger | null;
   metrics: Record<string, number | null>;
   sources: EntrySource[];
 }

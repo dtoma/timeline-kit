@@ -185,10 +185,16 @@ async function runHubSuite(browser, hubDir) {
     await page.locator('.glossary-term').first().click();
     assert.equal(await page.locator('#info-popover').isVisible(), true);
 
-    // 3. /secu/ timeline (French Social Security 1944-2026)
+    // 3. /secu/ timeline (French Social Security 1944-2026 with Fiscal Ledgers)
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/secu/`, { waitUntil: 'domcontentloaded' });
-    assert.equal(await page.locator('.timeline-row').count(), 10);
+    assert.equal(await page.locator('.timeline-row').count(), 14);
+    assert.equal(await page.locator('.entry-card.is-ledger').count(), 4);
+    assert.equal(await page.locator('.ledger-box').count(), 11);
+    assert.equal(await page.locator('.ledger-box[data-ledger-status="surplus"]').count(), 2);
+    assert.equal(await page.locator('.ledger-box[data-ledger-status="deficit"]').count(), 9);
+    assert.ok((await page.locator('#entry-2001-12-31-return-to-surplus .ledger-verdict').textContent()).includes('+€1.2B'));
+    assert.ok((await page.locator('#entry-2026-10-27-80-year-tally-53-pct-contributions .ledger-verdict').textContent()).includes('−€21.6B'));
     assert.equal(await page.locator('#search-input').count(), 0);
     assert.equal(await page.locator('[data-facet-select]').count(), 0);
     assert.equal(await page.locator('.timeline-row time').first().getAttribute('datetime'), '1944-03-15');
@@ -204,7 +210,7 @@ async function runHubSuite(browser, hubDir) {
     await testGhostEmbed(context, baseUrl, 'fuites', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
 
-    console.log('E2E PASS: hub + /fuites/ + /secu/ (desktop, mobile 375px, 54.4M & 53%, glossary, modals, dark mode, Ghost embeds)');
+    console.log('E2E PASS: hub + /fuites/ + /secu/ (desktop, mobile 375px, 11 fiscal ledgers, 54.4M & 53%, glossary, modals, dark mode, Ghost embeds)');
   } finally {
     await context.close();
     server.close();

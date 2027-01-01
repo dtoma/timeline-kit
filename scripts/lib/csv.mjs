@@ -77,7 +77,10 @@ export function parseBool(val, fallback = false) {
 
 export function parseNumber(val) {
   if (val === undefined || val === null) return null;
-  const cleaned = String(val).replace(/[\s\u00A0_]/g, '').replace(',', '.');
+  const cleaned = String(val)
+    .replace(/[\s\u00A0_]/g, '')
+    .replace(/\u2212/g, '-')
+    .replace(',', '.');
   if (cleaned === '') return null;
   const num = Number(cleaned);
   return Number.isFinite(num) ? num : NaN;

@@ -58,6 +58,12 @@ function validateTimelineSchema(tl, schema) {
     if (!['day', 'month', 'year'].includes(e.datePrecision)) {
       errors.push(`schema: entry "${e.id}" invalid datePrecision "${e.datePrecision}"`);
     }
+    if (e.cardKind && !['event', 'ledger'].includes(e.cardKind)) {
+      errors.push(`schema: entry "${e.id}" invalid cardKind "${e.cardKind}"`);
+    }
+    if (e.ledger && e.ledger.status && !['surplus', 'deficit', 'balanced'].includes(e.ledger.status)) {
+      errors.push(`schema: entry "${e.id}" invalid ledger.status "${e.ledger.status}"`);
+    }
     if (!Array.isArray(e.sources)) errors.push(`schema: entry "${e.id}" sources must be array`);
   }
 

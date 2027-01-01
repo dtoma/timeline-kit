@@ -39,10 +39,18 @@ COLUMN_WIDTHS = {
         "entity": 28,
         "summary_md": 62,
         "highlight": 11,
+        "card_kind": 12,
         "tags": 32,
         "image_url": 26,
         "image_alt": 22,
         "image_credit": 22,
+        "ledger_period": 14,
+        "ledger_scope": 26,
+        "ledger_unit": 12,
+        "ledger_in": 12,
+        "ledger_out": 12,
+        "ledger_balance": 14,
+        "ledger_note": 48,
         "records_exposed": 16,
         "cnil_fine_eur": 15,
     },
@@ -78,7 +86,8 @@ COLUMN_WIDTHS = {
     },
 }
 
-WRAP_COLUMNS = {"summary_md", "title", "tags", "definition_md", "disclaimer", "notes", "value"}
+WRAP_COLUMNS = {"summary_md", "title", "tags", "definition_md", "disclaimer", "notes", "value", "ledger_note"}
+LEDGER_NUMERIC_COLS = {"ledger_in", "ledger_out", "ledger_balance"}
 
 
 def read_csv_rows(path: Path) -> list[list[str]]:
@@ -105,10 +114,16 @@ def style_sheet(ws, tab_name: str, headers: list[str], data_rows: list[list[str]
         is_draft = status_idx >= 0 and len(row) > status_idx and row[status_idx].strip().lower() == "draft"
         for col_idx, val in enumerate(row, start=1):
             col_name = headers[col_idx - 1]
-            # Preserve numeric values for metric columns defined in metrics.csv
+            # Preserve numeric values for metric & ledger columns
             parsed_val = val
-            if col_name in metric_cols and val.strip().isdigit():
-                parsed_val = int(val.strip())
+            stripped = val.strip()
+            if col_name in metric_cols and stripped.isdigit():
+                parsed_val = int(stripped)
+            elif col_name in LEDGER_NUMERIC_COLS and stripped:
+                try:
+                    parsed_val = float(stripped)
+                except ValueError:
+                    parsed_val = val
 
             cell = ws.cell(row=r_offset, column=col_idx, value=parsed_val)
             cell.font = MUTED_FONT if (tab_name == "config" and col_name == "notes") else BODY_FONT
@@ -120,11 +135,13 @@ def style_sheet(ws, tab_name: str, headers: list[str], data_rows: list[list[str]
 
             cell.alignment = Alignment(
                 vertical="top",
-                horizontal="right" if isinstance(parsed_val, int) else "left",
+                horizontal="right" if isinstance(parsed_val, (int, float)) else "left",
                 wrap_text=col_name in WRAP_COLUMNS,
             )
             if isinstance(parsed_val, int):
                 cell.number_format = "#,##0"
+            elif isinstance(parsed_val, float):
+                cell.number_format = "#,##0.0"
 
     # Column widths & autofilter
     widths = COLUMN_WIDTHS.get(tab_name, {})
@@ -195,6 +212,8 @@ def build_workbook(csv_dir: Path, out_path: Path):
             add_dropdown(ws, get_column_letter(h.index("status") + 1), '"published,draft,archived"', allow_blank=False)
         if "highlight" in h:
             add_dropdown(ws, get_column_letter(h.index("highlight") + 1), '"true,false"')
+        if "card_kind" in h:
+            add_dropdown(ws, get_column_letter(h.index("card_kind") + 1), '"event,ledger"')
 
     # Data validations on sources (including live lookup to entries!A2:A500)
     if "sources" in sheets_meta:

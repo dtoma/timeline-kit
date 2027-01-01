@@ -66,6 +66,7 @@
           "entity": { "type": ["string", "null"] },
           "summaryMd": { "type": "string", "minLength": 1 },
           "highlight": { "type": "boolean" },
+          "cardKind": { "type": "string", "enum": ["event", "ledger"], "default": "event" },
           "tags": { "type": "array", "items": { "type": "string" } },
           "image": {
             "type": ["object", "null"],
@@ -74,6 +75,20 @@
               "url": { "type": "string" },
               "alt": { "type": "string" },
               "credit": { "type": "string" }
+            }
+          },
+          "ledger": {
+            "type": ["object", "null"],
+            "properties": {
+              "period": { "type": "string" },
+              "scope": { "type": ["string", "null"] },
+              "unit": { "type": "string" },
+              "moneyIn": { "type": ["number", "null"] },
+              "moneyOut": { "type": ["number", "null"] },
+              "balance": { "type": ["number", "null"] },
+              "gapPct": { "type": ["number", "null"] },
+              "status": { "type": ["string", "null"], "enum": ["surplus", "deficit", "balanced", null] },
+              "note": { "type": ["string", "null"] }
             }
           },
           "metrics": {

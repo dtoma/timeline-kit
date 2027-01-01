@@ -165,6 +165,42 @@ export function compileTimeline(rawTabs, opts = {}) {
       }
     }
 
+    const cardKind = r.card_kind === 'ledger' ? 'ledger' : 'event';
+    let ledger = null;
+    const hasLedgerData = Boolean(r.ledger_in || r.ledger_out || r.ledger_balance);
+    if (hasLedgerData) {
+      const moneyIn = parseNumber(r.ledger_in);
+      const moneyOut = parseNumber(r.ledger_out);
+      const explicitBalance = parseNumber(r.ledger_balance);
+      if (Number.isNaN(moneyIn)) errors.push(`entries row ${r.__row} (${id}): invalid ledger_in "${r.ledger_in}"`);
+      if (Number.isNaN(moneyOut)) errors.push(`entries row ${r.__row} (${id}): invalid ledger_out "${r.ledger_out}"`);
+      if (Number.isNaN(explicitBalance)) errors.push(`entries row ${r.__row} (${id}): invalid ledger_balance "${r.ledger_balance}"`);
+      if (!Number.isNaN(moneyIn) && !Number.isNaN(moneyOut) && !Number.isNaN(explicitBalance)) {
+        const balance =
+          explicitBalance !== null
+            ? explicitBalance
+            : moneyIn !== null && moneyOut !== null
+              ? Math.round((moneyIn - moneyOut) * 100) / 100
+              : null;
+        const gapPct =
+          moneyIn !== null && moneyOut !== null && moneyOut > 0 && balance !== null
+            ? Math.round((balance / moneyOut) * 1000) / 10
+            : null;
+        const ledgerStatus = balance === null ? null : balance > 0 ? 'surplus' : balance < 0 ? 'deficit' : 'balanced';
+        ledger = {
+          period: r.ledger_period || parsedDate.value.slice(0, 4),
+          scope: r.ledger_scope || null,
+          unit: r.ledger_unit || '€B',
+          moneyIn,
+          moneyOut,
+          balance,
+          gapPct,
+          status: ledgerStatus,
+          note: r.ledger_note || null,
+        };
+      }
+    }
+
     const entrySources = sourcesByEntry.get(id) ?? [];
     if (status === 'published' && entrySources.length === 0) {
       warnings.push(`entries row ${r.__row} (${id}): published entry has no linked citations in "sources"`);
@@ -180,8 +216,10 @@ export function compileTimeline(rawTabs, opts = {}) {
       entity: r.entity || null,
       summaryMd: r.summary_md,
       highlight: parseBool(r.highlight, false),
+      cardKind,
       tags: splitList(r.tags),
       image: r.image_url ? { url: r.image_url, alt: r.image_alt || undefined, credit: r.image_credit || undefined } : null,
+      ledger,
       metrics: entryMetrics,
       sources: entrySources,
     });

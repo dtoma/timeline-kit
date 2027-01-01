@@ -55,6 +55,19 @@ export function formatMetric(value, format, unit, locale = 'en-US') {
   return unit ? `${num} ${unit}` : num;
 }
 
+export function formatLedgerAmount(value, unit = '€B', { signed = false, locale = 'en-US' } = {}) {
+  if (value === null || value === undefined) return '—';
+  const sign = signed ? (value > 0 ? '+' : value < 0 ? '−' : '') : value < 0 ? '−' : '';
+  const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(Math.abs(value));
+  if (unit === '€B') return `${sign}€${num}B`;
+  if (unit === '€M') return `${sign}€${num}M`;
+  if (unit === '$B') return `${sign}$${num}B`;
+  if (unit === '$M') return `${sign}$${num}M`;
+  if (unit === 'B F') return `${sign}${num}B F`;
+  if (unit === 'M F') return `${sign}${num}M F`;
+  return unit ? `${sign}${num} ${unit}` : `${sign}${num}`;
+}
+
 /**
  * Aggregate a metric across a list of entries.
  * - count: number of entries
