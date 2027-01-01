@@ -1,13 +1,13 @@
 key,value,notes
 title,French Public-Sector Data Breaches & Cyberattacks,Main title displayed in the masthead and RSS feed
-subtitle,"How centralized citizen databases, exposed partner portals, and underfunded IT left tens of millions of French records open to attack (2021–2026).",Editorial deck displayed beneath the masthead
+subtitle,"How centralized citizen databases, exposed partner portals, and underfunded IT left tens of millions of French records open to attack (2021–2027).",Editorial deck displayed beneath the masthead
 locale,en-US,BCP-47 locale used for dates and numbers
 accent_color,#8B1E1E,Editorial crimson accent (#RRGGBB)
 default_sort,desc,Default sort order: desc (newest first) or asc (chronological)
 site_url,https://timelines.dpmt.blog/fuites,Public URL of this timeline subfolder
 author_name,dtoma,Author or publication name
 author_url,https://dpmt.blog,Link to main Ghost blog or profile
-about_md,"This timeline tracks verified data breaches, ransomware attacks, regulator actions, and official audits across French public services from 2021 to 2026.
+about_md,"This timeline tracks verified data breaches, ransomware attacks, regulator actions, and official audits across French public services from 2021 to early 2027.
 
 ### Key official audits & reports
 
@@ -21,7 +21,7 @@ about_md,"This timeline tracks verified data breaches, ransomware attacks, regul
 - **Compromised partner & contractor access:** In 2023–2026, attackers repeatedly entered national databases through subcontractors (Majorel), third-party healthcare accounts (Viamedis, Almerys), or partner API keys (URSSAF) instead of breaking core servers directly.
 - **Long retention of permanent identifiers:** Keeping 20 years of jobseeker files or centralizing permanent 15-digit NIR numbers turns a single stolen login into a nationwide identity-theft event.
 - **Fragmented security budgets:** Public hospitals and local agencies operate legacy software with limited cybersecurity staff, making ransomware recovery slow and costly.",Short Markdown shown in the collapsed studies drawer
-methodology_md,"Every entry cites primary official releases (CNIL, Légifrance, Cour des comptes, Ministry of Economy, URSSAF, CNAF, France Travail, Sénat) or established French technical press. Record counts use official published estimates. Because the same citizen can appear in several separate breaches, adding individual breach counts measures cumulative exposures rather than unique people.",Methodology note shown in the collapsed studies drawer
+methodology_md,"Every entry cites primary official releases (CNIL, Légifrance, Cour des comptes, Ministries of the Interior, Economy, Sports, and Housing, URSSAF, CNAF, France Travail, Sénat) or established French technical press. Record callouts use officially confirmed estimates only; unconfirmed attacker claims are labeled explicitly and excluded from numerical totals until authorities verify them. Because the same citizen can appear in several breaches, cumulative counts reflect total exposures rather than unique people.",Methodology note shown in the collapsed studies drawer
 thesis_md,"**French public-sector breaches are not isolated accidents. They follow one recurring pattern.** France stores permanent citizen identifiers—especially the 15-digit NIR Social Security number—inside massive national databases. Agencies then open those databases to thousands of subcontractors, partner portals, and external APIs, often without strict rate limits, multi-factor checks, or short data-retention rules.
 
 Public agencies do not have to accept mass leaks as inevitable. Storing less historical data, enforcing strong login and query limits on every partner account, and funding hospital IT security permanently would shrink the blast radius of every future attack.

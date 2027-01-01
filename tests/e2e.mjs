@@ -184,16 +184,17 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'hub mobile');
 
-    // 2. /fuites/ timeline (13 breaches, audits & CNIL actions)
+    // 2. /fuites/ timeline (19 breaches, audits & CNIL actions)
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/fuites/`, { waitUntil: 'domcontentloaded' });
-    assert.equal(await page.locator('.timeline-row').count(), 13);
+    assert.equal(await page.locator('.timeline-row').count(), 19);
     assert.equal(await page.locator('.thesis-box').count(), 1);
     assert.equal(await page.locator('.scoreboard').count(), 0);
     assert.equal(await page.locator('footer').count(), 0);
     assert.equal(await page.locator('dialog').count(), 0);
     assert.equal(await page.locator('#search-input').count(), 0);
     assert.equal(await page.locator('[data-facet-select]').count(), 0);
+    assert.ok((await page.locator('#entry-2026-04-france-titres-ants .entry-metrics').textContent()).includes('11.7M'));
     assert.ok((await page.locator('#entry-2024-03-france-travail .entry-metrics').textContent()).includes('43M'));
     assert.ok((await page.locator('#entry-2026-01-france-travail-cnil-fine .entry-metrics').textContent()).includes('€5,000,000'));
 
@@ -281,7 +282,7 @@ async function runHubSuite(browser, hubDir) {
     await testGhostEmbed(context, baseUrl, 'macro', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
 
-    console.log('E2E PASS: hub + /fuites/ (13) + /macro/ (26) + /secu/ (16) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
+    console.log('E2E PASS: hub + /fuites/ (19) + /macro/ (26) + /secu/ (16) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
   } finally {
     await context.close();
     server.close();

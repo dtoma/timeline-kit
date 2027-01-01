@@ -1,13 +1,25 @@
 id,status,date,disclosed_date,title,entity,summary_md,highlight,image_url,image_alt,image_credit,records_exposed,cnil_fine_eur
+2027-01-ministere-logement-dgaln-claim,published,2027-01-01,2027-01-01,Unconfirmed claim targets Housing Ministry (DGALN) housing and cadastral data,Ministry of Housing / DGALN,"On January 1, 2027, threat actor **0xRuby** claimed to have stolen 1.45 billion database rows (affecting a claimed **13.3 million individuals** and **6.2 million cadastral parcel records**) from 17 **DGALN** housing applications linked to `data.logement.gouv.fr`, including social-housing files, APL data, and 52,000 user accounts.
+
+**Verification status:** As of January 1, 2027, French authorities have **not confirmed** the intrusion or the claimed volumes. Independent analysts noted that sample structures match ministry applications, but this timeline excludes unverified attacker counts from record totals until official confirmation.",false,,,,,
+2026-12-france-titres-ants-shutdown,published,2026-12-31,2026-12-31,New France Titres (ANTS) intrusion forces shutdown of Interior Ministry portals,France Titres (ANTS) / Ministry of the Interior,"One week after the Ministry of the Interior cut mobile access to its `Hesperis` agent email system (December 24), Interior Minister Laurent Nuñez confirmed a **new intrusion at France Titres (ANTS)**—the agency managing French passports, national ID cards, driver's licenses, and vehicle registrations.
+
+The ministry suspended all public-facing portals (**France Titres** and **ANTAI** traffic fines) for three days as a precaution. While officials stated no data exfiltration was yet confirmed, threat actor **0xRuby** claimed 120 million records.",true,,,,,
 2026-12-cnil-formal-notice-dgfip,published,2026-11-26,2026-12-10,CNIL issues public formal notice against France's tax authority (DGFiP),CNIL / DGFiP,"France's privacy regulator (**CNIL**) issued a public formal notice (`MED-2026-199`) against France's tax authority (**DGFiP**) after two summer 2026 data thefts from tax databases.
 
 The order gives the Finance Ministry six months to fix security controls and cut excessive data retention. Making a formal notice public against a core ministry is rare and signals rising regulator pressure on state IT.",true,,,,,
 2026-10-cnaf-vacaf,published,2026-10-10,2026-10-10,Cybersecurity incident suspends CNAF's Vacaf holiday platform,CNAF / Vacaf,"France's national family allowance fund (**CNAF**) disclosed a cybersecurity incident on its **Vacaf** holiday-aid platform and suspended new bookings on `vacaf.org`.
 
 CNAF stated that Vacaf runs separately from core family-benefit systems, so benefit payments continued normally. The agency warned families to watch for phishing messages and identity theft.",false,,,,,
+2026-08-ministere-logement-dgaln-zlv,published,2026-08-25,2026-10-13,Housing Ministry (DGALN) confirms theft of cadastral and vacant-housing records,Ministry of Housing / DGALN,"The **DGALN** confirmed an August 25, 2026 cyberattack on its public platform **Zéro Logement Vacant (ZLV)**, forcing the shutdown of both ZLV and Cerema's land-data portal.
+
+Stolen data included property-owner names, dates and places of birth, postal addresses, cadastral identifiers, and non-public housing vacancy status. Income, identity documents, NIR numbers, and bank details were not affected; CNIL and ANSSI were notified.",false,,,,,
 2026-05-cnil-2025-record-breaches,published,2026-05-18,2026-05-18,"CNIL logs record 6,167 distinct breach notifications in 2025",CNIL,"In its **2025 Annual Report**, the CNIL logged **6,167 distinct data breach notifications** (17,802 gross filings including two mass software-vendor incidents), beating the 2024 record of 5,629.
 
 The regulator also received a record **20,150 citizen complaints**. Roughly half of all reported breaches involved hacking, confirming that large-scale credential theft and partner intrusions are now routine.",false,,,,,
+2026-04-france-titres-ants,published,2026-04-15,2026-04-21,France Titres (ANTS) portal breach exposes up to 11.7 million accounts,France Titres (ANTS) / Ministry of the Interior,"The Ministry of the Interior and **France Titres (ANTS)**—which handles online applications for French passports, ID cards, driver's licenses, and vehicle registrations—confirmed a security breach detected on April 15, 2026 on `ants.gouv.fr`.
+
+Officials estimated that up to **11.7 million user accounts** were exposed, prompting nationwide warnings against phishing scams targeting official identity-document renewals.",true,,,,11700000,
 2026-02-dgfip-ficoba-bank-registry,published,2026-02-18,2026-02-18,Unauthorized access to France's FICOBA bank registry exposes 1.2 million accounts,DGFiP / Ministry of Economy,"France's Ministry of Economy disclosed unauthorized queries inside **FICOBA**, the national registry of French bank accounts run by the tax authority (DGFiP).
 
 The intrusion exposed **1.2 million bank accounts**, including IBAN numbers, account holder names, and postal addresses. Attackers can use IBAN and identity data together to set up fraudulent direct debits.",true,,,,1200000,
@@ -17,6 +29,12 @@ The ruling sets a clear precedent: French public agencies now face multi-million
 2026-01-urssaf-dpae-api-breach,published,2026-01-19,2026-01-19,URSSAF hiring-declaration API breach potentially exposes 12 million employees,URSSAF,"France's social-contribution agency (**URSSAF**) disclosed unauthorized access to its **DPAE** hiring-declaration API, potentially exposing records for **12 million employees**.
 
 Attackers used a partner organization's previously stolen login details to query names, birth dates, hiring dates, and employer SIRET numbers. URSSAF notified CNIL and ANSSI and restricted partner API access.",true,,,,12000000,
+2025-12-ministere-sports-pass-sport,published,2025-12-18,2025-12-19,Ministry of Sports breach exposes 3.5 million Pass'Sport households,Ministry of Sports,"France's Ministry of Sports, Youth, and Community Life confirmed a data exfiltration from its information systems affecting **3.5 million households** eligible for the *Pass'Sport* youth aid program.
+
+The ministry notified CNIL within 72 hours and filed a criminal complaint. Two months later, on February 20, 2026, the same ministry disclosed a second exfiltration affecting roughly 450,000 candidates on its `Foromes` exam platform.",false,,,,3500000,
+2025-12-ministere-interieur-taj-fpr,published,2025-12-11,2026-01-13,Ministry of the Interior intrusion reaches TAJ and FPR police databases,Ministry of the Interior,"On December 11, 2025, the Ministry of the Interior detected malicious access to internal email servers. Attackers pivoted into restricted law-enforcement applications lacking mandatory multi-factor authentication.
+
+In January 13, 2026 Senate testimony, Interior Minister Laurent Nuñez disputed hacker claims of 16 million records but confirmed the exfiltration of **72 criminal-record files (TAJ)**, tens of thousands of summaries, and data from the **Wanted Persons File (FPR)**, pledging to enforce 2FA ministry-wide.",true,,,,,
 2025-01-cour-des-comptes-hospitals-cyber,published,2025-01-03,2025-01-03,Cour des comptes warns public hospitals lack stable cybersecurity funding,Cour des comptes,"France's national audit court (**Cour des comptes**) published an audit of hospital IT security. It reported that health facilities accounted for **10% of all French ransomware victims in 2023**.
 
 The auditors warned that emergency grants are not enough. Public hospitals still lack basic network segmentation, multi-year security budgets, and enough trained IT staff.",false,,,,,

@@ -79,8 +79,8 @@ test('timelines/fuites compiles cleanly under Zod schema 2.0 and renders minimal
   assert.deepEqual(validateTimeline(timeline), []);
   assert.equal(timeline.schemaVersion, '2.0');
   assert.equal(timeline.config.locale, 'en-US');
-  assert.equal(timeline.entries.length, 13);
-  assert.equal(timeline.stats.metrics.records_exposed, 101100000);
+  assert.equal(timeline.entries.length, 19);
+  assert.equal(timeline.stats.metrics.records_exposed, 116300000);
   assert.equal(timeline.stats.metrics.cnil_fine_eur, 6500000);
   assert.equal('tags' in timeline.entries[0], false);
   assert.equal(timeline.entries.every((e) => e.cardKind === 'event' && e.ledger === null), true);
