@@ -174,35 +174,38 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('.hub-card').count(), 2);
+    assert.equal(await page.locator('footer').count(), 0);
+    assert.equal(await page.locator('dialog').count(), 0);
     await assertAccessible(page, 'hub');
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'hub mobile');
 
-    // 2. /fuites/ timeline (breaches)
+    // 2. /fuites/ timeline (13 breaches, audits & CNIL actions)
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/fuites/`, { waitUntil: 'domcontentloaded' });
-    assert.equal(await page.locator('.timeline-row').count(), 6);
+    assert.equal(await page.locator('.timeline-row').count(), 13);
+    assert.equal(await page.locator('.thesis-box').count(), 1);
+    assert.equal(await page.locator('.scoreboard').count(), 0);
+    assert.equal(await page.locator('footer').count(), 0);
+    assert.equal(await page.locator('dialog').count(), 0);
     assert.equal(await page.locator('#search-input').count(), 0);
     assert.equal(await page.locator('[data-facet-select]').count(), 0);
-    assert.ok((await page.locator('[data-scoreboard-metric="records_exposed"]').textContent()).includes('54.4M'));
+    assert.ok((await page.locator('#entry-2024-03-france-travail .entry-metrics').textContent()).includes('43M'));
+    assert.ok((await page.locator('#entry-2026-01-france-travail-cnil-fine .entry-metrics').textContent()).includes('€5,000,000'));
+
+    // Native <details class="thesis-drawer"> toggle + accessibility (open & closed)
     await assertAccessible(page, 'fuites');
+    await page.locator('.thesis-drawer summary').click();
+    assert.equal(await page.locator('.thesis-drawer[open]').count(), 1);
+    await assertAccessible(page, 'fuites (drawer open)');
+    await page.locator('.thesis-drawer summary').click();
+    assert.equal(await page.locator('.thesis-drawer[open]').count(), 0);
 
     // Glossary popover + Escape close
     await page.locator('.glossary-term').first().click();
     assert.equal(await page.locator('#info-popover').isVisible(), true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#info-popover').isVisible(), false);
-
-    // About & Embed modals
-    await page.locator('[data-open-modal="about-modal"]').click();
-    assert.equal(await page.locator('#about-modal').isVisible(), true);
-    await page.keyboard.press('Escape');
-    assert.equal(await page.locator('#about-modal').isVisible(), false);
-
-    await page.locator('[data-open-modal="embed-modal"]').click();
-    assert.equal(await page.locator('#embed-modal').isVisible(), true);
-    await page.locator('#embed-modal [data-close-modal]').click();
-    assert.equal(await page.locator('#embed-modal').isVisible(), false);
 
     // Dark mode toggle
     await page.locator('#theme-toggle').click();
@@ -215,6 +218,7 @@ async function runHubSuite(browser, hubDir) {
     // Permalink page + accessibility + mobile check + glossary popover
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/fuites/e/2026-01-france-travail-cnil-fine/`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('footer').count(), 0);
     await assertAccessible(page, 'fuites permalink');
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'fuites permalink mobile');
@@ -236,9 +240,14 @@ async function runHubSuite(browser, hubDir) {
     assert.equal(await page.locator('[data-facet-select]').count(), 0);
     assert.equal(await page.locator('.entry-tag').count(), 0);
     assert.equal(await page.locator('.scoreboard').count(), 0);
+    assert.equal(await page.locator('footer').count(), 0);
+    assert.equal(await page.locator('dialog').count(), 0);
     assert.equal(await page.locator('.timeline-row time').first().getAttribute('datetime'), '1944-03-15');
     assert.ok((await page.locator('#entry-2026-10-27-80-year-tally-53-pct-contributions').textContent()).includes('53%'));
     await assertAccessible(page, 'secu');
+    await page.locator('.thesis-drawer summary').click();
+    assert.equal(await page.locator('.thesis-drawer[open]').count(), 1);
+    await assertAccessible(page, 'secu (drawer open)');
 
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'secu mobile');
@@ -250,7 +259,7 @@ async function runHubSuite(browser, hubDir) {
     await testGhostEmbed(context, baseUrl, 'fuites', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
 
-    console.log('E2E PASS: hub + /fuites/ + /secu/ (desktop, mobile 375px, WCAG 2.1 AA light+dark, 12 fiscal ledgers, Ghost embeds)');
+    console.log('E2E PASS: hub + /fuites/ (13 entries) + /secu/ (16 entries, 12 ledgers) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
   } finally {
     await context.close();
     server.close();

@@ -1,6 +1,5 @@
 /**
- * Minimal client UI helpers for hub, timelines, permalinks, and Ghost widgets:
- * glossary/disclaimer popovers, native <dialog> modals, dark mode toggle, and copy-embed.
+ * Ultra-minimal client UI helpers: glossary popovers and dark mode toggle.
  */
 (function () {
   function escHtml(s) {
@@ -62,18 +61,6 @@
     });
   }
 
-  let toastTimer = null;
-  function showToast(msg) {
-    const toast = document.getElementById('toast');
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.hidden = true;
-    }, 2400);
-  }
-
   function initThemeToggle() {
     const btn = document.getElementById('theme-toggle');
     function apply(mode) {
@@ -92,47 +79,9 @@
     });
   }
 
-  function initModals() {
-    document.addEventListener('click', (e) => {
-      const openBtn = e.target.closest('[data-open-modal]');
-      if (openBtn) {
-        const dialog = document.getElementById(openBtn.dataset.openModal);
-        if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
-        return;
-      }
-      const closeBtn = e.target.closest('[data-close-modal]');
-      if (closeBtn) {
-        closeBtn.closest('dialog')?.close();
-        return;
-      }
-      if (e.target.tagName === 'DIALOG') {
-        const r = e.target.getBoundingClientRect();
-        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-        if (!inside) e.target.close();
-      }
-    });
-  }
-
-  function initCopyEmbed() {
-    const btn = document.getElementById('copy-embed-code');
-    const code = document.getElementById('embed-snippet-code');
-    if (!btn || !code) return;
-    btn.addEventListener('click', async () => {
-      const text = code.textContent || '';
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('Ghost embed snippet copied');
-      } catch {
-        showToast('Copy failed — select snippet manually');
-      }
-    });
-  }
-
   function initPage() {
     bindPopovers();
     initThemeToggle();
-    initModals();
-    initCopyEmbed();
   }
 
   window.TimelineKitUI = { escHtml, openPopover, closePopover, bindPopovers, initPage };

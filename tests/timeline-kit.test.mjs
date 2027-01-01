@@ -77,9 +77,9 @@ test('timelines/fuites compiles cleanly under Zod schema 2.0 and renders minimal
   assert.deepEqual(validateTimeline(timeline), []);
   assert.equal(timeline.schemaVersion, '2.0');
   assert.equal(timeline.config.locale, 'en-US');
-  assert.equal(timeline.entries.length, 6);
-  assert.equal(timeline.stats.metrics.records_exposed, 54400000);
-  assert.equal(timeline.stats.metrics.cnil_fine_eur, 5000000);
+  assert.equal(timeline.entries.length, 13);
+  assert.equal(timeline.stats.metrics.records_exposed, 101100000);
+  assert.equal(timeline.stats.metrics.cnil_fine_eur, 6500000);
   assert.equal('tags' in timeline.entries[0], false);
   assert.equal(timeline.entries.every((e) => e.cardKind === 'event' && e.ledger === null), true);
 
@@ -91,7 +91,14 @@ test('timelines/fuites compiles cleanly under Zod schema 2.0 and renders minimal
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('← All timelines'));
   assert.ok(indexHtml.includes('assets/shared-ui.js'));
-  assert.ok(indexHtml.includes('<dialog id="about-modal"'));
+  assert.ok(indexHtml.includes('class="thesis-box"'));
+  assert.ok(indexHtml.includes('<details class="thesis-drawer">'));
+  assert.ok(indexHtml.includes('<h3>Key official audits &amp; reports</h3>'));
+  assert.ok(indexHtml.includes('43M'));
+  assert.ok(indexHtml.includes('€5,000,000'));
+  assert.equal(indexHtml.includes('class="scoreboard"'), false);
+  assert.equal(indexHtml.includes('<footer'), false);
+  assert.equal(indexHtml.includes('<dialog'), false);
   assert.equal(indexHtml.includes('timeline-app.js'), false);
   assert.equal(indexHtml.includes('search-input'), false);
   assert.equal(indexHtml.includes('data-facet-select'), false);
@@ -100,7 +107,7 @@ test('timelines/fuites compiles cleanly under Zod schema 2.0 and renders minimal
   const widgetHtml = buildWidgetHtml(widget, timeline);
   assert.ok(widgetHtml.includes('assets/widget.css'));
   assert.ok(widgetHtml.includes('assets/widget-app.js'));
-  assert.ok(widget.scoreboard.some((s) => s.formattedValue.includes('54.4M')));
+  assert.equal(widget.scoreboard.length, 0);
 });
 
 test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 53% metric, permalinks, and RSS', async () => {
@@ -133,7 +140,10 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('53%'));
   assert.equal(indexHtml.includes('class="scoreboard"'), false);
+  assert.equal(indexHtml.includes('<footer'), false);
+  assert.equal(indexHtml.includes('<dialog'), false);
   assert.ok(indexHtml.includes('class="thesis-box"'));
+  assert.ok(indexHtml.includes('<details class="thesis-drawer">'));
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="surplus"'));
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="deficit"'));
   assert.ok(indexHtml.includes('Fiscal snapshot'));
@@ -146,6 +156,7 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
   assert.ok(permHtml.includes('property="og:title"'));
   assert.ok(permHtml.includes('assets/shared-ui.js'));
   assert.ok(permHtml.includes('+€1.2B'));
+  assert.equal(permHtml.includes('<footer'), false);
 
   const rssXml = buildRssXml(timeline);
   assert.equal((rssXml.match(/<item>/g) || []).length, 16);

@@ -1,5 +1,5 @@
 /**
- * Page & feed renderers: clean, pure-editorial index.html (no search/filter toolbar),
+ * Page & feed renderers: minimalist broadsheet index.html,
  * per-entry Open Graph permalink pages, and RSS 2.0 XML.
  */
 
@@ -9,15 +9,7 @@ import { accentStyleTag, fontsHeadTags, renderEntryCard, renderPopoverHtml } fro
 export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
   const { config, metrics, entries, stats } = timeline;
   const locale = config.locale || 'en-US';
-  const updatedStr = new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(timeline.generatedAt));
-
   const siteBase = (config.siteUrl || 'https://timelines.dpmt.blog').replace(/\/+$/, '');
-  const embedSnippet = `<div data-timeline-widget data-limit="${config.widgetDefaultLimit || 5}"></div>\n<script async src="${siteBase}/embed.js"></script>`;
 
   const scoreboardMetrics = (metrics || []).filter((m) => m.showInScoreboard);
   const scoreboardHtml =
@@ -41,6 +33,17 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
         .join('\n      ')}
     </div>
   </section>`
+      : '';
+
+  const drawerHtml =
+    config.aboutMd || config.methodologyMd
+      ? `<details class="thesis-drawer">
+        <summary>Key studies, sources &amp; methodology</summary>
+        <div class="entry-body thesis-drawer-body">
+          ${config.aboutMd ? renderMarkdown(config.aboutMd) : ''}
+          ${config.methodologyMd ? `<h3>Methodology</h3>${renderMarkdown(config.methodologyMd)}` : ''}
+        </div>
+      </details>`
       : '';
 
   let currentYear = null;
@@ -75,18 +78,12 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <nav class="dateline-bar" aria-label="Timeline navigation and tools">
+  <nav class="dateline-bar" aria-label="Timeline navigation">
     <div class="container dateline-inner">
       <div class="dateline-meta">
-        ${hubUrl ? `<a class="dateline-link" href="${escHtml(hubUrl)}">← All timelines</a><span aria-hidden="true">·</span>` : ''}
-        <span>Updated ${escHtml(updatedStr)}</span>
-        ${stats.dateRange.earliest ? `<span aria-hidden="true">·</span><span>${escHtml(stats.dateRange.earliest.slice(0, 4))}–${escHtml(stats.dateRange.latest.slice(0, 4))}</span>` : ''}
+        ${hubUrl ? `<a class="dateline-link" href="${escHtml(hubUrl)}">← All timelines</a>` : ''}
       </div>
       <div class="dateline-actions">
-        <button type="button" class="dateline-link" data-open-modal="about-modal">About</button>
-        <button type="button" class="dateline-link" data-open-modal="embed-modal">Embed</button>
-        <a class="dateline-link" href="rss.xml">RSS</a>
-        <a class="dateline-link" href="timeline.json">JSON</a>
         <button type="button" class="dateline-link" id="theme-toggle">☾ Dark mode</button>
       </div>
     </div>
@@ -107,11 +104,11 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
         ? `<aside class="thesis-box" aria-label="Editorial thesis">
       <div class="thesis-head">
         <span class="thesis-kicker">Editorial thesis</span>
-        <button type="button" class="thesis-more" data-open-modal="about-modal">Key studies &amp; methodology →</button>
       </div>
       <div class="entry-body thesis-body">
         ${renderMarkdown(config.thesisMd, timeline.glossary)}
       </div>
+      ${drawerHtml}
     </aside>`
         : ''
     }
@@ -122,51 +119,7 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>${escHtml(config.title)}</strong>
-        ${config.authorName ? ` — By ${config.authorUrl ? `<a href="${escHtml(config.authorUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(config.authorName)}</a>` : escHtml(config.authorName)}` : ''}
-      </div>
-      <div class="footer-links">
-        ${hubUrl ? `<a href="${escHtml(hubUrl)}">All timelines</a>` : ''}
-        <a href="rss.xml">RSS feed</a>
-        <a href="timeline.json">JSON</a>
-        <a href="widget.html">Widget</a>
-      </div>
-    </div>
-  </footer>
-
   ${renderPopoverHtml()}
-
-  <dialog id="about-modal" class="modal" aria-labelledby="about-modal-title">
-    <div class="modal-head">
-      <h2 id="about-modal-title">About &amp; methodology</h2>
-      <button type="button" class="popover-close" data-close-modal aria-label="Close">×</button>
-    </div>
-    <div class="entry-body">
-      ${config.aboutMd ? renderMarkdown(config.aboutMd) : ''}
-      ${config.methodologyMd ? `<h3 style="font-family:var(--font-serif);margin-top:18px;">Methodology</h3>${renderMarkdown(config.methodologyMd)}` : ''}
-    </div>
-  </dialog>
-
-  <dialog id="embed-modal" class="modal" aria-labelledby="embed-modal-title">
-    <div class="modal-head">
-      <h2 id="embed-modal-title">Embed on Ghost or any website</h2>
-      <button type="button" class="popover-close" data-close-modal aria-label="Close">×</button>
-    </div>
-    <div class="entry-body">
-      <p>Insert an <strong>HTML</strong> card in your Ghost post or page and paste the snippet below. The widget resizes automatically and updates whenever you publish.</p>
-      <pre id="embed-snippet-code" class="code-block">${escHtml(embedSnippet)}</pre>
-      <p style="margin-top:12px;">Optional attributes on the <code>&lt;div&gt;</code>: <code>data-limit="3"</code> (number of events), <code>data-theme="dark"</code> (dark theme), <code>data-compact="1"</code> (compact mode without excerpts).</p>
-      <div style="display:flex;gap:10px;margin-top:16px;">
-        <button type="button" id="copy-embed-code" class="btn btn-accent">Copy snippet</button>
-        <a class="btn" href="widget.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open widget preview</a>
-      </div>
-    </div>
-  </dialog>
-
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="assets/shared-ui.js" defer></script>
   <script>
@@ -207,11 +160,10 @@ export function buildEntryPermalinkHtml(entry, timeline) {
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <nav class="dateline-bar" aria-label="Entry navigation and tools">
+  <nav class="dateline-bar" aria-label="Entry navigation">
     <div class="container dateline-inner">
       <a class="dateline-link" href="../../"><strong>${escHtml(config.title)}</strong></a>
       <div class="dateline-actions">
-        <a class="dateline-link" href="../../rss.xml">RSS</a>
         <button type="button" class="dateline-link" id="theme-toggle">☾ Dark mode</button>
       </div>
     </div>
@@ -242,21 +194,16 @@ export function buildRssXml(timeline) {
   const itemsXml = newestFirst
     .map((e) => {
       const link = `${siteBase}/e/${encodeURIComponent(e.id)}/`;
-      const parts = e.date.split('-').map(Number);
-      const pubDate = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1)).toUTCString();
-      const sourcesList =
-        e.sources.length > 0
-          ? `<p><strong>Sources:</strong></p><ul>${e.sources
-              .map((s) => `<li><a href="${escHtml(s.url)}">${escHtml(s.title)}</a>${s.publisher ? ` (${escHtml(s.publisher)})` : ''}</li>`)
-              .join('')}</ul>`
-          : '';
-      const htmlDesc = `${renderMarkdown(e.summaryMd)}${sourcesList}`;
+      const pubDate = new Date(
+        `${e.date.length === 4 ? `${e.date}-01-01` : e.date.length === 7 ? `${e.date}-01` : e.date}T12:00:00Z`
+      ).toUTCString();
+      const desc = stripMarkdownPlain(e.summaryMd, 420);
       return `    <item>
       <title>${escXml(e.title)}</title>
       <link>${escXml(link)}</link>
       <guid isPermaLink="true">${escXml(link)}</guid>
       <pubDate>${escXml(pubDate)}</pubDate>
-      <description><![CDATA[${htmlDesc}]]></description>
+      <description>${escXml(desc)}</description>
     </item>`;
     })
     .join('\n');
@@ -265,11 +212,11 @@ export function buildRssXml(timeline) {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escXml(config.title)}</title>
-    <link>${escXml(siteBase)}/</link>
+    <link>${escXml(`${siteBase}/`)}</link>
     <description>${escXml(config.subtitle || config.title)}</description>
-    <language>${escXml(config.locale || 'en-US')}</language>
+    <language>${escXml((config.locale || 'en-US').toLowerCase())}</language>
     <lastBuildDate>${escXml(new Date(timeline.generatedAt).toUTCString())}</lastBuildDate>
-    <atom:link href="${escXml(siteBase)}/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${escXml(`${siteBase}/rss.xml`)}" rel="self" type="application/rss+xml" />
 ${itemsXml}
   </channel>
 </rss>

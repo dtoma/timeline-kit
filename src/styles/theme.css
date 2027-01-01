@@ -354,22 +354,36 @@ button {
   color: var(--accent);
 }
 
-.thesis-more {
-  background: none;
-  border: none;
-  padding: 0;
+.thesis-drawer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.thesis-drawer summary {
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
   cursor: pointer;
+  list-style-position: inside;
+  user-select: none;
+}
+
+.thesis-drawer summary:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.thesis-more:hover,
-.thesis-more:focus-visible {
-  color: var(--accent);
-  outline: none;
+.thesis-drawer summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.thesis-drawer-body {
+  margin-top: 12px;
+  font-size: 14.5px;
 }
 
 .thesis-body {
@@ -979,7 +993,7 @@ button {
 }
 
 /* --------------------------------------------------------------------------
-   Popover (Glossary & Metric Disclaimers) + Modals (About / Embed)
+   Popover (Glossary & Metric Disclaimers)
    -------------------------------------------------------------------------- */
 .popover {
   position: fixed;
@@ -1032,23 +1046,6 @@ button {
   margin-top: 8px;
   font-family: var(--font-mono);
   font-size: 12px;
-}
-
-dialog.modal {
-  width: min(640px, calc(100vw - 32px));
-  max-height: 88vh;
-  margin: auto;
-  overflow-y: auto;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--rule-strong);
-  border-top: 4px solid var(--accent);
-  padding: 24px 26px;
-  box-shadow: var(--shadow-popover);
-}
-
-dialog.modal::backdrop {
-  background: rgba(23, 22, 20, 0.56);
 }
 
 /* --------------------------------------------------------------------------
@@ -1148,52 +1145,6 @@ dialog.modal::backdrop {
   color: #ffffff;
 }
 
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.modal-head h2 {
-  font-family: var(--font-serif);
-  font-size: 1.45rem;
-  margin: 0;
-}
-
-.code-block {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.5;
-  background: var(--surface-subtle);
-  border: 1px solid var(--rule);
-  padding: 12px 14px;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-
-.toast {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 100;
-  padding: 10px 16px;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-popover);
-}
-
-.toast[hidden] {
-  display: none;
-}
-
 /* --------------------------------------------------------------------------
    Permalink Single-Entry Page
    -------------------------------------------------------------------------- */
@@ -1210,33 +1161,6 @@ dialog.modal::backdrop {
   font-size: 13px;
   margin-bottom: 18px;
   text-decoration: none;
-}
-
-/* --------------------------------------------------------------------------
-   Footer
-   -------------------------------------------------------------------------- */
-.site-footer {
-  border-top: 3px double var(--rule-strong);
-  background: var(--surface);
-  padding: 28px 0 36px;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
 }
 
 /* --------------------------------------------------------------------------

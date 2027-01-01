@@ -1,12 +1,33 @@
 key,value,notes
 title,French Public-Sector Data Breaches & Cyberattacks,Main title displayed in the masthead and RSS feed
-subtitle,"A documented, source-backed chronology of major data breaches and cyberattacks targeting French ministries, hospitals, welfare agencies, and municipalities.",Editorial deck displayed beneath the masthead
+subtitle,"How centralized citizen databases, exposed partner portals, and underfunded IT left tens of millions of French records open to attack (2021–2026).",Editorial deck displayed beneath the masthead
 locale,en-US,BCP-47 locale used for dates and numbers
 accent_color,#8B1E1E,Editorial crimson accent (#RRGGBB)
 default_sort,desc,Default sort order: desc (newest first) or asc (chronological)
-site_url,https://timelines.dpmt.blog/fuites,Public URL of this timeline (auto-derived from timelines/site.json if blank)
+site_url,https://timelines.dpmt.blog/fuites,Public URL of this timeline subfolder
 author_name,dtoma,Author or publication name
 author_url,https://dpmt.blog,Link to main Ghost blog or profile
-about_md,"This timeline documents verified data breaches and cyberattacks targeting French public-sector institutions (ministries, public hospitals, social agencies, and local governments). Every entry cites official disclosures (CNIL, CNAF, Légifrance) or established press reporting.",Short Markdown shown in About modal
-methodology_md,"Scoreboard counters sum published estimates from affected agencies and CNIL disclosures. Because the same individual may appear in multiple separate breaches, the exposed-records counter reflects cumulative exposures rather than unique citizens.",Methodology note displayed in scoreboard tooltips and About modal
+about_md,"This timeline tracks verified data breaches, ransomware attacks, regulator actions, and official audits across French public services from 2021 to 2026.
+
+### Key official audits & reports
+
+- **CNIL**, [*2025 Annual Report*](https://www.cnil.fr/fr/rapport-annuel-2025) (May 2026) — logs a record 6,167 distinct breach notifications (17,802 gross including two mass software-vendor incidents) and 20,150 citizen complaints, with half linked to hacking.
+- **CNIL**, [*2024 Annual Report*](https://www.cnil.fr/fr/rapport-annuel-2024) (April 2025) — records 5,629 breach notifications (+20% in one year) as breaches exceeding 1 million people doubled.
+- **Cour des comptes**, [*La sécurité informatique des établissements de santé*](https://www.ccomptes.fr/fr/publications/la-securite-informatique-des-etablissements-de-sante) (Jan 2025) — finds hospitals made up 10% of French ransomware victims in 2023 and lack stable multi-year IT security budgets.
+- **CNIL**, [*Public formal notice against DGFiP (MED-2026-199)*](https://www.cnil.fr/fr/mise-en-demeure-dgfip) (Dec 2026) & [*France Travail €5M fine (SAN-2026-003)*](https://www.cnil.fr/en/data-breach-5million-fine-france-travail) (Jan 2026) — show France's privacy regulator now penalizes public ministries and agencies for weak access controls and excessive data retention.
+
+### Recurring structural weaknesses
+
+- **Compromised partner & contractor access:** In 2023–2026, attackers repeatedly entered national databases through subcontractors (Majorel), third-party healthcare accounts (Viamedis, Almerys), or partner API keys (URSSAF) instead of breaking core servers directly.
+- **Long retention of permanent identifiers:** Keeping 20 years of jobseeker files or centralizing permanent 15-digit NIR numbers turns a single stolen login into a nationwide identity-theft event.
+- **Fragmented security budgets:** Public hospitals and local agencies operate legacy software with limited cybersecurity staff, making ransomware recovery slow and costly.",Short Markdown shown in the collapsed studies drawer
+methodology_md,"Every entry cites primary official releases (CNIL, Légifrance, Cour des comptes, Ministry of Economy, URSSAF, CNAF, France Travail, Sénat) or established French technical press. Record counts use official published estimates. Because the same citizen can appear in several separate breaches, adding individual breach counts measures cumulative exposures rather than unique people.",Methodology note shown in the collapsed studies drawer
+thesis_md,"**French public-sector breaches are not isolated accidents. They follow one recurring pattern.** France stores permanent citizen identifiers—especially the 15-digit NIR Social Security number—inside massive national databases. Agencies then open those databases to thousands of subcontractors, partner portals, and external APIs, often without strict rate limits, multi-factor checks, or short data-retention rules.
+
+Public agencies do not have to accept mass leaks as inevitable. Storing less historical data, enforcing strong login and query limits on every partner account, and funding hospital IT security permanently would shrink the blast radius of every future attack.
+
+## What this timeline tracks
+
+- **Included:** Major data breaches and ransomware attacks hitting French ministries, national social agencies (France Travail, URSSAF, CNAF, DGFiP), public hospitals, and regulated public-service health operators (third-party payment clearinghouses and lab-software vendors), plus CNIL sanctions and official national audits.
+- **Not included:** Purely private retail, telecom, or consumer breaches unless the target operates a statutory French public-service system.",Editorial thesis and scope displayed above the timeline spine
 widget_default_limit,5,Default number of entries shown in the Ghost embeddable widget

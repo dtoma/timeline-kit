@@ -1,19 +1,40 @@
 id,status,date,disclosed_date,title,entity,summary_md,highlight,image_url,image_alt,image_credit,records_exposed,cnil_fine_eur
-2026-10-cnaf-vacaf,published,2026-10-10,2026-10-10,Cybersecurity incident suspends CNAF's Vacaf holiday platform,CNAF / Vacaf,"France's national family allowance fund (**CNAF**) disclosed a cybersecurity incident affecting its **Vacaf** platform, forcing the temporary suspension of new bookings on `vacaf.org`.
+2026-12-cnil-formal-notice-dgfip,published,2026-11-26,2026-12-10,CNIL issues public formal notice against France's tax authority (DGFiP),CNIL / DGFiP,"France's privacy regulator (**CNIL**) issued a public formal notice (`MED-2026-199`) against France's tax authority (**DGFiP**) after two summer 2026 data thefts from tax databases.
 
-CNAF stated that Vacaf is isolated from the core CAF benefits infrastructure—leaving benefit disbursements unaffected—while warning beneficiaries to watch for phishing and identity-theft attempts.",false,,,,,
-2026-01-france-travail-cnil-fine,published,2026-01-22,2026-01-29,CNIL fines France Travail €5 million over 2024 data breach,France Travail,"Following the massive March 2024 breach, France's data protection authority (**CNIL**) issued a **€5 million fine** against France Travail (deliberation `SAN-2026-003`) for serious security failures under the GDPR.
+The order gives the Finance Ministry six months to fix security controls and cut excessive data retention. Making a formal notice public against a core ministry is rare and signals rising regulator pressure on state IT.",true,,,,,
+2026-10-cnaf-vacaf,published,2026-10-10,2026-10-10,Cybersecurity incident suspends CNAF's Vacaf holiday platform,CNAF / Vacaf,"France's national family allowance fund (**CNAF**) disclosed a cybersecurity incident on its **Vacaf** holiday-aid platform and suspended new bookings on `vacaf.org`.
 
-The ruling marks a watershed moment, signaling that French public agencies face major financial penalties comparable to private companies when access controls fail.",true,,,,,5000000
-2024-03-france-travail,published,2024-03-08,2024-03-13,France Travail intrusion exposes personal data of up to 43 million people,France Travail,"France Travail (formerly Pôle emploi) and Cap emploi disclosed a cyberattack that exposed personal records of jobseekers registered over the previous twenty years—potentially **43 million people**.
+CNAF stated that Vacaf runs separately from core family-benefit systems, so benefit payments continued normally. The agency warned families to watch for phishing messages and identity theft.",false,,,,,
+2026-05-cnil-2025-record-breaches,published,2026-05-18,2026-05-18,"CNIL logs record 6,167 distinct breach notifications in 2025",CNIL,"In its **2025 Annual Report**, the CNIL logged **6,167 distinct data breach notifications** (17,802 gross filings including two mass software-vendor incidents), beating the 2024 record of 5,629.
 
-Compromised fields included civil identity, NIR numbers, France Travail IDs, postal and email addresses, and phone numbers. According to the agency, passwords and bank details were not exposed.",true,,,,43000000,
-2023-08-pole-emploi-majorel,published,2023-08-23,2023-08-23,Contractor Majorel breach exposes 10 million Pôle emploi jobseekers,Pôle emploi / Majorel,"Pôle emploi confirmed a data breach originating at its subcontractor **Majorel**, exposing files covering roughly **10 million people** registered before February 2022.
+The regulator also received a record **20,150 citizen complaints**. Roughly half of all reported breaches involved hacking, confirming that large-scale credential theft and partner intrusions are now routine.",false,,,,,
+2026-02-dgfip-ficoba-bank-registry,published,2026-02-18,2026-02-18,Unauthorized access to France's FICOBA bank registry exposes 1.2 million accounts,DGFiP / Ministry of Economy,"France's Ministry of Economy disclosed unauthorized queries inside **FICOBA**, the national registry of French bank accounts run by the tax authority (DGFiP).
 
-The incident highlighted supply-chain risks across French public agencies, as full names and NIR numbers surfaced for sale on underground forums.",false,,,,10000000,
-2022-08-chsf-corbeil-essonnes,published,2022-08-21,2022-08-22,LockBit 3.0 ransomware paralyzes Corbeil-Essonnes public hospital,CH Sud Francilien (Corbeil-Essonnes),"Overnight on August 20–21, 2022, the Centre hospitalier Sud Francilien (CHSF) was crippled by **LockBit 3.0** ransomware, forcing the hospital to trigger emergency protocols (*plan blanc*) and transfer patients.
+The intrusion exposed **1.2 million bank accounts**, including IBAN numbers, account holder names, and postal addresses. Attackers can use IBAN and identity data together to set up fraudulent direct debits.",true,,,,1200000,
+2026-01-france-travail-cnil-fine,published,2026-01-22,2026-01-29,CNIL fines France Travail €5 million over 2024 breach,France Travail,"Following the March 2024 mass breach, the **CNIL** fined **France Travail €5 million** (deliberation `SAN-2026-003`) for serious security failures under the GDPR.
 
-Attackers demanded a $10 million ransom; in line with French public policy, the hospital refused to pay, and stolen medical and identity files began leaking on September 23, 2022.",true,,,,,
-2021-09-aphp-covid,published,2021-09-15,2021-09-15,Theft of Covid-19 test records affecting 1.4 million people via AP-HP,AP-HP,"Paris's public hospital network (**AP-HP**) disclosed the theft of a file containing personal records for **1.4 million people** who took a Covid-19 test in the Île-de-France region in mid-2020.
+The ruling sets a clear precedent: French public agencies now face multi-million-euro fines when basic access controls and monitoring fail.",true,,,,,5000000
+2026-01-urssaf-dpae-api-breach,published,2026-01-19,2026-01-19,URSSAF hiring-declaration API breach potentially exposes 12 million employees,URSSAF,"France's social-contribution agency (**URSSAF**) disclosed unauthorized access to its **DPAE** hiring-declaration API, potentially exposing records for **12 million employees**.
 
-The breach targeted a file-sharing gateway between testing laboratories and France's national health insurance, exposing identities, NIR numbers, contact details, and test results.",false,,,,1400000,
+Attackers used a partner organization's previously stolen login details to query names, birth dates, hiring dates, and employer SIRET numbers. URSSAF notified CNIL and ANSSI and restricted partner API access.",true,,,,12000000,
+2025-01-cour-des-comptes-hospitals-cyber,published,2025-01-03,2025-01-03,Cour des comptes warns public hospitals lack stable cybersecurity funding,Cour des comptes,"France's national audit court (**Cour des comptes**) published an audit of hospital IT security. It reported that health facilities accounted for **10% of all French ransomware victims in 2023**.
+
+The auditors warned that emergency grants are not enough. Public hospitals still lack basic network segmentation, multi-year security budgets, and enough trained IT staff.",false,,,,,
+2024-03-france-travail,published,2024-03-08,2024-03-13,France Travail intrusion exposes records of up to 43 million people,France Travail,"**France Travail** (formerly Pôle emploi) and **Cap emploi** disclosed a cyberattack exposing 20 years of jobseeker records—up to **43 million people**.
+
+Stolen fields included full names, NIR numbers, France Travail IDs, postal addresses, email addresses, and phone numbers. The agency reported that passwords and bank details were not exposed.",true,,,,43000000,
+2024-02-viamedis-almerys-tiers-payant,published,2024-02-07,2024-02-07,Viamedis and Almerys health-payment breaches expose 33 million people,Viamedis / Almerys,"Cyberattacks hit **Viamedis** and **Almerys**, two major operators that process French *tiers payant* (direct health-insurance billing), exposing records for **33 million people**.
+
+Attackers broke in using compromised healthcare-provider accounts and extracted civil identity, NIR numbers, and complementary insurer details. The CNIL opened a formal investigation into both operators.",true,,,,33000000,
+2023-08-pole-emploi-majorel,published,2023-08-23,2023-08-23,Subcontractor Majorel breach exposes 10 million Pôle emploi jobseekers,Pôle emploi / Majorel,"**Pôle emploi** confirmed a data breach at its subcontractor **Majorel**, exposing files for roughly **10 million jobseekers** registered before February 2022.
+
+Full names and NIR numbers appeared for sale on underground forums. The breach showed how a single contractor weakness can expose a core public agency.",false,,,,10000000,
+2022-08-chsf-corbeil-essonnes,published,2022-08-21,2022-08-22,LockBit 3.0 ransomware shuts down Corbeil-Essonnes public hospital,CH Sud Francilien (Corbeil-Essonnes),"Overnight on August 20–21, 2022, **LockBit 3.0** ransomware locked the IT systems of the **Centre hospitalier Sud Francilien (CHSF)**. The hospital activated emergency protocols (*plan blanc*) and transferred patients to other facilities.
+
+Attackers demanded a $10 million ransom. Following French public policy, the hospital refused to pay, and stolen medical and identity files began leaking online on September 23, 2022.",true,,,,,
+2022-04-dedalus-biologie-cnil-fine,published,2022-04-15,2022-04-21,CNIL fines medical-lab software vendor Dedalus Biologie €1.5 million,Dedalus Biologie,"The **CNIL** fined medical-laboratory software vendor **Dedalus Biologie €1.5 million** (deliberation `SAN-2022-009`) over a February 2021 leak of medical records for nearly **500,000 patients** across roughly 30 French labs.
+
+Investigators found that the vendor extracted far more data than clients requested during a software migration and left patient files exposed on an unsecured public server.",false,,,,500000,1500000
+2021-09-aphp-covid,published,2021-09-15,2021-09-15,Theft of Covid-19 test records affects 1.4 million people via AP-HP,AP-HP,"Paris's public hospital network (**AP-HP**) disclosed the theft of a file covering **1.4 million people** who took a Covid-19 test in the Île-de-France region in mid-2020.
+
+Attackers exploited a file-sharing gateway between testing labs and France's national health insurance, taking names, NIR numbers, contact details, and test results.",false,,,,1400000,
