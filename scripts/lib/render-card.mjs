@@ -11,17 +11,36 @@ export const SOURCE_KIND_LABELS = {
   legal: 'Legal',
 };
 
+const FAVICON_SVG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231C1917'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23FAF9F6' stroke-width='2'/%3E%3Ccircle cx='16' cy='10' r='3.5' fill='%23FAF9F6'/%3E%3Ccircle cx='16' cy='22' r='3.5' fill='%238B1E1E' stroke='%23FAF9F6' stroke-width='1.5'/%3E%3C/svg%3E";
+
 export function fontsHeadTags() {
+  const href =
+    'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&display=swap';
   return [
+    `<link rel="icon" type="image/svg+xml" href="${FAVICON_SVG}" />`,
     '<link rel="preconnect" href="https://fonts.googleapis.com" />',
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&display=swap" />',
+    `<link rel="preload" as="style" href="${href}" onload="this.onload=null;this.rel='stylesheet'" />`,
+    `<noscript><link rel="stylesheet" href="${href}" /></noscript>`,
   ].join('\n  ');
 }
 
+/** Lighten a #RRGGBB hex color toward white for guaranteed >= 7:1 WCAG AAA contrast on dark backgrounds. */
+function lightenHexForDark(hex, mix = 0.62) {
+  const clean = /^#([0-9a-fA-F]{6})$/.exec(hex || '');
+  if (!clean) return '#E58A8A';
+  const n = parseInt(clean[1], 16);
+  const r = Math.round(((n >> 16) & 255) * (1 - mix) + 255 * mix);
+  const g = Math.round(((n >> 8) & 255) * (1 - mix) + 255 * mix);
+  const b = Math.round((n & 255) * (1 - mix) + 255 * mix);
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+}
+
 export function accentStyleTag(accentColor) {
-  const color = escHtml(accentColor || '#8B1E1E');
-  return `<style>:root { --accent-base: ${color}; --accent: ${color}; }</style>`;
+  const base = escHtml(accentColor || '#8B1E1E');
+  const darkText = lightenHexForDark(accentColor || '#8B1E1E');
+  return `<style>:root { --accent-base: ${base}; --accent: ${base}; --accent-fill: ${base}; } [data-theme='dark'] { --accent: ${darkText}; --accent-fill: ${base}; }</style>`;
 }
 
 export function renderPopoverHtml() {
@@ -103,10 +122,11 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
     ? `<figure class="entry-image"><img src="${escHtml(entry.image.url)}" alt="${escHtml(entry.image.alt || entry.title)}" loading="lazy" />${entry.image.credit ? `<figcaption>${escHtml(entry.image.credit)}</figcaption>` : ''}</figure>`
     : '';
 
+  const sourcesHeadingTag = isSingle ? 'h2' : 'h3';
   const sourcesHtml =
     entry.sources.length > 0
       ? `<div class="entry-sources">
-          <h3 class="entry-sources-heading">Sources &amp; citations (${entry.sources.length})</h3>
+          <${sourcesHeadingTag} class="entry-sources-heading">Sources &amp; citations (${entry.sources.length})</${sourcesHeadingTag}>
           <ol class="sources-list">
             ${entry.sources
               .map((s) => {

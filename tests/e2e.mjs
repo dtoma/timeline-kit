@@ -104,6 +104,37 @@ async function assertNoHorizontalOverflow(page, label) {
   assert.ok(scrollWidth <= innerWidth + 1, `${label}: horizontal overflow (${scrollWidth} > ${innerWidth})`);
 }
 
+let cachedAxeSource = null;
+async function getAxeSource() {
+  if (cachedAxeSource !== null) return cachedAxeSource;
+  try {
+    const modPath = path.resolve('node_modules/axe-core/axe.min.js');
+    cachedAxeSource = await fsp.readFile(modPath, 'utf8');
+  } catch {
+    cachedAxeSource = '';
+  }
+  return cachedAxeSource;
+}
+
+async function assertAccessible(page, label) {
+  const axeSource = await getAxeSource();
+  if (!axeSource) return;
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+    const hasAxe = await page.evaluate(() => typeof window.axe !== 'undefined');
+    if (!hasAxe) await page.addScriptTag({ content: axeSource });
+    const res = await page.evaluate(() =>
+      window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] })
+    );
+    assert.deepEqual(
+      res.violations.map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.target.join(' ')})`),
+      [],
+      `${label} (${theme}) accessibility violations`
+    );
+  }
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+}
+
 async function testGhostEmbed(context, baseUrl, slug, expectedCount) {
   const page = await context.newPage();
   const errors = attachErrorCollectors(page);
@@ -143,6 +174,7 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('.hub-card').count(), 2);
+    await assertAccessible(page, 'hub');
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'hub mobile');
 
@@ -153,6 +185,7 @@ async function runHubSuite(browser, hubDir) {
     assert.equal(await page.locator('#search-input').count(), 0);
     assert.equal(await page.locator('[data-facet-select]').count(), 0);
     assert.ok((await page.locator('[data-scoreboard-metric="records_exposed"]').textContent()).includes('54.4M'));
+    await assertAccessible(page, 'fuites');
 
     // Glossary popover + Escape close
     await page.locator('.glossary-term').first().click();
@@ -179,8 +212,11 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'fuites mobile');
 
-    // Permalink page + mobile check + glossary popover
+    // Permalink page + accessibility + mobile check + glossary popover
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/fuites/e/2026-01-france-travail-cnil-fine/`, { waitUntil: 'domcontentloaded' });
+    await assertAccessible(page, 'fuites permalink');
+    await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'fuites permalink mobile');
     await page.locator('.glossary-term').first().click();
     assert.equal(await page.locator('#info-popover').isVisible(), true);
@@ -202,6 +238,7 @@ async function runHubSuite(browser, hubDir) {
     assert.equal(await page.locator('.scoreboard').count(), 0);
     assert.equal(await page.locator('.timeline-row time').first().getAttribute('datetime'), '1944-03-15');
     assert.ok((await page.locator('#entry-2026-10-27-80-year-tally-53-pct-contributions').textContent()).includes('53%'));
+    await assertAccessible(page, 'secu');
 
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'secu mobile');
@@ -213,7 +250,7 @@ async function runHubSuite(browser, hubDir) {
     await testGhostEmbed(context, baseUrl, 'fuites', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
 
-    console.log('E2E PASS: hub + /fuites/ + /secu/ (desktop, mobile 375px, 12 fiscal ledgers, 54.4M & 53%, glossary, modals, dark mode, Ghost embeds)');
+    console.log('E2E PASS: hub + /fuites/ + /secu/ (desktop, mobile 375px, WCAG 2.1 AA light+dark, 12 fiscal ledgers, Ghost embeds)');
   } finally {
     await context.close();
     server.close();

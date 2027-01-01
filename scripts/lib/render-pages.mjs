@@ -74,7 +74,8 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
   ${accentStyleTag(config.accentColor)}
 </head>
 <body>
-  <div class="dateline-bar">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="dateline-bar" aria-label="Timeline navigation and tools">
     <div class="container dateline-inner">
       <div class="dateline-meta">
         ${hubUrl ? `<a class="dateline-link" href="${escHtml(hubUrl)}">← All timelines</a><span aria-hidden="true">·</span>` : ''}
@@ -89,7 +90,7 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
         <button type="button" class="dateline-link" id="theme-toggle">☾ Dark mode</button>
       </div>
     </div>
-  </div>
+  </nav>
 
   <header class="masthead">
     <div class="container">
@@ -100,7 +101,7 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
 
   ${scoreboardHtml}
 
-  <main class="container">
+  <main id="main-content" class="container">
     ${
       config.thesisMd
         ? `<aside class="thesis-box" aria-label="Editorial thesis">
@@ -205,7 +206,8 @@ export function buildEntryPermalinkHtml(entry, timeline) {
   ${accentStyleTag(config.accentColor)}
 </head>
 <body>
-  <div class="dateline-bar">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="dateline-bar" aria-label="Entry navigation and tools">
     <div class="container dateline-inner">
       <a class="dateline-link" href="../../"><strong>${escHtml(config.title)}</strong></a>
       <div class="dateline-actions">
@@ -213,9 +215,9 @@ export function buildEntryPermalinkHtml(entry, timeline) {
         <button type="button" class="dateline-link" id="theme-toggle">☾ Dark mode</button>
       </div>
     </div>
-  </div>
+  </nav>
 
-  <main class="container single-wrap">
+  <main id="main-content" class="container single-wrap">
     <a class="back-link" href="../../#entry-${escHtml(entry.id)}">← Back to full timeline</a>
     ${renderEntryCard(entry, timeline, { basePath: '../../', isSingle: true })}
   </main>

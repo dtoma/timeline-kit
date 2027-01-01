@@ -63,8 +63,8 @@ jobs:
       - name: Build multi-timeline site
         run: npm run build
 
-      - name: Install playwright-core (uses preinstalled system Chrome)
-        run: npm install --no-save playwright-core
+      - name: Install playwright-core & axe-core (uses preinstalled system Chrome)
+        run: npm install --no-save playwright-core axe-core
 
-      - name: Run headless browser E2E suite
+      - name: Run headless browser E2E & WCAG 2.1 AA suite
         run: npm run test:e2e

@@ -39,6 +39,24 @@ async function maybeWriteCname(siteUrl, outDir) {
   }
 }
 
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s*([{}:;,>~])\s*/g, '$1')
+    .replace(/;\}/g, '}')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function copyStaticAsset(src, dest) {
+  if (src.endsWith('.css')) {
+    const raw = await fs.readFile(src, 'utf8');
+    await fs.writeFile(dest, minifyCss(raw) + '\n', 'utf8');
+    return;
+  }
+  await fs.copyFile(src, dest);
+}
+
 export async function buildSingleTimelineSite(timeline, widget, outDir, { hubUrl = '', writeCname = false, clean = true } = {}) {
   if (clean) {
     await fs.rm(outDir, { recursive: true, force: true });
@@ -46,7 +64,7 @@ export async function buildSingleTimelineSite(timeline, widget, outDir, { hubUrl
   await fs.mkdir(path.join(outDir, 'assets'), { recursive: true });
   await fs.mkdir(path.join(outDir, 'e'), { recursive: true });
 
-  await Promise.all(STATIC_ASSETS.map(([src, dest]) => fs.copyFile(src, path.join(outDir, dest))));
+  await Promise.all(STATIC_ASSETS.map(([src, dest]) => copyStaticAsset(src, path.join(outDir, dest))));
 
   await Promise.all([
     fs.writeFile(path.join(outDir, 'timeline.json'), JSON.stringify(timeline, null, 2) + '\n', 'utf8'),
@@ -120,7 +138,7 @@ export async function buildAllTimelines({ timelinesDir = 'timelines', out = 'pub
   await fs.rm(out, { recursive: true, force: true });
   await fs.mkdir(path.join(out, 'assets'), { recursive: true });
   await Promise.all([
-    fs.copyFile('src/styles/theme.css', path.join(out, 'assets/theme.css')),
+    copyStaticAsset('src/styles/theme.css', path.join(out, 'assets/theme.css')),
     fs.copyFile('src/scripts/shared-ui.js', path.join(out, 'assets/shared-ui.js')),
     fs.writeFile(path.join(out, '.nojekyll'), '', 'utf8'),
   ]);

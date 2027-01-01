@@ -39,10 +39,10 @@
   --surface-subtle: #24211d;
   --ink: #f3efe8;
   --ink-secondary: #d5cfc5;
-  --ink-muted: #9e968b;
+  --ink-muted: #a69e92;
   --rule: #312d28;
   --rule-strong: #e7e1d6;
-  --accent: color-mix(in srgb, var(--accent-base) 62%, #ffffff);
+  --accent: #e59a9a;
   --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --accent-ink: #141311;
   --surplus: #6ee7a8;
@@ -87,6 +87,24 @@ a:hover {
 button {
   font: inherit;
   color: inherit;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  left: 12px;
 }
 
 .container {
@@ -662,6 +680,7 @@ button {
   border-radius: 3px;
 }
 
+.entry-body h2,
 .entry-body h3 {
   font-family: var(--font-serif);
   font-size: 1.08rem;
@@ -1126,6 +1145,7 @@ dialog.modal::backdrop {
 .hub-card-actions .btn-accent {
   background: var(--card-accent, var(--accent));
   border-color: var(--card-accent, var(--accent));
+  color: #ffffff;
 }
 
 .modal-head {

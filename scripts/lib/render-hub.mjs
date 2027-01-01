@@ -67,7 +67,8 @@ export function buildHubHtml(siteConfig, builtTimelines) {
   <link rel="stylesheet" href="assets/theme.css" />
 </head>
 <body>
-  <div class="dateline-bar">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="dateline-bar" aria-label="Directory navigation and tools">
     <div class="container dateline-inner">
       <div class="dateline-meta">
         <span>${builtTimelines.length} published timeline${builtTimelines.length === 1 ? '' : 's'}</span>
@@ -79,7 +80,7 @@ export function buildHubHtml(siteConfig, builtTimelines) {
         <button type="button" class="dateline-link" id="theme-toggle">☾ Dark mode</button>
       </div>
     </div>
-  </div>
+  </nav>
 
   <header class="masthead">
     <div class="container">
@@ -89,7 +90,7 @@ export function buildHubHtml(siteConfig, builtTimelines) {
     </div>
   </header>
 
-  <main class="container">
+  <main id="main-content" class="container">
     <section class="hub-grid" aria-label="Published timelines">
       ${cardsHtml}
     </section>
