@@ -9,6 +9,7 @@ export const SOURCE_KIND_LABELS = {
   press: 'Press',
   technical: 'Technical',
   legal: 'Legal',
+  academic: 'Academic',
 };
 
 const FAVICON_SVG =
@@ -151,7 +152,15 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
       ? '<span class="entry-highlight-tag">Key milestone</span>'
       : '';
 
-  return `<article class="entry-card${entry.highlight ? ' is-highlight' : ''}${isLedgerCard ? ' is-ledger' : ''}" id="entry-${escHtml(entry.id)}"${entry.ledger?.status ? ` data-ledger-status="${escHtml(entry.ledger.status)}"` : ''}>
+  const kindMatch = /^(Consensus|Divergence)\s*·\s*(.+)$/i.exec((entry.entity || '').trim());
+  const entryKind = kindMatch ? kindMatch[1].toLowerCase() : '';
+  const entityHtml = kindMatch
+    ? `<div class="entry-entity"><span class="entity-pill" data-kind="${entryKind}">${escHtml(kindMatch[1])}</span><span>${escHtml(kindMatch[2])}</span></div>`
+    : entry.entity
+      ? `<div class="entry-entity">${escHtml(entry.entity)}</div>`
+      : '';
+
+  return `<article class="entry-card${entry.highlight ? ' is-highlight' : ''}${isLedgerCard ? ' is-ledger' : ''}" id="entry-${escHtml(entry.id)}"${entryKind ? ` data-entry-kind="${entryKind}"` : ''}${entry.ledger?.status ? ` data-ledger-status="${escHtml(entry.ledger.status)}"` : ''}>
     <div class="entry-meta">
       <div class="entry-dates">
         <time class="entry-date" datetime="${escHtml(entry.date)}">${escHtml(primaryDate)}</time>
@@ -159,7 +168,7 @@ export function renderEntryCard(entry, timeline, { basePath = '', isSingle = fal
       </div>
       ${topBadge}
     </div>
-    ${entry.entity ? `<div class="entry-entity">${escHtml(entry.entity)}</div>` : ''}
+    ${entityHtml}
     <div class="entry-title-row">
       <${headingTag} class="entry-title">${isSingle ? escHtml(entry.title) : `<a href="${escHtml(permalink)}">${escHtml(entry.title)}</a>`}</${headingTag}>
       ${isSingle ? '' : `<a class="permalink-btn" href="${escHtml(permalink)}" title="Permalink to this event" aria-label="Permalink">#</a>`}

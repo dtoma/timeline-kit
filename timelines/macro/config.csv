@@ -1,0 +1,38 @@
+key,value,notes
+title,Macroeconomic Consensus (1873–2026),Main broadsheet title & RSS title
+subtitle,"Which mainstream economic theories worked for France, which failed, and how France's choices compared with the rest of the G7 and China.",Editorial deck displayed beneath the masthead
+locale,en-US,BCP-47 locale for date & number formatting
+accent_color,#1F513F,Archival forest-green accent (#RRGGBB)
+default_sort,asc,Chronological order (1873 -> 2026) to trace how consensus evolved
+site_url,https://timelines.dpmt.blog/macro,Public URL of this timeline subfolder
+author_name,dtoma,Author or publication name
+author_url,https://dpmt.blog,Link to main Ghost blog or profile
+thesis_md,"**No single school of economics always worked for France. Results depended on whether a theory fit France's currency rules and economic structure.**
+
+## Theories that worked well for France
+
+- **Postwar investment planning with adjustable exchange rates (1945–1973):** Under Bretton Woods capital controls and periodic franc devaluations, indicative planning and guided credit built energy, rail, and industrial capacity. French GDP per capita rose from **54.2% to 76.8% of the US level**.
+- **Coordinated crisis stabilization (2020–2021):** When fiscal support (*quoi qu'il en coûte*) and central-bank easing pulled in the same direction during Covid, France preserved employment and avoided permanent economic scarring.
+
+## Theories that worked poorly for France
+
+- **Rigid fixed-currency deflation (1931–1936 Gold Bloc; 1987–1998 *franc fort*):** Clinging to fixed gold or Deutsche Mark pegs pushed real interest rates far above growth, causing deeper slumps and higher unemployment than G7 peers with flexible currencies (UK, US, Japan).
+- **Solo demand stimulus inside an open currency peg (1981–1983):** Launching Keynesian expansion alone while the US and Germany tightened leaked demand into imports and forced three franc devaluations.
+- **Standardizing EU rules on Germany's economic model (1992–2014):** Germany is an export-led manufacturing economy; France and much of the EU bloc rely more heavily on domestic demand and services. Copying Germany's inflation-only central bank and strict deficit limits—without federal fiscal transfers or labor mobility (violating Robert Mundell's 1961 Optimum Currency Area criteria)—squeezed France and Southern Europe for a decade.
+- **Untargeted supply-side tax cuts (2013–2024):** Broad payroll waivers and capital-tax cuts added modest jobs at steep budget cost without reversing deindustrialization or lifting productivity, leaving France in 2026 with a **5%+ deficit** and little room to invest.
+
+## How to read this timeline
+
+- **Consensus** cards (tinted) mark landmark papers, models, or monetary regimes adopted across major central banks.
+- **Divergence** cards (accented) track major policy splits between France, other G7 nations, and China—and their empirical outcomes.",Editorial thesis and reading guide above the timeline spine
+about_md,"This timeline tracks 150 years of mainstream macroeconomic theory alongside how France, the other G7 economies, and China applied or broke from it.
+
+### Key primary references & retrospectives
+
+- **Barry Eichengreen & Jeffrey Sachs**, [*Exchange Rates and Economic Recovery in the 1930s*](https://www.cambridge.org/core/journals/journal-of-economic-history/article/exchange-rates-and-economic-recovery-in-the-1930s/7E69D99F373ED0D0E0C1440E7AA04E23) (*Journal of Economic History*, 1985) & **Douglas Irwin**, [*Did France Cause the Great Depression?*](https://www.nber.org/system/files/working_papers/w16350/w16350.pdf) (NBER WP 16350, 2010).
+- **Robert Mundell**, [*A Theory of Optimum Currency Areas*](https://www.aeaweb.org/aer/top20/51.4.657-665.pdf) (*American Economic Review*, 1961) — explains why currency unions without fiscal transfers or labor mobility struggle when member economies differ structurally.
+- **Jeffrey Sachs & Charles Wyplosz**, [*The Economic Consequences of President Mitterrand*](https://academic.oup.com/economicpolicy/article-abstract/1/2/261/2392222) (*Economic Policy*, 1986) & **IGPDE / Ministry of Finance**, [*La politique française de désinflation compétitive*](https://books.openedition.org/igpde/4702) (OpenEdition) — audited record of France's 1981–1998 macroeconomic shift.
+- **Olivier Blanchard & Daniel Leigh**, [*Growth Forecast Errors and Fiscal Multipliers*](https://www.imf.org/external/pubs/ft/wp/2013/wp1301.pdf) (IMF WP 13/1, 2013) — documents how post-2010 Eurozone austerity hurt growth far more than mainstream models assumed.
+- **Mario Draghi / European Commission**, [*The Future of European Competitiveness*](https://commission.europa.eu/topics/competitiveness/draghi-report_en) (Sept 2024) & **Cour des comptes**, [*State of French Public Finances at the Start of 2026*](https://www.ccomptes.fr/sites/default/files/2026-03/20260219-report-The-state-of-french-public-finances-at-the-start-of-2026.pdf) (Feb 2026).",Markdown shown inside the collapsed studies drawer
+methodology_md,"Every entry cites original academic papers (AEA, JPE, NBER, Economic Policy), official central-bank archives (Federal Reserve, ECB, Bundesbank, Bank of Japan, Banque de France), or institutional audits (IMF, World Bank, European Commission, France Stratégie, Cour des comptes). Comparative figures use published Maddison Project, OECD, Eurostat, INSEE, and IMF series.",Methodology note shown inside the collapsed studies drawer
+widget_default_limit,5,Default number of entries shown in the Ghost embeddable widget

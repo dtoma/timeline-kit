@@ -6,7 +6,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { HEX_COLOR_RE, validateTimeline } from '../schema/timeline.schema.mjs';
+import { HEX_COLOR_RE, VALID_SOURCE_KINDS, validateTimeline } from '../schema/timeline.schema.mjs';
 import { parseBool, parseCsv, parseDate, parseNumber, rowsToObjects, SLUG_RE, splitList } from './lib/csv.mjs';
 import {
   aggregateMetric,
@@ -97,7 +97,7 @@ export function compileTimeline(rawTabs, opts = {}) {
       errors.push(`sources row ${r.__row}: invalid url "${r.url}"`);
       continue;
     }
-    const kind = ['official', 'press', 'technical', 'legal'].includes(r.kind) ? r.kind : null;
+    const kind = VALID_SOURCE_KINDS.includes(r.kind) ? r.kind : null;
     if (r.kind && !kind) warnings.push(`sources row ${r.__row}: unknown kind "${r.kind}"`);
 
     const list = sourcesByEntry.get(r.entry_id) ?? [];

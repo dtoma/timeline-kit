@@ -256,14 +256,32 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'secu mobile');
 
+    // 4. /macro/ timeline (Macroeconomic Consensus 1873-2026: Consensus vs Divergence)
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${baseUrl}/macro/`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('.thesis-box').count(), 1);
+    assert.equal(await page.locator('.timeline-row').count(), 26);
+    assert.equal(await page.locator('[data-entry-kind="consensus"]').count(), 12);
+    assert.equal(await page.locator('[data-entry-kind="divergence"]').count(), 14);
+    assert.equal(await page.locator('footer').count(), 0);
+    assert.equal(await page.locator('dialog').count(), 0);
+    assert.equal(await page.locator('.timeline-row time').first().getAttribute('datetime'), '1873');
+    await assertAccessible(page, 'macro');
+    await page.locator('.thesis-drawer summary').click();
+    assert.equal(await page.locator('.thesis-drawer[open]').count(), 1);
+    await assertAccessible(page, 'macro (drawer open)');
+    await page.setViewportSize({ width: 375, height: 812 });
+    await assertNoHorizontalOverflow(page, 'macro mobile');
+
     assert.deepEqual(errors, [], `Hub E2E errors: ${errors.join('; ')}`);
     await page.close();
 
-    // 4. Ghost embed.js integration on both subfolders
+    // 5. Ghost embed.js integration across all subfolders
     await testGhostEmbed(context, baseUrl, 'fuites', 3);
+    await testGhostEmbed(context, baseUrl, 'macro', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
 
-    console.log('E2E PASS: hub + /fuites/ (13 entries) + /secu/ (16 entries, 12 ledgers) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
+    console.log('E2E PASS: hub + /fuites/ (13) + /macro/ (26) + /secu/ (16) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
   } finally {
     await context.close();
     server.close();

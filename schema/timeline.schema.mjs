@@ -11,6 +11,7 @@ export const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 export const VALID_METRIC_FORMATS = ['count', 'number', 'compact', 'currency_eur', 'currency_usd', 'percent'];
 export const VALID_METRIC_AGGREGATIONS = ['count', 'sum', 'max', 'latest'];
+export const VALID_SOURCE_KINDS = ['official', 'press', 'technical', 'legal', 'academic'];
 
 export const ConfigSchema = z.object({
   title: z.string().min(1),
@@ -44,7 +45,7 @@ export const SourceSchema = z.object({
   publishedDate: z.string().nullable(),
   url: z.string(),
   archiveUrl: z.string().nullable(),
-  kind: z.enum(['official', 'press', 'technical', 'legal']).nullable(),
+  kind: z.enum(VALID_SOURCE_KINDS).nullable(),
 });
 
 export const LedgerSchema = z.object({
