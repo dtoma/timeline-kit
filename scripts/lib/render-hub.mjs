@@ -45,7 +45,7 @@ export function buildHubHtml(siteConfig, builtTimelines) {
         </div>
         <h2 class="hub-card-title"><a href="${escHtml(slug)}/">${escHtml(config.title)}</a></h2>
         ${config.subtitle ? `<p class="hub-card-sub">${escHtml(config.subtitle)}</p>` : ''}
-        <div class="hub-stats">${metricsHtml}</div>
+        ${metricsHtml ? `<div class="hub-stats">${metricsHtml}</div>` : ''}
         <div class="hub-card-actions">
           <a class="btn btn-accent btn-sm" href="${escHtml(slug)}/" style="text-decoration:none;">Open timeline →</a>
           <a class="dateline-link" href="${escHtml(slug)}/widget.html">Widget</a>

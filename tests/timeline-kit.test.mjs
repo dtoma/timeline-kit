@@ -121,11 +121,13 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
 
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('53%'));
+  assert.equal(indexHtml.includes('class="scoreboard"'), false);
   assert.ok(indexHtml.includes('class="thesis-box"'));
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="surplus"'));
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="deficit"'));
   assert.ok(indexHtml.includes('Fiscal snapshot'));
   assert.ok(indexHtml.includes('<h3>Key studies &amp; further reading</h3>'));
+  assert.ok(indexHtml.includes('<h3>Modern research &amp; reform paths (upgrading the 1945 model)</h3>'));
   assert.ok(indexHtml.includes('<ul><li>'));
   assert.equal(indexHtml.includes('data-thread-pill'), false);
 
@@ -136,7 +138,7 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
 
   const rssXml = buildRssXml(timeline);
   assert.equal((rssXml.match(/<item>/g) || []).length, 16);
-  assert.ok(widget.scoreboard.some((s) => s.key === 'cotisations_pct' && s.value === 53));
+  assert.equal(widget.scoreboard.length, 0);
 });
 
 test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and commits metrics.csv atomically', async () => {

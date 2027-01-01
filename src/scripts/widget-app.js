@@ -60,7 +60,7 @@
         <div class="widget-title"><a href="${UI.escHtml(linkPrefix)}" target="_blank" rel="noopener noreferrer">${UI.escHtml(W.title)}</a></div>
       </div>
     </div>
-    <div class="widget-stats">${statsHtml}</div>
+    ${statsHtml ? `<div class="widget-stats">${statsHtml}</div>` : ''}
     <ul class="widget-list">${itemsHtml}</ul>
     <div class="widget-foot">
       <span style="color:var(--ink-muted)">Latest ${shownCount} event${shownCount === 1 ? '' : 's'}</span>

@@ -146,7 +146,7 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
       </div>
       <div class="entry-body">
         ${config.aboutMd ? renderMarkdown(config.aboutMd) : ''}
-        ${config.methodologyMd ? `<h3 style="font-family:var(--font-serif);margin-top:18px;">Scoreboard methodology</h3>${renderMarkdown(config.methodologyMd)}` : ''}
+        ${config.methodologyMd ? `<h3 style="font-family:var(--font-serif);margin-top:18px;">Methodology</h3>${renderMarkdown(config.methodologyMd)}` : ''}
       </div>
     </div>
   </div>
