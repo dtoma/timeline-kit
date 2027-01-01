@@ -318,6 +318,67 @@ button {
 }
 
 /* --------------------------------------------------------------------------
+   Editorial Thesis Callout (optional per-timeline lead argument)
+   -------------------------------------------------------------------------- */
+.thesis-box {
+  max-width: 780px;
+  margin: 28px auto 0;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+  box-shadow: var(--shadow-card);
+}
+
+.thesis-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.thesis-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.thesis-more {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.thesis-more:hover,
+.thesis-more:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.thesis-body {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.thesis-body p:first-child {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 1.52;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
    Alternating Editorial Spine Timeline
    -------------------------------------------------------------------------- */
 .timeline-stage {
@@ -1149,6 +1210,11 @@ button {
 
   .scoreboard-item:last-child {
     border-bottom: none;
+  }
+
+  .thesis-box {
+    margin-top: 20px;
+    padding: 16px 16px;
   }
 
   .entry-card {

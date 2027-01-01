@@ -101,6 +101,19 @@ export function buildIndexHtml(timeline, { hubUrl = '' } = {}) {
   ${scoreboardHtml}
 
   <main class="container">
+    ${
+      config.thesisMd
+        ? `<aside class="thesis-box" aria-label="Editorial thesis">
+      <div class="thesis-head">
+        <span class="thesis-kicker">Editorial thesis</span>
+        <button type="button" class="thesis-more" data-open-modal="about-modal">Key studies &amp; methodology →</button>
+      </div>
+      <div class="entry-body thesis-body">
+        ${renderMarkdown(config.thesisMd, timeline.glossary)}
+      </div>
+    </aside>`
+        : ''
+    }
     <section class="timeline-stage" aria-label="Timeline events">
       <div id="timeline-spine" class="timeline-spine">
         ${spineHtml}

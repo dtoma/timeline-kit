@@ -185,9 +185,10 @@ async function runHubSuite(browser, hubDir) {
     await page.locator('.glossary-term').first().click();
     assert.equal(await page.locator('#info-popover').isVisible(), true);
 
-    // 3. /secu/ timeline (French Social Security 1944-2026 with Fiscal Ledgers)
+    // 3. /secu/ timeline (French Social Security 1944-2026 with Fiscal Ledgers & Thesis)
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/secu/`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('.thesis-box').count(), 1);
     assert.equal(await page.locator('.timeline-row').count(), 16);
     assert.equal(await page.locator('.entry-card.is-ledger').count(), 4);
     assert.equal(await page.locator('.ledger-box').count(), 12);

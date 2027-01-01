@@ -16,6 +16,7 @@ export interface TimelineConfig {
   authorUrl?: string;
   aboutMd?: string;
   methodologyMd?: string;
+  thesisMd?: string;
   widgetDefaultLimit: number;
 }
 

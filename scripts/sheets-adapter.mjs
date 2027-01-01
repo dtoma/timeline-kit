@@ -59,6 +59,7 @@ export function compileTimeline(rawTabs, opts = {}) {
     authorUrl: cfgMap.author_url || undefined,
     aboutMd: cfgMap.about_md || undefined,
     methodologyMd: cfgMap.methodology_md || undefined,
+    thesisMd: cfgMap.thesis_md || undefined,
     widgetDefaultLimit: Math.max(1, Math.min(50, Number(cfgMap.widget_default_limit) || 5)),
   };
 

@@ -121,6 +121,7 @@ test('timelines/secu validates chronological asc sort, fiscal ledger snapshots, 
 
   const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
   assert.ok(indexHtml.includes('53%'));
+  assert.ok(indexHtml.includes('class="thesis-box"'));
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="surplus"'));
   assert.ok(indexHtml.includes('class="ledger-box" data-ledger-status="deficit"'));
   assert.ok(indexHtml.includes('Fiscal snapshot'));
