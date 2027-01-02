@@ -205,14 +205,14 @@ test('timelines/macro validates 41 chronological entries, Consensus/Divergence/O
   assert.equal((rssXml.match(/<item>/g) || []).length, 41);
 });
 
-test('timelines/atom validates 29 chronological entries, Outlook cards, thesis drawer, and RSS', async () => {
+test('timelines/atom validates 31 chronological entries, Outlook cards, thesis drawer, and RSS', async () => {
   const raw = await readTabs('timelines/atom');
   const { timeline, widget, errors, warnings } = compileTimeline(raw, { localDir: 'timelines/atom' });
 
   assert.deepEqual(errors, []);
   assert.deepEqual(warnings, []);
   assert.deepEqual(validateTimeline(timeline), []);
-  assert.equal(timeline.entries.length, 29);
+  assert.equal(timeline.entries.length, 31);
   assert.equal(timeline.entries[0].date, '1945-10-18');
   assert.equal(timeline.entries.at(-1).date, '2027-04-11');
   assert.ok(timeline.entries.some((e) => e.id === '1974-03-06-messmer-plan'));
@@ -221,6 +221,8 @@ test('timelines/atom validates 29 chronological entries, Outlook cards, thesis d
   assert.ok(timeline.entries.some((e) => e.id === '2021-10-25-rte-energy-futures-2050'));
   assert.ok(timeline.entries.some((e) => e.id === '2024-06-20-iter-fusion-reset-vs-private-boom'));
   assert.ok(timeline.entries.some((e) => e.id === '2025-11-15-renewables-boom-grid-and-negative-prices'));
+  assert.ok(timeline.entries.some((e) => e.id === '2026-02-11-localized-solar-heat-pumps-and-resilience'));
+  assert.ok(timeline.entries.some((e) => e.id === '2026-07-13-germany-energiewende-dunkelflaute-test'));
   assert.ok(timeline.entries.some((e) => e.id === '2026-12-03-smr-shakeout-nuward-naarea-france-2030'));
   assert.ok(timeline.entries.some((e) => e.id === '2026-12-10-edf-epr2-fid-72-8b'));
   assert.ok(timeline.entries.some((e) => e.id === '2027-04-11-energy-lfi-melenchon-100-renewables'));
@@ -234,7 +236,7 @@ test('timelines/atom validates 29 chronological entries, Outlook cards, thesis d
   assert.equal(widget.scoreboard.length, 0);
 
   const rssXml = buildRssXml(timeline);
-  assert.equal((rssXml.match(/<item>/g) || []).length, 29);
+  assert.equal((rssXml.match(/<item>/g) || []).length, 31);
 });
 
 test('apps-script/publish.gs enforces @OnlyCurrentDoc, strips drafts/inbox, and commits metrics.csv atomically', async () => {
