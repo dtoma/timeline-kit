@@ -2,7 +2,7 @@
  * Minimalist Broadsheet Hub Directory Page Renderer (public/index.html)
  */
 
-import { escHtml, formatMetric } from './format.mjs';
+import { escHtml, formatMetric, renderMarkdown } from './format.mjs';
 import { fontsHeadTags } from './render-card.mjs';
 
 function renderHubCard({ slug, timeline }, defaultLocale, headingTag = 'h2') {
@@ -54,12 +54,15 @@ export function buildHubHtml(siteConfig, builtTimelines) {
       if (items.length === 0) continue;
       const colId = col.id || 'group';
       const countLabel = `${items.length} ${items.length === 1 ? 'timeline' : 'timelines'}`;
+      const synthesisHtml = col.synthesisMd
+        ? `\n      <div class="hub-synthesis">${renderMarkdown(col.synthesisMd)}</div>`
+        : '';
       sections.push(`<section class="hub-section" id="collection-${escHtml(colId)}" aria-labelledby="heading-${escHtml(colId)}">
       <div class="hub-section-header">
         <span class="hub-section-kicker">${escHtml(countLabel)}</span>
         <h2 id="heading-${escHtml(colId)}" class="hub-section-title">${escHtml(col.title || colId)}</h2>
         ${col.subtitle ? `<p class="hub-section-sub">${escHtml(col.subtitle)}</p>` : ''}
-      </div>
+      </div>${synthesisHtml}
       <div class="hub-grid">
         ${items.map((item) => renderHubCard(item, locale, 'h3')).join('\n        ')}
       </div>

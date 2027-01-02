@@ -181,6 +181,7 @@ async function runHubSuite(browser, hubDir) {
     assert.equal(expectedHubCount, 12);
     assert.equal(await page.locator('.hub-section').count(), 2);
     assert.equal(await page.locator('#collection-election-2027 .hub-card').count(), 11);
+    assert.equal(await page.locator('#collection-election-2027 .hub-synthesis').count(), 1);
     assert.equal(await page.locator('#collection-investigations .hub-card').count(), 1);
     assert.equal(await page.locator('footer').count(), 0);
     assert.equal(await page.locator('dialog').count(), 0);

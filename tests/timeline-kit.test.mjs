@@ -396,7 +396,13 @@ test('buildHubHtml supports grouped collections (h1->h2->h3) and backward-compat
       subtitle: 'Hub subtitle',
       locale: 'en-US',
       collections: [
-        { id: 'election-2027', title: '2027 French Presidential Election', subtitle: 'Election group', slugs: ['secu', 'macro'] },
+        {
+          id: 'election-2027',
+          title: '2027 French Presidential Election',
+          subtitle: 'Election group',
+          synthesisMd: '### Summary\n\nCross-cutting findings.\n\n- **Camp A:** Plan summary.',
+          slugs: ['secu', 'macro'],
+        },
         { id: 'investigations', title: 'Other Investigations', subtitle: 'Standalone', slugs: ['fuites'] },
       ],
     },
@@ -404,6 +410,9 @@ test('buildHubHtml supports grouped collections (h1->h2->h3) and backward-compat
   );
 
   assert.ok(groupedHtml.includes('id="collection-election-2027"'));
+  assert.ok(groupedHtml.includes('class="hub-synthesis"'));
+  assert.ok(groupedHtml.includes('<h3>Summary</h3>'));
+  assert.ok(groupedHtml.includes('<li><strong>Camp A:</strong> Plan summary.</li>'));
   assert.ok(groupedHtml.includes('id="collection-investigations"'));
   assert.ok(groupedHtml.includes('id="collection-other"'));
   assert.ok(groupedHtml.indexOf('href="secu/"') < groupedHtml.indexOf('href="macro/"'));
