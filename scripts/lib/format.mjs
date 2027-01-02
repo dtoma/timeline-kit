@@ -162,20 +162,24 @@ export function applyGlossary(html, glossary) {
       if (skipDepth > 0 || !tok.trim()) return tok;
 
       let out = tok;
+      const replacements = [];
       for (const { phrase, item } of matchers) {
         if (usedTerms.has(item.term)) continue;
         const re = new RegExp(`(^|[\\s('’"«(])(${escapeRegExp(phrase)})(?=$|[\\s.,;:!?)'’"»])`, 'i');
         if (re.test(out)) {
           usedTerms.add(item.term);
           const defPlain = item.definitionMd.replace(/\*\*/g, '');
-          out = out.replace(
-            re,
-            (_, prefix, matched) =>
-              `${prefix}<button type="button" class="glossary-term" data-term="${escHtml(item.term)}" data-definition="${escHtml(defPlain)}" data-url="${escHtml(item.url || '')}">${matched}</button>`
-          );
+          const token = `\u0000GLOSS${replacements.length}\u0000`;
+          out = out.replace(re, (_, prefix, matched) => {
+            replacements.push(
+              `<button type="button" class="glossary-term" data-term="${escHtml(item.term)}" data-definition="${escHtml(defPlain)}" data-url="${escHtml(item.url || '')}">${matched}</button>`
+            );
+            return `${prefix}${token}`;
+          });
         }
       }
-      return out;
+      if (replacements.length === 0) return out;
+      return out.replace(/\u0000GLOSS(\d+)\u0000/g, (_, idx) => replacements[Number(idx)]);
     })
     .join('');
 }

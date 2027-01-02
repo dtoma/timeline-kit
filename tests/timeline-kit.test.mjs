@@ -357,10 +357,20 @@ test('all 8 new 2027 election timelines compile cleanly with Outlook cards and v
     assert.ok(indexHtml.includes('<details class="thesis-drawer">'), `${slug} missing thesis drawer`);
     assert.ok(indexHtml.includes('data-entry-kind="outlook"'), `${slug} missing outlook card styling`);
     assert.equal(indexHtml.includes('<footer'), false, `${slug} should remain minimalist without footer`);
+    assert.equal(/data-definition="[^"]*<button/i.test(indexHtml), false, `${slug} contains nested glossary button inside data-definition`);
 
     const rssXml = buildRssXml(timeline);
     assert.equal((rssXml.match(/<item>/g) || []).length, timeline.entries.length, `${slug} RSS item count mismatch`);
   }
+});
+
+test('applyGlossary never injects a button inside another term data-definition attribute', () => {
+  const html = renderMarkdown('Arcom oversees TNT licenses.', [
+    { term: 'Arcom', aliases: [], definitionMd: 'Regulator overseeing TNT licenses.', url: 'https://example.org/arcom' },
+    { term: 'TNT', aliases: [], definitionMd: 'Digital terrestrial television.', url: 'https://example.org/tnt' },
+  ]);
+  assert.equal(/data-definition="[^"]*<button/i.test(html), false);
+  assert.equal((html.match(/<button\b/g) || []).length, 2);
 });
 
 test('buildHubHtml supports grouped collections (h1->h2->h3) and backward-compatible flat layout', () => {
