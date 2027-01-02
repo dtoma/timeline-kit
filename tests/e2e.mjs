@@ -281,7 +281,7 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/atom/`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('.thesis-box').count(), 1);
-    assert.equal(await page.locator('.timeline-row').count(), 31);
+    assert.equal(await page.locator('.timeline-row').count(), 32);
     assert.equal(await page.locator('.entry-card[data-entry-kind="outlook"]').count(), 5);
     assert.equal(await page.locator('.timeline-row[data-entry-kind="outlook"]').count(), 5);
     assert.equal(await page.locator('footer').count(), 0);
@@ -303,7 +303,7 @@ async function runHubSuite(browser, hubDir) {
     await testGhostEmbed(context, baseUrl, 'macro', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
 
-    console.log('E2E PASS: hub + /atom/ (31) + /fuites/ (19) + /macro/ (41) + /secu/ (19) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
+    console.log('E2E PASS: hub + /atom/ (32) + /fuites/ (19) + /macro/ (41) + /secu/ (19) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
   } finally {
     await context.close();
     server.close();
