@@ -176,17 +176,31 @@ export async function buildAllTimelines({ timelinesDir = 'timelines', out = 'pub
   }
 
   await fs.writeFile(path.join(out, 'index.html'), buildHubHtml(siteConfig, built), 'utf8');
+  const collectionBySlug = new Map();
+  const collectionsMeta = Array.isArray(siteConfig.collections)
+    ? siteConfig.collections.map((c) => {
+        for (const s of c.slugs || []) collectionBySlug.set(s, c.id);
+        return {
+          id: c.id,
+          title: c.title,
+          subtitle: c.subtitle || null,
+          slugs: (c.slugs || []).filter((s) => built.some((b) => b.slug === s)),
+        };
+      })
+    : [];
   const directoryIndex = {
     generatedAt: new Date().toISOString(),
     title: siteConfig.title,
     subtitle: siteConfig.subtitle,
     siteUrl: siteConfig.siteUrl || null,
+    ...(collectionsMeta.length > 0 ? { collections: collectionsMeta } : {}),
     timelines: built.map(({ slug, timeline }) => ({
       slug,
       path: `${slug}/`,
       title: timeline.config.title,
       subtitle: timeline.config.subtitle || null,
       accentColor: timeline.config.accentColor,
+      collection: collectionBySlug.get(slug) || null,
       entryCount: timeline.entries.length,
       dateRange: timeline.stats.dateRange,
       metrics: timeline.stats.metrics,

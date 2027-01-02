@@ -8,6 +8,7 @@ import vm from 'node:vm';
 import { validateTimeline } from '../schema/timeline.schema.mjs';
 import { parseCsv, parseDate, parseNumber } from '../scripts/lib/csv.mjs';
 import { aggregateMetric, formatLedgerAmount, formatMetric, renderMarkdown } from '../scripts/lib/format.mjs';
+import { buildHubHtml } from '../scripts/lib/render-hub.mjs';
 import { buildEntryPermalinkHtml, buildIndexHtml, buildRssXml } from '../scripts/lib/render-pages.mjs';
 import { buildWidgetHtml } from '../scripts/lib/render-widget.mjs';
 import { createTimelineScaffold } from '../scripts/new-timeline.mjs';
@@ -330,4 +331,76 @@ test('new-timeline scaffold generates valid minimalist CSVs (with and without le
   } finally {
     await fs.rm(tmpBase, { recursive: true, force: true });
   }
+});
+
+test('all 8 new 2027 election timelines compile cleanly with Outlook cards and verified English Wikipedia section links', async () => {
+  const slugs = ['prod', 'overton', 'logement', 'ecole', 'instit', 'defense', 'sante', 'immig'];
+  for (const slug of slugs) {
+    const dir = path.join('timelines', slug);
+    const raw = await readTabs(dir);
+    const { timeline, errors, warnings } = compileTimeline(raw, { localDir: dir });
+
+    assert.deepEqual(errors, [], `${slug} compile errors`);
+    assert.deepEqual(warnings, [], `${slug} compile warnings`);
+    assert.deepEqual(validateTimeline(timeline), [], `${slug} schema errors`);
+    assert.ok(timeline.entries.length >= 15, `${slug} expected >= 15 entries, got ${timeline.entries.length}`);
+
+    const outlookCount = timeline.entries.filter((e) => /^Outlook\s*·/i.test(e.entity || '')).length;
+    assert.equal(outlookCount, 5, `${slug} expected 5 Outlook cards, got ${outlookCount}`);
+
+    const wikiRefLinks = timeline.entries
+      .flatMap((e) => e.sources)
+      .filter((s) => s.kind === 'reference' && s.url.includes('en.wikipedia.org/wiki/') && s.url.includes('#'));
+    assert.ok(wikiRefLinks.length >= 8, `${slug} expected >= 8 Wikipedia #section reference links, got ${wikiRefLinks.length}`);
+
+    const indexHtml = buildIndexHtml(timeline, { hubUrl: '../' });
+    assert.ok(indexHtml.includes('<details class="thesis-drawer">'), `${slug} missing thesis drawer`);
+    assert.ok(indexHtml.includes('data-entry-kind="outlook"'), `${slug} missing outlook card styling`);
+    assert.equal(indexHtml.includes('<footer'), false, `${slug} should remain minimalist without footer`);
+
+    const rssXml = buildRssXml(timeline);
+    assert.equal((rssXml.match(/<item>/g) || []).length, timeline.entries.length, `${slug} RSS item count mismatch`);
+  }
+});
+
+test('buildHubHtml supports grouped collections (h1->h2->h3) and backward-compatible flat layout', () => {
+  const makeItem = (slug, title, accentColor) => ({
+    slug,
+    timeline: {
+      config: { title, subtitle: `${title} sub`, locale: 'en-US', accentColor },
+      metrics: [],
+      stats: { dateRange: { earliest: '1950-01-01', latest: '2027-04-11' }, metrics: {} },
+    },
+  });
+
+  const built = [
+    makeItem('macro', 'Macroeconomic Consensus', '#1F4B8F'),
+    makeItem('secu', 'Social Security', '#8B1E1E'),
+    makeItem('fuites', 'French Public-Service Breaches', '#333333'),
+    makeItem('extra', 'Unassigned Timeline', '#445566'),
+  ];
+
+  const groupedHtml = buildHubHtml(
+    {
+      title: 'Investigative Timelines',
+      subtitle: 'Hub subtitle',
+      locale: 'en-US',
+      collections: [
+        { id: 'election-2027', title: '2027 French Presidential Election', subtitle: 'Election group', slugs: ['secu', 'macro'] },
+        { id: 'investigations', title: 'Other Investigations', subtitle: 'Standalone', slugs: ['fuites'] },
+      ],
+    },
+    built
+  );
+
+  assert.ok(groupedHtml.includes('id="collection-election-2027"'));
+  assert.ok(groupedHtml.includes('id="collection-investigations"'));
+  assert.ok(groupedHtml.includes('id="collection-other"'));
+  assert.ok(groupedHtml.indexOf('href="secu/"') < groupedHtml.indexOf('href="macro/"'));
+  assert.ok(groupedHtml.includes('<h2 id="heading-election-2027" class="hub-section-title">2027 French Presidential Election</h2>'));
+  assert.ok(groupedHtml.includes('<h3 class="hub-card-title"><a href="secu/">Social Security</a></h3>'));
+
+  const flatHtml = buildHubHtml({ title: 'Investigative Timelines', locale: 'en-US' }, built);
+  assert.equal(flatHtml.includes('class="hub-section"'), false);
+  assert.ok(flatHtml.includes('<h2 class="hub-card-title"><a href="macro/">Macroeconomic Consensus</a></h2>'));
 });

@@ -10,6 +10,7 @@ export const SOURCE_KIND_LABELS = {
   technical: 'Technical',
   legal: 'Legal',
   academic: 'Academic',
+  reference: 'Reference',
 };
 
 const FAVICON_SVG =

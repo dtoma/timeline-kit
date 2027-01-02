@@ -178,6 +178,10 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('.hub-card').count(), expectedHubCount);
+    assert.equal(expectedHubCount, 12);
+    assert.equal(await page.locator('.hub-section').count(), 2);
+    assert.equal(await page.locator('#collection-election-2027 .hub-card').count(), 11);
+    assert.equal(await page.locator('#collection-investigations .hub-card').count(), 1);
     assert.equal(await page.locator('footer').count(), 0);
     assert.equal(await page.locator('dialog').count(), 0);
     await assertAccessible(page, 'hub');
@@ -294,16 +298,36 @@ async function runHubSuite(browser, hubDir) {
     await page.setViewportSize({ width: 375, height: 812 });
     await assertNoHorizontalOverflow(page, 'atom mobile');
 
+    // 6. All 8 new 2027 election timelines
+    const newSlugs = ['prod', 'overton', 'logement', 'ecole', 'instit', 'defense', 'sante', 'immig'];
+    for (const slug of newSlugs) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(`${baseUrl}/${slug}/`, { waitUntil: 'domcontentloaded' });
+      assert.equal(await page.locator('.thesis-box').count(), 1, `${slug} missing thesis-box`);
+      const rowCount = await page.locator('.timeline-row').count();
+      assert.ok(rowCount >= 15, `${slug} expected >= 15 rows, got ${rowCount}`);
+      assert.equal(await page.locator('.entry-card[data-entry-kind="outlook"]').count(), 5, `${slug} expected 5 outlook cards`);
+      assert.equal(await page.locator('footer').count(), 0, `${slug} should have no footer`);
+      assert.equal(await page.locator('dialog').count(), 0, `${slug} should have no dialog`);
+      await assertAccessible(page, slug);
+      await page.locator('.thesis-drawer summary').click();
+      assert.equal(await page.locator('.thesis-drawer[open]').count(), 1, `${slug} drawer did not open`);
+      await assertAccessible(page, `${slug} (drawer open)`);
+      await page.setViewportSize({ width: 375, height: 812 });
+      await assertNoHorizontalOverflow(page, `${slug} mobile`);
+    }
+
     assert.deepEqual(errors, [], `Hub E2E errors: ${errors.join('; ')}`);
     await page.close();
 
-    // 6. Ghost embed.js integration across all subfolders
+    // 7. Ghost embed.js integration across core + sample new subfolders
     await testGhostEmbed(context, baseUrl, 'atom', 3);
     await testGhostEmbed(context, baseUrl, 'fuites', 3);
     await testGhostEmbed(context, baseUrl, 'macro', 3);
     await testGhostEmbed(context, baseUrl, 'secu', 3);
+    await testGhostEmbed(context, baseUrl, 'prod', 3);
 
-    console.log('E2E PASS: hub + /atom/ (32) + /fuites/ (19) + /macro/ (41) + /secu/ (19) — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
+    console.log('E2E PASS: grouped hub (11+1=12) + all 12 timelines — minimalist chrome, mobile 375px, WCAG 2.1 AA light+dark, Ghost embeds');
   } finally {
     await context.close();
     server.close();

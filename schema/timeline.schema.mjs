@@ -11,7 +11,7 @@ export const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 export const VALID_METRIC_FORMATS = ['count', 'number', 'compact', 'currency_eur', 'currency_usd', 'percent'];
 export const VALID_METRIC_AGGREGATIONS = ['count', 'sum', 'max', 'latest'];
-export const VALID_SOURCE_KINDS = ['official', 'press', 'technical', 'legal', 'academic'];
+export const VALID_SOURCE_KINDS = ['official', 'press', 'technical', 'legal', 'academic', 'reference'];
 
 export const ConfigSchema = z.object({
   title: z.string().min(1),

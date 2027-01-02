@@ -1113,11 +1113,57 @@ button {
 /* --------------------------------------------------------------------------
    Multi-Timeline Hub Directory
    -------------------------------------------------------------------------- */
+.hub-section {
+  padding: 36px 0 12px;
+}
+
+.hub-section:last-of-type {
+  padding-bottom: 64px;
+}
+
+.hub-section-header {
+  border-bottom: 2px solid var(--rule-strong);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+}
+
+.hub-section-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.hub-section-title {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+.hub-section-sub {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 15px;
+  color: var(--ink-secondary);
+}
+
 .hub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 24px;
   padding: 40px 0 72px;
+}
+
+.hub-section .hub-grid {
+  padding: 0 0 28px;
 }
 
 .hub-card {

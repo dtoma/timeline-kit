@@ -1,0 +1,38 @@
+key,value,notes
+title,"Education, Meritocracy & Social Mobility in France (1959–2027)",Main broadsheet title & RSS title
+subtitle,"From the Debré pact and the collège unique to the 80% baccalauréat, PISA 2025, and the 2027 election—did massification lift social mobility, or lock in a two-tier school system?",Editorial deck displayed beneath the masthead
+locale,en-US,BCP-47 locale for date & number formatting
+accent_color,#1E3F66,Deep academic navy accent (#RRGGBB)
+default_sort,asc,Chronological order (1959 -> 2027) to trace the reform and outcomes arc
+site_url,https://timelines.dpmt.blog/ecole,Public URL of this timeline subfolder
+author_name,dtoma,Author or publication name
+author_url,https://dpmt.blog,Link to main Ghost blog or profile
+thesis_md,"**Between 1959 and 2025, France expanded schooling from an elite track into a near-universal system—yet OECD data show family background still weighs more heavily on French student scores than in most Western European peers.**
+
+## Three structural tensions
+
+- **Massification without equal outcomes:** Compulsory schooling rose to 16 (1959), the *collège unique* ended early tracking (1975), and the cohort *baccalauréat* rate jumped from **4.4% (1946)** and **~29% (1985)** to **80.1% (2025)**. Yet in **PISA 2025**, France dropped to **458** in math (−37 vs. 2018) and **456** in reading, with **36%** of 15-year-olds below basic math proficiency and a **100-point** science gap by socioeconomic status (vs. **85** OECD avg).
+- **Teacher pay & status erosion:** Starting pay fell from roughly **2.3× SMIC** in the early 1980s to **~1.2× SMIC** by 2022, with an estimated **15–25%** constant-euro loss over 20 years (Senate, 2021). In the OECD's Sept 2026 *Education at a Glance*, only **26.6%** of French lower-secondary teachers said they were satisfied with their salaries (vs. **38.7%** OECD avg)—even as **23%** of secondary teachers are aged 55+.
+- **The public vs. private-under-contract duality:** Forged by the **1959 Debré Act** and stabilized after **1984's *École libre* march**, state-funded private schools educate a large share of pupils with minimal social mix: mean **IPS** for *collégiens* stands at **121** in *privé sous contrat* vs. **101** in public schools (**74** in REP+), and fewer than **1%** of private-under-contract *collèges* fall below IPS 90.
+
+## Where the evidence warns against simple slogans
+
+- **Money alone does not explain the slide:** Total domestic education spending reached **€197.1B** in 2024 (**6.8% of GDP**, DEPP), and government spending on primary–tertiary schooling (**4.5% of GDP**, initial funds) sits above the **4.0% OECD average**. France faces an **allocation, status, and governance** problem as much as a budget one.
+- **Demographic tailwind vs. fiscal pressure:** Pupil numbers fell by **~160,000** in Sept 2026 and are projected to fall by another **180,000** in Sept 2027—opening a rare chance to shrink classes without mass hiring, *if* the State resists reclaiming every freed post to trim deficits.
+
+## How to read this timeline
+
+- Standard cards trace France's statutory reforms, protests, teacher-pay arc, and international benchmarks from **1959 to Sept 2026**.
+- **Outlook** cards (dashed border) test the **2027 baseline** and major presidential platforms ahead of the **11 April 2027** first round. See also the companion [Productivity & Competitiveness](https://timelines.dpmt.blog/prod/) and [Macroeconomic Consensus (1873–2027)](https://timelines.dpmt.blog/macro/) timelines for the skills, growth, and fiscal-constraint context.",Editorial thesis and reading guide above the timeline spine
+about_md,"This timeline traces nearly seven decades of French education policy—from the 1959 Berthoin–Debré framework to the September 2026 OECD *PISA 2025* and *Education at a Glance 2026* releases—to evaluate meritocracy, social mobility, and school governance ahead of the 2027 presidential election.
+
+### Key primary audits & references
+
+- **OECD**, [*PISA 2025 Results (Volume I): France*](https://www.oecd.org/en/publications/pisa-2025-results-volume-i-country-notes_2d4ff9ea-en/france_6d229453-en.html) (Sept 8, 2026), [*Education at a Glance 2026: France*](https://www.oecd.org/en/publications/education-at-a-glance-2026_c0e523a9-en/france_c75b2cc7-en.html) (Sept 29, 2026), [*PISA 2022 Results: France*](https://www.oecd.org/en/publications/pisa-2022-results-volume-i-and-ii-country-notes_ed6fbcc5-en/france_8008535b-en.html) (Dec 5, 2023), and [*Knowledge and Skills for Life (PISA 2000)*](https://www.oecd.org/en/publications/2001/12/knowledge-and-skills-for-life_g1gh26ba.html) (Dec 4, 2001).
+- **DEPP / Ministry of National Education**, [*L'Éducation nationale en chiffres — édition 2026*](https://www.education.gouv.fr/depp/l-education-nationale-en-chiffres-edition-2026-505326) (Aug 25, 2026), [*IPS des collèges*](https://data.education.gouv.fr/pages/dev-ips-colleges/), and [*PISA 2025 note*](https://www.education.gouv.fr/sites/default/files/document/pisa-2025-une-baisse-des-r-sultats-commune-l-ocde-un-rel-vement-poursuivre-520338.pdf) (Sept 2026).
+- **Cour des comptes**, [*L'éducation prioritaire : une politique publique à repenser*](https://www.ccomptes.fr/sites/default/files/2025-03/20250506-Leducation-prioritaire-une-politique-publique-a-repenser.pdf) (2025) & [*NEB 2024 — Enseignement scolaire*](https://www.ccomptes.fr/sites/default/files/2025-04/NEB-2024-Enseignement-scolaire.pdf) (April 2025).
+- **Parliament & INSEE**, **Assemblée nationale** [*Rapport Vannier–Weissberg sur le financement public de l'enseignement privé sous contrat*](https://www.assemblee-nationale.fr/dyn/16/rapports/cion-cedu/l16b2423_rapport-information) (April 2, 2024), **Sénat** [*Rapport Longuet — Enseignement scolaire*](https://www.senat.fr/rap/l21-163-314/l21-163-3141.pdf) (Nov 2021), **INSEE** [*Cohort baccalauréat rate*](https://www.insee.fr/fr/statistiques/2383585), and **Godin & Hindriks** [*Social Mobility in PISA*](https://www.insee.fr/en/statistiques/fichier/3546955/499_Godin-Hindriks-EN.pdf) (2018).
+- **2027 election trackers:** **Repère 2027**, [*École — programmes 2027*](https://repere2027.fr/programmes/ecole/) (Dec 2026) and **VersLeHaut**, [*Jeunesse, éducation et famille*](https://verslehaut.org/jeunesse-education-et-famille-que-proposent-les-candidats-en-2027/) (Oct 30, 2026).
+- **Companion timelines:** [Productivity & Competitiveness](https://timelines.dpmt.blog/prod/) and [Macroeconomic Consensus (1873–2027)](https://timelines.dpmt.blog/macro/).",Markdown shown inside the collapsed studies drawer
+methodology_md,"Every entry cites primary French legislation (Légifrance, Vie publique, Assemblée nationale, Senate), statistical agencies (DEPP, INSEE), independent audits (Cour des comptes), or OECD reports (PISA, *Education at a Glance*), paired with verified English Wikipedia section links for structural background. Where definitions differ—such as **domestic education spending (6.8% of GDP, DEPP 2024)** vs. **government primary-to-tertiary spending (4.5% of GDP, OECD EAG 2026)**, or **PISA 2022 vs. 2025 focal domains**—sources and scope are stated explicitly. Candidate Outlook cards present verified stances as of January 2027 in strictly neutral, steelmanned form and distinguish dated 2026 declarations from un-updated 2022 manifestos.",Methodology note shown inside the collapsed studies drawer
+widget_default_limit,5,Default number of entries shown in the Ghost embeddable widget

@@ -1,0 +1,38 @@
+key,value,notes
+title,Public Hospitals & Medical Deserts in France (1958–2027),Main broadsheet title & RSS title
+subtitle,"From the 1958 CHU revolution and the 1971 numerus clausus cap to T2A billing, bed closures, emergency-room strain, and the battle over doctor installation.",Editorial deck displayed beneath the masthead
+locale,en-US,BCP-47 locale for date & number formatting
+accent_color,#19544C,Archival deep clinical teal-green accent (#RRGGBB)
+default_sort,asc,Chronological order (1958 -> 2027) to follow the hospital and workforce arc
+site_url,https://timelines.dpmt.blog/sante,Public URL of this timeline subfolder
+author_name,dtoma,Author or publication name
+author_url,https://dpmt.blog,Link to main Ghost blog or profile
+thesis_md,"**France's care-delivery crisis is not a sudden collapse—it is the delayed bill for a 50-year doctor-supply lag, two decades of activity-based hospital billing, and an unresolved standoff over where doctors must practice.**
+
+## Three structural bottlenecks
+
+- **The 50-year doctor-supply lag (1971–2035):** After student enrollments doubled in the 1960s, France imposed a strict *numerus clausus* in 1971 and cut it to ~**3,500 seats in 1994**. Even after abolishing the cap in July 2019 (replaced by PASS/LAS in 2020), a **9–11+ year training pipeline** means extra graduates will not materially lift active GP density until the **mid-2030s** (DREES ProMédI: 133 → 143 in 2035 → 160 in 2040).
+- **T2A billing, bed closures, and ER overflow:** Rolling out fee-for-case hospital billing (**T2A**, 2004–2008) rewarded high-volume surgery and outpatient turnover while squeezing fixed standby capacity and smaller hospitals. Full-time inpatient beds dropped **47,700 between end-2013 and end-2025** (412,800 → **365,100**, DREES), partly offset by day-care places (**94,200**). As primary-care access tightened, **ER visits doubled from 10M (1996) to 20.8–22M/yr**, with **21%** of patients arriving because they could not find a GP elsewhere.
+- **Average supply hides geography:** France still has roughly **3.3 doctors per 1,000 inhabitants** (near the OECD average), yet **~29% of residents** live below DREES's 2.5-visit/yr GP threshold (2024 APL) and **6.3–6.4 million adults** lack a declared *médecin traitant*.
+
+## The core policy trade-off
+
+- **Incentives vs. regulation:** Curbing ***liberté d'installation*** (as in the Assembly's May 2025 *Loi Garot*) promises faster geographic equity—yet the Senate's May 2026 review and medical unions warn that **""distributing a shortage does not erase it""** and could push young doctors into salaried work, reduced hours, or foreign practice.
+- **Companion timelines:** For healthcare *financing*, payroll contributions, ONDAM deficits, and governance, see [French Social Security (1944–2027)](https://timelines.dpmt.blog/secu/). For France's broader 116%-of-GDP public-debt constraint, see [Macroeconomic Consensus (1873–2027)](https://timelines.dpmt.blog/macro/).
+
+## How to read this timeline
+
+- Standard cards trace France's hospital architecture, workforce quotas, billing reforms, and 2025–2026 access bills from 1958 to Jan 2027.
+- **Outlook** cards (dashed border) test the 2027 care-delivery baseline and major presidential platforms against DREES, IRDES, and Cour des comptes evidence.",Editorial thesis and reading guide above the timeline spine
+about_md,"This timeline tracks 69 years of **care delivery, hospital capacity, and medical workforce planning** in France—distinct from [French Social Security (1944–2027)](https://timelines.dpmt.blog/secu/), which covers financing, payroll contributions, and board governance.
+
+### Key primary audits & references
+
+- **DREES (Ministry of Health Statistics),** [*Établissements de santé : baisse modérée des lits en 2025*](https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse/etudes-et-resultats/261028-etablissements-de-sante-baisse-moderee-des-lits-en-2025-et-progression-des-places-hopistalisation) (*Études et Résultats* n° 1394, Oct 2026), [*Les établissements de santé en 2024*](https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse-documents-de-reference/panoramas-de-la-drees/260520-Etablissements-de-sant%C3%A9-en-2024) (May 2026), and [*Nombre de lits en réanimation*](https://drees.solidarites-sante.gouv.fr/sites/default/files/2024-03/ER1299.pdf) (*ER* n° 1299, March 2024).
+- **IRDES,** [*Les politiques de lutte contre la désertification médicale*](https://www.irdes.fr/documentation/syntheses/les-politiques-de-lutte-contre-la-desertification-medicale.pdf) — geographic disparities, 3.3 doctors/1,000 average vs. rural deficits.
+- **Cour des comptes,** [*L'accueil et le traitement des urgences à l'hôpital*](https://www.ccomptes.fr/sites/default/files/2024-11/20241119-Accueil-et-traitement-des-urgences-a-l-hopital.pdf) (Nov 2024), [*La mise en œuvre de la T2A*](https://www.ccomptes.fr/sites/default/files/EzPublish/Chap7-mise-en-oeuvre-T2A.pdf) (2008), and [*Le dispositif du médecin traitant*](https://www.ccomptes.fr/sites/default/files/2026-09/20260930-Dispositif-du-medecin-traitant.pdf) (Sept 2026).
+- **Sénat & Gouvernement (2025–2026),** [*Rapport n° 668 sur la proposition de loi Garot*](https://www.senat.fr/rap/l25-668/l25-6685.html) (May 27, 2026), [*Pacte de lutte contre les déserts médicaux*](https://www.info.gouv.fr/actualite/former-plus-principe-de-solidarite-le-plan-du-gouvernement-face-aux-deserts-medicaux) (April 25, 2025), and [*5 000 maisons « France santé » d'ici à 2027*](https://www.info.gouv.fr/actualite/5-000-maisons-france-sante-d-ici-2027) (Sept 2025).
+- **SKEMA Publika,** [*Tackling Medical Deserts in France*](https://publika.skema.edu/wp-content/uploads/2025/11/Montmartin_medecine_liberale.pdf) (Nov 2025) — comparative analysis of incentives vs. regulation across France, Germany, the UK, and Sweden.
+- **Companion timelines:** [French Social Security (1944–2027)](https://timelines.dpmt.blog/secu/) and [Macroeconomic Consensus (1873–2027)](https://timelines.dpmt.blog/macro/).",Markdown shown inside the collapsed studies drawer
+methodology_md,"Every entry cites primary French legislation (Légifrance), official statistical agencies (DREES, IRDES, Assurance maladie), parliamentary reports (Sénat, Assemblée nationale), independent audits (Cour des comptes), or peer-reviewed/policy reviews (SKEMA Publika), paired with verified English Wikipedia section anchors for international context. Hospital bed counts distinguish explicitly between DREES's legacy series (612,898 in 1982 → 428,987 in 2013) and its revised SAE series (412,800 end-2013 → 365,100 end-2025). Election platform cards reflect published stances as of January 2027.",Methodology note shown inside the collapsed studies drawer
+widget_default_limit,5,Default number of entries shown in the Ghost embeddable widget

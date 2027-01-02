@@ -1,0 +1,41 @@
+key,value,notes
+title,"Productivity, R&D & Infrastructure in France (1945–2027)",Main broadsheet title & RSS title
+subtitle,"From the Monnet Plan, TGV, and Minitel to the €8.0B/yr CIR tax credit, rail maintenance debt, France 2030, and Europe's AI productivity gap.",Editorial deck displayed beneath the masthead
+locale,en-US,BCP-47 locale for date & number formatting
+accent_color,#2C4A3E,Archival deep slate-forest green accent (#RRGGBB)
+default_sort,asc,Chronological order (1946 -> 2027) to follow the industrial and R&D arc
+site_url,https://timelines.dpmt.blog/prod,Public URL of this timeline subfolder
+author_name,dtoma,Author or publication name
+author_url,https://dpmt.blog,Link to main Ghost blog or profile
+thesis_md,"**Postwar France excelled at building flagship public infrastructure—rail, space, telecoms, and nuclear power—through centralized state missions. Its 21st-century bottleneck is turning heavy public spending and a ~€8B/yr tax credit into broad private-sector productivity, industrial scale, and fast technology adoption.**
+
+## Where France's model delivered
+
+- **Mission-driven postwar rebuild & networks:** The **Monnet Plan** (1946), **CNRS** expansion (1945), **CNES** (1961), and the profitable **TGV Paris–Lyon** (1981) built Europe's largest research body, a world-class aerospace and rail ecosystem, and decades of rapid postwar catch-up.
+- **Persistent strengths & fresh momentum:** France still leads Europe in foreign direct investment projects, remains the EU's #2 R&D spender by total volume, deployed **€44B** of **France 2030** (2021–2025), and hosts Europe's flagship AI company (**Mistral AI**, valued at €21B in 2026) backed by low-carbon power ([Nuclear Power](https://timelines.dpmt.blog/atom/)).
+
+## Where the evidence warns of structural drag
+
+- **High R&D tax-credit cost, flat R&D intensity:** After the 2008 expansion, the **CIR** (*Crédit d'Impôt Recherche*) grew from €1.8B (2007) to an estimated **€8.0B in 2026**—France's #1 tax expenditure (Senate, Oct 2026). Yet total R&D spending stayed stuck at **~2.18% of GDP** (2024, INSEE), far below the **3% EU Lisbon target** and peers like Sweden (3.5%), Austria (3.4%), and Finland (3.3%).
+- **Deindustrialization & digital diffusion lag:** Manufacturing fell from ~20% of GDP in the 1970s to **~9.5% in 2025** (World Bank; 11.2% of value added, INSEE), while France lags the EU average in firm-level AI and big-data adoption (**46%** EU vs. **37%** larger French firms and **21%** smaller firms, CNP July 2026).
+- **Deferred infrastructure maintenance:** After **RFF** took over SNCF's debt in 1997, conventional rail maintenance slipped into a multi-decade backlog. Even with **€43.0B** in 2025 SNCF Group revenue, keeping tracks reliable required a **Nov 2026** pact to lift **SNCF Réseau** renewal spending 50%—to **€4.5B/yr by 2028**.
+- **Bottom line:** France does not lack public spending—it ranks near the top of the OECD in subsidies and tax credits (~2.2% of GDP). The core 2027 question is **allocation and evaluation**: shifting from untargeted tax breaks and slow *grands projets* toward measurable R&D, network upkeep, SME tech adoption, and European scale ([Draghi Report](https://commission.europa.eu/topics/competitiveness/draghi-report_en)).
+
+## How to read this timeline
+
+- Standard cards trace France's R&D, industrial policy, digital, and rail-infrastructure record from 1945 to the October 2026 Senate tax-expenditure audit.
+- **Outlook** cards (dashed ochre border) test the 2027 baseline and the four main presidential blocs against INSEE, OECD, Senate, and Cour des comptes evidence.
+- Companion timelines: [Macroeconomic Consensus](https://timelines.dpmt.blog/macro/) (debt & public-spending bind), [Nuclear Power](https://timelines.dpmt.blog/atom/) (electricity & grid investments), and [Education & Human Capital](https://timelines.dpmt.blog/ecole/) (skills & engineering pipeline).",Editorial thesis and reading guide above the timeline spine
+about_md,"This timeline tracks 80 years of French productivity, public R&D, industrial policy, and transport infrastructure—leading into the 2027 presidential election.
+
+### Key primary audits & references
+
+- **Sénat (France):** [*La pratique de la dépense fiscale : étude de cas européens*](https://www.senat.fr/rap/r26-080/r26-0801.html) (Report No. 80, Oct 20, 2026 — CIR estimated at €8.0B in 2026), [*PLF 2027 : Remboursements et dégrèvements*](https://www.senat.fr/rap/l26-156-327/l26-156-3275.html) (Nov 2026), and [*Le crédit d'impôt recherche : supprimer l'effet d'aubaine*](https://www.senat.fr/rap/r11-677/r11-677_mono.html) (2012).
+- **Cour des comptes:** [*Évaluation d'impact de la réforme 2008 du CIR*](https://www.ccomptes.fr/fr/plateformes-citoyennes/plateforme-evaluations-politique-publique/explorer-evaluations/evaluation-75), [*Le Programme d'investissements d'avenir (PIA)*](https://www.ccomptes.fr/sites/default/files/2021-10/20211027-OD-S2021-2089-PIA.pdf) (Oct 2021), and [*French public support for industrial decarbonisation*](https://www.ccomptes.fr/sites/default/files/2026-03/20260311-summary-French-public-support-for-industrial-decarbonisation.pdf) (Mar 2026).
+- **Conseil national de productivité (CNP) & HCSP:** [*2026 Productivity Report — Introduction and Summary*](https://www.strategie-plan.gouv.fr/files/files/Publications/2026/2026-07-01%20-%20CNP%20-%20Rapport%20et%20NS/CNP-2026-Introduction%20et%20synthe%CC%80se%20en-US_AO%2010sept15h.pdf) (July 2026) and [*The Chinese Steamroller*](https://www.strategie-plan.gouv.fr/files/files/Publications/2026/2026-02-09%20-%20Rouleau%20compresseur%20chinois/HCSP-2026-REPORT-THE%20CHINESE%20STEAMROLLER-18fevrier14h30-COUV.pdf) (Feb 2026).
+- **INSEE, Eurostat, World Bank & OECD:** [INSEE R&D effort in the EU](https://www.insee.fr/en/statistiques/6045841) (Apr 2026), [Eurostat EU R&D spending 2025](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20261208-1) (Dec 2026), [World Bank manufacturing share](https://data.worldbank.org/indicator/NV.IND.MANF.ZS?locations=FR), and [OECD Compendium of Productivity Indicators 2026](https://www.oecd.org/en/publications/oecd-compendium-of-productivity-indicators-2026_734a5e68-en/full-report/labour-productivity-in-oecd-economies-recent-trends-and-shifting-drivers-of-growth_cd896487.html).
+- **Rail & Investment Plans:** [SNCF Group 2025 Annual Results](https://www.groupe-sncf.com/medias-publics/2026-02/cp-resultats-financiers-annuels-2025-groupe-sncf.pdf) (Feb 2026), [France 2030 mid-term review](https://www.info.gouv.fr/actualite/france-2030-un-bilan-a-mi-parcours-prometteur-des-leviers-pour-amplifier-l-impact) (July 2026), [Draghi Report hub](https://commission.europa.eu/topics/competitiveness/draghi-report_en) (EC, 2024–2025), and [Paris AI Action Summit](https://www.elysee.fr/en/sommet-pour-l-action-sur-l-ia) (Élysée, Feb 2025).
+- **English Wikipedia background links:** Historical and institutional cards pair primary official audits with verified section-anchor links (`#Section_Heading`) to English Wikipedia articles for quick neutral context and cross-checking.
+- **Companion timelines:** [Macroeconomic Consensus](https://timelines.dpmt.blog/macro/), [Nuclear Power](https://timelines.dpmt.blog/atom/), and [Education & Human Capital](https://timelines.dpmt.blog/ecole/).",Markdown shown inside the collapsed studies drawer
+methodology_md,"Every historical and 2024–2026 entry relies on official French institutions (Sénat, Cour des comptes, INSEE, CNP, SNCF, Ministère de l'Enseignement supérieur et de la Recherche), European/international bodies (Eurostat, European Commission, OECD, World Bank), or peer-reviewed policy papers (OFCE, Ifri, ECIPE). Euro figures specify nominal year or base where audited; manufacturing share distinguishes World Bank GDP share (~9.5%) from INSEE share of gross value added (11.2%). Outlook cards synthesize published late-2026 and Jan 1, 2027 candidate positions neutrally, separating stated pledges from uncosted funding or legal constraints. Historical cards include verified English Wikipedia `#Section_Heading` anchors for reader reference.",Methodology note shown inside the collapsed studies drawer
+widget_default_limit,5,Default number of entries shown in the Ghost embeddable widget

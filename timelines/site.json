@@ -4,5 +4,19 @@
   "locale": "en-US",
   "siteUrl": "https://timelines.dpmt.blog",
   "authorName": "dtoma",
-  "authorUrl": "https://dpmt.blog"
+  "authorUrl": "https://dpmt.blog",
+  "collections": [
+    {
+      "id": "election-2027",
+      "title": "2027 French Presidential Election",
+      "subtitle": "Eleven evidence-backed chronologies covering the fiscal, industrial, social, security, and institutional trade-offs facing voters in April 2027.",
+      "slugs": ["macro", "secu", "atom", "prod", "logement", "ecole", "sante", "defense", "instit", "overton", "immig"]
+    },
+    {
+      "id": "investigations",
+      "title": "Other Investigations",
+      "subtitle": "Standalone trackers of French public institutions.",
+      "slugs": ["fuites"]
+    }
+  ]
 }
